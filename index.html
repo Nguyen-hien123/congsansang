@@ -54,7 +54,7 @@ label.nh{display:block;font-weight:600;margin:10px 0 6px}
 .buoc button:disabled{opacity:.5;cursor:not-allowed}
 /* mô phỏng */
 .sim{position:relative;height:min(56vh,440px);border-radius:var(--r);overflow:hidden;background:radial-gradient(circle at 50% 30%,#ffffff,#dff1ee);border:1px solid var(--vien);margin-bottom:12px}
-.trang-con{border-radius:var(--r);overflow:hidden;border:1px solid var(--vien);background:#f4f7fb;margin-bottom:4px}.trang-con iframe{display:block;width:100%;height:80vh;min-height:420px;border:0}
+.trang-con{border-radius:var(--r);overflow:hidden;border:1px solid var(--vien);background:#f4f7fb;margin-bottom:4px}.tc-thanh{display:none}.trang-con.toan{position:fixed;inset:0;z-index:2147483000;margin:0;border:0;border-radius:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.trang-con.toan .tc-thanh{display:flex;position:sticky;top:0;z-index:2;align-items:center;gap:10px;padding:8px max(10px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top));background:#2f6aa6;color:#fff;box-shadow:0 2px 8px #0003}.tc-thanh button{flex:none;border:2px solid #fff;background:#ffd43b;color:#1d1a0c;font:inherit;font-weight:700;border-radius:12px;padding:8px 16px;min-height:44px;cursor:pointer}.tc-thanh span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html.tc-khoa,html.tc-khoa body{overflow:hidden}.trang-con iframe{display:block;width:100%;height:80vh;min-height:420px;border:0}
 .sim .hud{position:absolute;left:10px;top:10px;right:10px;pointer-events:none;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .sim .hud>div{background:#ffffffe8;border-radius:12px;padding:6px 10px;font-weight:700;box-shadow:0 2px 8px #0002;font-size:14px}
 .sim .goc{position:absolute;right:10px;bottom:10px;pointer-events:none;font-size:12px;color:#475569;background:#ffffffcc;border-radius:9px;padding:3px 8px}
@@ -13317,7 +13317,7 @@ function dayDi(){
 window.addEventListener("online", dayDi); setInterval(dayDi, 30000);
 
 let mpHienTai = null;
-const dongMP = () => { if (mpHienTai) { mpHienTai.huy(); mpHienTai = null; } };
+const dongMP = () => { thoatToanMan(); if (mpHienTai) { mpHienTai.huy(); mpHienTai = null; } };
 
 // ───── điều hướng
 function di(v, a){
@@ -13780,11 +13780,12 @@ function buocTrangCon(b, nd){
   nd.innerHTML = `<div class="the"><b>🎯 Sau bài này em:</b>${e ? snCap(`<b>After this lesson, you will be able to:</b><ul>${e.mt.map(m => `<li>${esc(m)} ${loa(m)}</li>`).join("")}</ul>`) : ""}<ul style="margin:6px 0 0;padding-left:20px">${b.muctieu.map(m => "<li>" + esc(m) + "</li>").join("")}</ul></div>
   ${e ? veTuBai(b.id) : ""}
   <p class="mo nho-chu">🧪 Học lần lượt 4 thẻ trong app: <b>${theCon(b).map(esc).join(" → ")}</b>. Ở thẻ ${esc(theCon(b)[2])}, tự dự đoán trước rồi mới bấm “Bước tiếp”.</p>
-  <div class="trang-con"><iframe id="trangCon" src="${esc(b.trangCon)}" title="Bài ${b.id}. ${esc(b.ten)} — app mô phỏng" loading="eager"></iframe></div>
-  <div class="hang" style="justify-content:flex-end;margin:4px 0 10px"><a class="nut phu nho" href="${esc(b.trangCon)}" target="_blank" rel="noopener">⛶ Mở toàn màn hình</a></div>
+  <div class="trang-con" id="tcKhung"><div class="tc-thanh"><button type="button" id="tcVe">← Quay lại</button><span>Bài ${b.id}. ${esc(b.ten)}</span></div><iframe id="trangCon" src="${esc(b.trangCon)}" title="Bài ${b.id}. ${esc(b.ten)} — app mô phỏng" loading="eager"></iframe></div>
+  <div class="hang" style="justify-content:flex-end;margin:4px 0 10px"><button type="button" class="nut phu nho" id="tcToan">⛶ Mở toàn màn hình</button></div>
   <p class="mo nho-chu" id="goiYTiep"></p>
   <button class="nut rong" id="tiep1">Sang bước Đúc kết ›</button>`;
   $("#tiep1").onclick = () => sangBuoc(b, 1);
+  $("#tcToan").onclick = moToanMan; $("#tcVe").onclick = () => thoatToanMan();
   trangConBai = b;
   veTiepTrangCon();
 }
@@ -13796,6 +13797,26 @@ function veTiepTrangCon(){
   if (g) g.innerHTML = xong ? "" : `🔒 Chạy hết một ví dụ ở thẻ <b>3. ${esc(theCon(b)[2])}</b> (bấm “Bước tiếp” đến khi chương trình kết thúc) để mở bước Đúc kết.`;
   document.querySelectorAll(".buoc button").forEach(z => { const k = +z.dataset.k; if (k === 1 && xong) z.disabled = false; if (k === 0 && xong) { z.querySelector("b").textContent = "✅"; } });
 }
+// Mở toàn màn hình trang con NGAY TRONG Cổng (không mở tab mới): khung phủ kín màn hình, có nút “← Quay lại” luôn hiện ở trên.
+// Máy hỗ trợ thì vào toàn màn hình thật; iPhone thì phủ kín bằng CSS. Esc, nút Quay lại của trình duyệt/điện thoại cũng thoát.
+function moToanMan(){
+  const k = $("#tcKhung"); if (!k || k.classList.contains("toan")) return;
+  k.classList.add("toan"); document.documentElement.classList.add("tc-khoa"); k.scrollTop = 0;
+  try { history.pushState({ tcToan: 1 }, ""); } catch (e) {}
+  try { const f = k.requestFullscreen || k.webkitRequestFullscreen; if (f) { const r = f.call(k); if (r && r.catch) r.catch(() => {}); } } catch (e) {}
+  $("#tcVe") && $("#tcVe").focus();
+}
+function thoatToanMan(tuTrinhDuyet){
+  const html = document.documentElement; if (!html.classList.contains("tc-khoa")) return;
+  html.classList.remove("tc-khoa"); const k = $("#tcKhung"); if (k) k.classList.remove("toan");
+  const fe = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fe) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+  if (!tuTrinhDuyet && history.state && history.state.tcToan) history.back();
+  if (k) k.scrollIntoView({ block: "start" });
+}
+addEventListener("popstate", () => thoatToanMan(true));
+["fullscreenchange", "webkitfullscreenchange"].forEach(t => document.addEventListener(t, () => { if (!(document.fullscreenElement || document.webkitFullscreenElement)) thoatToanMan(); }));
+document.addEventListener("keydown", e => { if (e.key === "Escape") thoatToanMan(); });
 // Tên 4 thẻ của trang con (dữ liệu “trangConThe”); thẻ thứ 3 là thẻ mô phỏng.
 const theCon = b => b.trangConThe || ["Khởi động", "Khám phá", "Mô phỏng", "Ghi nhớ"];
 let trangConBai = null;
