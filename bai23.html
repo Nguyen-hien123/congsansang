@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 23 - Một số lệnh làm việc với dữ liệu danh sách</title>
+<style>
+/* VOICE: vui, rõ ràng, như một trạm thí nghiệm cho học sinh lớp 10 tự học.
+   IDEA: danh sách là hàng ô đánh số từ 0; robot Py dò từng ô khi kiểm tra "in", ô chèn vào nảy lên, các ô phía sau lùi sang phải.
+   PICTURE: hàng ô vuông vàng kèm chỉ số bên dưới, ô thay đổi thì nảy lên, ô bị xoá thì biến mất; bảng biến, màn hình kết quả chạy đồng bộ với dòng lệnh đang sáng.
+   COLOUR and TYPE: xanh Python #2f6aa6 chủ đạo, vàng Python #ffd43b hỗ trợ, cam đỏ #ff5a36 nhấn; phông hệ thống (chạy offline).
+   LAYOUT: thanh thẻ trên cùng, mỗi thẻ một hoạt động; mô phỏng 2 cột trên màn rộng, xếp chồng trên điện thoại. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7fb,#0e1622);--card:light-dark(#ffffff,#16212f);--ink:light-dark(#14202e,#e7eef7);--mute:light-dark(#5a6878,#9fb0c3);
+--blue:light-dark(#2f6aa6,#5f9be0);--blue2:light-dark(#dfeaf7,#1d3350);--yel:#ffd43b;--yel2:light-dark(#fff4c4,#3d3413);--acc:light-dark(#e8492a,#ff7a5c);
+--ok:light-dark(#1f8a4c,#4fd08a);--okbg:light-dark(#e3f6ea,#123524);--bad:light-dark(#c0392b,#ff8a7a);--badbg:light-dark(#fde7e4,#3a1915);
+--line:light-dark(#d5dfeb,#2a3a4f);--code:#132033;--codeink:#e6edf6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+code,.mono,pre{font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+header{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 0}
+.hd{max-width:1180px;margin:0 auto;display:flex;gap:16px;align-items:center}
+.hd svg{flex:none;width:58px;height:58px}
+h1{margin:0;font-size:clamp(24px,4vw,36px);line-height:1.1;text-wrap:balance}
+.sub{margin:2px 0 0;opacity:.9;font-size:15px}
+nav{max-width:1180px;margin:14px auto 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+nav button{flex:none;border:0;background:transparent;color:#fff;padding:10px 16px;min-height:44px;border-radius:12px 12px 0 0;font-weight:600;opacity:.85}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1180px;margin:0 auto;padding:22px max(4vw,14px) 48px}
+section[hidden]{display:none}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--blue);background:var(--card);color:var(--blue);border-radius:12px;padding:8px 16px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.y{background:var(--yel);border-color:#d9a900;color:#1d1a0c}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{display:inline-block;background:var(--blue2);border-radius:99px;padding:4px 12px;margin:3px;font-size:14px}
+pre.code{background:var(--code);color:var(--codeink);border-radius:12px;padding:12px 0;margin:0;font-size:16px;overflow-x:auto;line-height:1.7}
+pre.code .ln{display:block;padding:0 14px 0 40px;position:relative;white-space:pre}
+pre.code .ln::before{content:attr(data-n);position:absolute;left:8px;width:22px;text-align:right;color:#6d7f96;font-size:13px;top:1px}
+pre.code .ln.on{background:#2b4a75;box-shadow:inset 4px 0 0 var(--yel)}
+.kw{color:#ff9fd0}.fn{color:#7cd4ff}.nu{color:#ffd43b}.st{color:#a8e88c}.cm{color:#8a9bb0}
+.big{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1}
+label.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:6px 0}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.val{font-weight:800;text-align:right;font-family:Consolas,monospace;font-size:18px}
+/* khởi động */
+.vs .big{color:var(--blue)}
+.vs pre.code{max-height:260px;overflow:auto}
+/* range */
+.seg{display:inline-flex;border:2px solid var(--blue);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--card);padding:8px 14px;min-height:44px;font-family:Consolas,monospace;font-weight:700;color:var(--blue)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.expr{font-family:Consolas,monospace;font-size:clamp(20px,3.4vw,30px);font-weight:700;margin:8px 0 2px;overflow-wrap:anywhere}
+.expr .r{color:var(--blue)}
+.lst{font-family:Consolas,monospace;font-size:17px;background:var(--yel2);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
+.fig{position:relative;min-height:170px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.err{color:var(--bad);font-weight:600}
+.fb{border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:500}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}
+.target{font-family:Consolas,monospace;font-size:20px;font-weight:700;color:var(--acc)}
+/* mô phỏng */
+.levels{display:grid;gap:10px;margin-bottom:16px}
+.lv{display:grid;grid-template-columns:11em minmax(0,1fr);gap:8px;align-items:start}
+.lv>b{font-size:15px;padding:8px 12px;border-radius:10px;color:#fff}
+.l1{background:#1f8a4c}.l2{background:#2f6aa6}.l3{background:#d9730d}.l4{background:#c0392b}.l0{background:#5a6878}
+.progs{display:flex;flex-wrap:wrap;gap:8px}
+.progs button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;min-height:44px;font-weight:600;text-align:left;line-height:1.3}
+.progs button small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.task{border-left:5px solid var(--blue);padding:2px 0 2px 12px}
+.task .tag{display:inline-block;color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;margin:0 6px 4px 0}
+.task .src{font-size:14px;color:var(--mute);font-weight:600}
+.task p{margin:4px 0 0;font-weight:500}
+.cw{position:relative}
+.cover{border-radius:12px;background:rgba(19,32,51,.94);color:#e6edf6;display:grid;place-content:center;gap:10px;text-align:center;padding:14px}
+@media(max-width:640px){.lv{grid-template-columns:minmax(0,1fr)}}
+.progs button[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
+.sim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+.train{position:relative;padding:62px 4px 22px;display:flex;flex-wrap:wrap;gap:84px 6px;align-items:flex-end}
+.wag{width:52px;height:46px;border-radius:9px 9px 6px 6px;background:var(--yel);border:2px solid #d9a900;color:#1d1a0c;display:grid;place-items:center;font:800 18px Consolas,monospace;position:relative;transition:opacity .3s,transform .3s}
+.wag small{position:absolute;bottom:-20px;font:13px Consolas,monospace;color:var(--mute)}
+.wag.past{opacity:.38}.wag.cur{transform:translateY(-4px);box-shadow:0 0 0 4px var(--acc)}
+.sta{width:46px;height:46px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font-size:13px;color:var(--mute);text-align:center;line-height:1.1}
+.train .bot{position:absolute;width:48px;height:54px;transition:left .45s cubic-bezier(.3,1.5,.5,1),top .45s;pointer-events:none}
+.vars{display:flex;flex-wrap:wrap;gap:10px}
+.var{border:2px solid var(--blue);border-radius:12px;min-width:84px;text-align:center;overflow:hidden;background:var(--card)}
+.var b{display:block;background:var(--blue);color:#fff;font:700 15px Consolas,monospace;padding:2px 8px}
+.var span{display:block;font:800 22px Consolas,monospace;padding:4px 10px}
+.var.chg{animation:pop .6s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.15);background:var(--yel2)}100%{transform:scale(1)}}
+.msg{background:var(--yel2);border-left:5px solid #d9a900;border-radius:10px;padding:10px 14px;font-weight:500;min-height:3.2em}
+.out{background:#0b121c;color:#b9f6ca;border-radius:12px;padding:10px 14px;font:16px/1.5 Consolas,monospace;min-height:80px;max-height:200px;overflow:auto;white-space:pre}
+.out:empty::before{content:"(chưa có gì được in ra)";color:#5d7186}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:right;font-family:Consolas,monospace}
+th{background:var(--blue2);font-family:inherit}
+tr.now td{background:var(--yel2);font-weight:800}
+.scroll{overflow-x:auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.stack>*+*{margin-top:12px}
+.lbl{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 4px}
+/* quiz */
+.q{margin-bottom:14px}
+.q .opts{display:grid;gap:8px;margin-top:10px}
+.q .opts button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;min-height:44px}
+.q .opts button.ok{border-color:var(--ok);background:var(--okbg)}
+.q .opts button.no{border-color:var(--bad);background:var(--badbg)}
+.q input[type=text]{border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;font-size:16px;width:12em;background:var(--card)}
+.qn{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;margin-right:8px}
+.score{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar{flex:1 1 200px;height:14px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+/* ghi nhớ */
+.anat{font:700 clamp(18px,3.5vw,28px) Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px 2px;align-items:flex-start}
+.anat span{display:flex;flex-direction:column;align-items:center;padding:4px 6px;border-radius:8px}
+.anat em{font:600 13px/1.25 "Segoe UI",Arial,sans-serif;font-style:normal;color:var(--mute);text-align:center;max-width:11em;margin-top:4px}
+.a1{background:#ffe1ef}.a2{background:var(--blue2)}.a3{background:var(--yel2)}.a4{background:#e3f6ea}
+:root[data-theme=dark] .a1{background:#4a2236}:root[data-theme=dark] .a4{background:#123524}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .a1{background:#4a2236}:root:not([data-theme=light]) .a4{background:#123524}}
+ul.tick{padding-left:1.2em}ul.tick li{margin:6px 0}
+@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}label.sl{grid-template-columns:5.5em minmax(0,1fr) 2.6em}.hd svg{width:44px;height:44px}.wag{width:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* khởi động */
+.sort{display:grid;gap:10px}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.job.ok{border-color:var(--ok);background:var(--okbg)}.job.no{border-color:var(--bad);background:var(--badbg)}
+.job .row{gap:6px}.job .btn{min-height:40px;padding:6px 12px;font-size:15px}
+.cmp2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cmp2 pre.code{max-height:250px;overflow:auto}
+.cnt2{font-weight:700;margin:6px 0 0}
+/* hàng ô danh sách */
+.lrow{position:relative;display:flex;flex-wrap:wrap;gap:22px 6px;padding:58px 2px 24px;align-items:flex-end;min-height:132px}
+.cell{min-width:56px;min-height:46px;border-radius:9px;background:var(--yel);border:2px solid #d9a900;color:#1d1a0c;display:grid;place-items:center;font:800 17px Consolas,monospace;position:relative;padding:2px 3px;text-align:center;overflow-wrap:anywhere;line-height:1.1;transition:transform .3s,box-shadow .3s}
+.cell.s{font-size:14px}
+.cell small{position:absolute;bottom:-21px;left:0;right:0;font:700 13px Consolas,monospace;color:var(--mute)}
+.cell.hi{transform:translateY(-4px);box-shadow:0 0 0 4px var(--acc)}
+.cell.chg{animation:pop .6s}
+.cell.ghost{background:transparent;border:2px dashed var(--bad);color:var(--bad)}
+.lname{font:800 18px Consolas,monospace;color:var(--blue);margin:0}
+.lempty{color:var(--mute);font-style:italic;align-self:center}
+.lrow .bot{position:absolute;top:0;width:46px;height:52px;transition:left .45s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.oprow{display:flex;flex-wrap:wrap;gap:8px}
+#dsOps .btn{font-family:Consolas,monospace}
+.num{border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:6.5em;background:var(--card);font-size:16px}
+.log{max-height:230px;overflow:auto}
+.errbox{background:var(--badbg);color:var(--bad);border-radius:12px;padding:10px 14px;font-weight:700;font-family:Consolas,monospace}
+.out.e{color:#ffb4a6}
+.tgt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:700 18px Consolas,monospace;color:var(--acc)}
+.mt{font-size:15px}
+.mt td,.mt th{text-align:left;font-family:inherit}.mt td code{white-space:nowrap}
+#trace td{white-space:nowrap}td.t{color:var(--ok);font-weight:700}td.f{color:var(--bad);font-weight:700}
+@media(max-width:640px){.cmp2{grid-template-columns:minmax(0,1fr)}.job{grid-template-columns:minmax(0,1fr)}.cell{min-width:48px}}
+.nhung header{padding-top:6px}.nhung .hd{display:none}.nhung nav{margin-top:0}.nhung main{padding-top:16px;padding-bottom:24px}
+/* bài 23 */
+.cmdb{display:flex;flex-wrap:wrap;gap:8px}.cmdb .btn{font-family:Consolas,monospace}
+.sit{font-size:18px;font-weight:600;margin:0}
+.done li{margin:4px 0}
+.txt{border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:8em;background:var(--card);font:16px Consolas,monospace}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="py" viewBox="0 0 48 54">
+  <ellipse cx="24" cy="51" rx="14" ry="3" fill="#000" opacity=".18"/>
+  <line x1="24" y1="2" x2="24" y2="9" stroke="#2f6aa6" stroke-width="3"/><circle cx="24" cy="3" r="3" fill="#ff5a36"/>
+  <rect x="6" y="9" width="36" height="26" rx="10" fill="#ffd43b" stroke="#c99a00" stroke-width="2"/>
+  <rect x="11" y="14" width="26" height="15" rx="7" fill="#132033"/>
+  <circle cx="18" cy="21" r="3.2" fill="#7cd4ff"/><circle cx="30" cy="21" r="3.2" fill="#7cd4ff"/>
+  <path d="M19 26q5 3 10 0" stroke="#7cd4ff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <rect x="12" y="35" width="24" height="12" rx="5" fill="#2f6aa6"/><rect x="14" y="38" width="20" height="3" rx="1.5" fill="#fff" opacity=".35"/>
+ </symbol>
+</svg>
+<header>
+ <div class="hd">
+  <svg viewBox="0 0 48 54" aria-hidden="true"><use href="#py"/></svg>
+  <div><h1>Bài 23. Một số lệnh làm việc với dữ liệu danh sách</h1>
+  <p class="sub">Tin học 10 · Chủ đề 5: Giải quyết vấn đề với sự trợ giúp của máy tính</p></div>
+ </div>
+ <nav role="tablist" id="tabs">
+  <button role="tab" data-t="khoi-dong">1. Khởi động</button>
+  <button role="tab" data-t="lenh">2. Lệnh danh sách</button>
+  <button role="tab" data-t="mo-phong">3. Mô phỏng lệnh danh sách</button>
+  <button role="tab" data-t="ghi-nho">4. Ghi nhớ</button>
+ </nav>
+</header>
+<main>
+
+<section id="khoi-dong" role="tabpanel">
+ <h2>Hàng chờ mua vé của robot Py</h2>
+ <p class="lead">Ở Bài 22 em đã biết thêm phần tử vào cuối (<code>append</code>) và xoá theo chỉ số (<code>del</code>). Nhưng muốn <b>chèn</b> vào giữa, <b>xoá theo giá trị</b>, <b>xoá hết</b> hay <b>kiểm tra</b> một phần tử có trong danh sách không thì sao? (Khởi động, SGK trang 115). Hãy chọn lệnh phù hợp cho từng tình huống với hàng chờ dưới đây.</p>
+ <div class="card stack">
+  <div><p class="lname">hang <span style="font:600 15px 'Segoe UI',Arial,sans-serif;color:var(--mute)" id="kdLen"></span></p><div class="lrow" id="kdL"></div></div>
+  <p class="lbl" id="kdNo" style="margin:0"></p>
+  <p class="sit" id="kdSit"></p>
+  <div class="cmdb" id="kdCmd"></div>
+  <div class="msg" id="kdMsg" aria-live="polite">Chọn một lệnh.</div>
+  <div><p class="lbl">Các lệnh đã chạy</p><pre class="code log" id="kdLog"></pre></div>
+  <div class="row"><button class="btn" id="kdReset">Làm lại từ đầu</button></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Điều cần nhớ</h3>
+  <p style="margin:0">Python có sẵn các lệnh làm việc với danh sách: toán tử <code>in</code> kiểm tra một giá trị có trong danh sách, <code>insert</code> chèn vào vị trí bất kì, <code>remove</code> xoá theo giá trị, <code>clear</code> xoá hết. Chuyển sang thẻ <b>2. Lệnh danh sách</b> để tự tay thử từng lệnh.</p>
+ </div>
+</section>
+
+<section id="lenh" role="tabpanel" hidden>
+ <h2>Thử từng lệnh với danh sách A</h2>
+ <p class="lead">Chọn danh sách ban đầu, chỉnh vị trí <b>k</b> và giá trị <b>x</b>, rồi bấm lệnh. Giá trị x có thể là số (<code>5</code>) hoặc xâu (<code>"01"</code>, có dấu nháy). (SGK trang 115–117)</p>
+ <div class="card stack">
+  <div class="row"><span style="font-weight:600">Danh sách ban đầu:</span><div class="oprow" id="dsPre"></div></div>
+  <pre class="code" id="dsInit"></pre>
+  <div><p class="lname">A <span style="font:600 15px 'Segoe UI',Arial,sans-serif;color:var(--mute)" id="dsLen"></span></p><div class="lrow" id="dsL"></div></div>
+  <label class="sl"><span>vị trí k</span><input type="range" id="dsK" min="0" max="4" value="1"><span class="val" id="dsKv">1</span></label>
+  <div class="row"><span style="font-weight:600">giá trị x</span><input class="txt" type="text" id="dsX" value="5" aria-label="giá trị x" spellcheck="false"></div>
+  <div class="oprow" id="dsOps"></div>
+  <div class="msg" id="dsMsg" aria-live="polite">Bấm một lệnh để bắt đầu.</div>
+  <div><p class="lbl">Các lệnh em đã chạy</p><pre class="code log" id="dsLog"></pre></div>
+ </div>
+ <div class="card stack" style="margin-top:16px">
+  <h3>Thử thách: biến A thành danh sách đích</h3>
+  <p style="margin:0">Bấm <b>Bắt đầu</b> để nạp danh sách của thử thách vào ô phía trên, dùng các lệnh để biến A thành:</p>
+  <div class="tgt" id="chT"></div>
+  <div class="row"><button class="btn y" id="chStart">Bắt đầu</button><button class="btn pri" id="chCheck">Kiểm tra</button><button class="btn" id="chNext">Thử thách khác ↻</button><span id="chNo" style="color:var(--mute)"></span></div>
+  <div id="chFb"></div>
+ </div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card stack">
+   <h3>Duyệt danh sách với toán tử in</h3>
+   <p style="margin:0">Hoạt động 1, trang 115–116: lệnh <code>for x in A</code> cho biến x lần lượt nhận <b>giá trị</b> từng phần tử, không cần chỉ số. Hai đoạn sau in ra như nhau:</p>
+   <pre class="code" id="mtd"></pre>
+  </div>
+  <div class="card stack">
+   <h3>Chú ý</h3>
+   <p style="margin:0"><code>A.remove(x)</code> xoá phần tử <b>đầu tiên</b> có giá trị x. Nếu x không có trong A, máy báo lỗi <code>ValueError</code>. Vì vậy nên kiểm tra trước:</p>
+   <pre class="code" id="mtd2"></pre>
+   <p style="margin:0"><code>A.insert(k, x)</code>: nếu k lớn hơn hoặc bằng <code>len(A)</code>, x được thêm vào cuối, giống <code>append</code>.</p>
+  </div>
+ </div>
+</section>
+
+<section id="mo-phong" role="tabpanel" hidden>
+ <h2>Xem máy tính thực hiện lệnh danh sách từng bước</h2>
+ <p class="lead">Các ví dụ lấy theo SGK Tin học 10 (Kết nối tri thức), xếp từ dễ đến khó theo 4 mức. Học lần lượt từ Mức 1. Với mỗi ví dụ: đọc yêu cầu, <b>tự dự đoán kết quả</b>, rồi bấm <b>Bước tiếp</b> (hoặc phím →) để xem máy chạy. Robot Py đứng trên ô đang được xét.</p>
+ <div class="levels" id="levels"></div>
+ <div class="sim">
+  <div class="stack">
+   <div class="card stack">
+    <div class="task" id="smTask"></div>
+    <label class="sl" id="smNw"><span id="smNl">Số phần tử</span><input type="range" id="smN" min="1" max="8" value="5"><span class="val" id="smNv">5</span></label>
+    <div class="cw"><pre class="code" id="smCode"></pre><div class="cover" id="smCover" hidden><b>Em hãy tự viết chương trình vào vở hoặc vào Python trước.</b><span>Sau đó bấm nút dưới đây để xem chương trình mẫu và đối chiếu.</span><div><button class="btn y" id="smShow">Xem chương trình mẫu</button></div></div></div>
+    <div class="ctrl">
+     <button class="btn" id="smReset" title="Chạy lại từ đầu">⟲ Đầu</button>
+     <button class="btn" id="smPrev">◀ Lùi</button>
+     <button class="btn pri" id="smNext">Bước tiếp ▶</button>
+     <button class="btn y" id="smAuto">▶ Tự chạy</button>
+    </div>
+    <label class="sl"><span>Tốc độ</span><input type="range" id="smSp" min="1" max="5" value="3"><span class="val" id="smSpv">3</span></label>
+    <p class="lbl" id="smStep" style="margin:0"></p>
+   </div>
+   <div class="msg" id="smMsg" aria-live="polite"></div>
+  </div>
+  <div class="stack">
+   <div class="card"><p class="lbl">Danh sách trong bộ nhớ</p><div id="lists"></div></div>
+   <div class="card"><p class="lbl">Các biến khác</p><div class="vars" id="vars"></div></div>
+   <div><p class="lbl">Màn hình kết quả</p><div class="out" id="out"></div></div>
+   <div class="card"><p class="lbl" id="trLbl">Bảng theo dõi</p><div class="scroll" style="max-height:340px;overflow:auto"><table id="trace"></table></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="ghi-nho" role="tabpanel" hidden>
+ <h2>Kiến thức trọng tâm</h2>
+ <p class="lead">Ghi lại vào vở những điều dưới đây.</p>
+ <div class="card">
+  <h3>Cú pháp gọi lệnh chèn</h3>
+  <div class="anat" style="margin:10px 0 4px">
+   <span class="a2">A<em>tên danh sách</em></span><span>.</span><span class="a1">insert<em>phương thức chèn</em></span><span>(</span><span class="a3">k<em>vị trí (chỉ số) chèn vào</em></span><span>,&nbsp;</span><span class="a4">x<em>giá trị được chèn</em></span><span>)</span>
+  </div>
+  <div class="lrow" id="gnL" style="padding-top:20px"></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Các lệnh với danh sách A</h3>
+  <div class="scroll"><table class="mt">
+   <thead><tr><th>Lệnh</th><th>Ý nghĩa</th></tr></thead>
+   <tbody>
+    <tr><td><code>x in A</code></td><td>Kiểm tra x có trong A không: kết quả <b>True</b> hoặc <b>False</b>.</td></tr>
+    <tr><td><code>for x in A:</code></td><td>Duyệt lần lượt từng phần tử: x nhận giá trị A[0], A[1], …</td></tr>
+    <tr><td><code>A.append(x)</code></td><td>Thêm x vào cuối danh sách.</td></tr>
+    <tr><td><code>A.insert(k, x)</code></td><td>Chèn x vào vị trí k; các phần tử từ vị trí k lùi về sau một ô.</td></tr>
+    <tr><td><code>A.remove(x)</code></td><td>Xoá phần tử <b>đầu tiên</b> có giá trị x; không có x thì báo lỗi.</td></tr>
+    <tr><td><code>A.clear()</code></td><td>Xoá toàn bộ phần tử, A trở thành danh sách rỗng [].</td></tr>
+   </tbody></table></div>
+ </div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card"><h3>Ghi nhớ</h3><ul class="tick">
+   <li><code>in</code> vừa để <b>kiểm tra</b> (<code>x in A</code>), vừa để <b>duyệt</b> (<code>for x in A</code>).</li>
+   <li><code>append</code>, <code>insert</code> thêm phần tử; <code>remove</code>, <code>clear</code> (và <code>del</code> ở Bài 22) bớt phần tử.</li>
+   <li><code>remove</code> xoá theo <b>giá trị</b>, <code>del A[i]</code> xoá theo <b>chỉ số</b>.</li>
+   <li><code>A.append(x)</code> và <code>A.insert(0, x)</code> cho kết quả như nhau chỉ khi A rỗng.</li>
+  </ul></div>
+  <div class="card"><h3>Lỗi hay gặp</h3><ul class="tick">
+   <li><code>A.remove(x)</code> khi x không có trong A → <code>ValueError</code>. Nên kiểm tra <code>if x in A:</code> trước.</li>
+   <li>Nhầm thứ tự tham số: <code>A.insert(5, 3)</code> chèn số <b>3</b> vào vị trí <b>5</b>, không phải ngược lại.</li>
+   <li>Số và xâu khác nhau: <code>1 in ["0", "1"]</code> là <b>False</b> vì phần tử là xâu "1".</li>
+   <li>Trong <code>for x in A</code>, x là <b>giá trị</b> phần tử, không phải chỉ số; không viết <code>A[x]</code>.</li>
+   <li>Vừa duyệt A vừa <code>remove</code> trên chính A dễ bỏ sót phần tử: nên tạo danh sách mới.</li>
+  </ul></div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hl(src){
+  const re=/('[^']*'|"[^"]*")|(#.*$)|\b(for|in|if|else|not|del|True|False)\b|\b(range|print|len|append|insert|remove|clear|int|input)\b|\b(\d+)\b/g;
+  let o='',last=0,m;
+  while((m=re.exec(src))){o+=esc(src.slice(last,m.index));const t=esc(m[0]);
+    o+=m[1]?`<span class="st">${t}</span>`:m[2]?`<span class="cm">${t}</span>`:m[3]?`<span class="kw">${t}</span>`:m[4]?`<span class="fn">${t}</span>`:`<span class="nu">${t}</span>`;last=re.lastIndex}
+  return o+esc(src.slice(last));
+}
+const codeHTML=(lines,on=-1)=>lines.map((l,i)=>`<span class="ln${i===on?' on':''}" data-n="${i+1}">${hl(l)||' '}</span>`).join('');
+// Giá trị Python: rp = cách Python viết giá trị khi in danh sách (repr), ps = cách print in ra, py = cách viết trong mã lệnh.
+const rp=x=>Array.isArray(x)?'['+x.map(rp).join(', ')+']':typeof x==='string'?`'${x}'`:x===true?'True':x===false?'False':String(x);
+const ps=x=>typeof x==='string'?x:rp(x);
+const py=x=>typeof x==='string'?`"${x}"`:Array.isArray(x)?'['+x.map(py).join(', ')+']':rp(x);
+const lit=a=>py(a);
+function cells(a,o={}){
+  if(!a.length&&o.ghost==null)return '<span class="lempty">[] — danh sách rỗng, chưa có phần tử nào</span>';
+  let h=a.map((x,i)=>{const t=py(x);return `<div class="cell${t.length>3?' s':''}${i===o.hi?' hi':''}${i===o.chg?' chg':''}" data-i="${i}">${esc(t)}<small>${i}</small></div>`}).join('');
+  if(o.ghost!=null)h+=`<div class="cell ghost hi" data-i="${o.ghost}">?<small>${o.ghost}</small></div>`;
+  return h;
+}
+function placeBotIn(row){
+  const b=row.querySelector('.bot'),c=row.querySelector('.cell.hi');if(!b)return;
+  b.style.display=c?'':'none';if(c)b.style.left=(c.offsetLeft+c.offsetWidth/2-23)+'px';
+}
+const BOT='<svg class="bot" viewBox="0 0 48 54" aria-hidden="true"><use href="#py"/></svg>';
+
+/* ---------- Tabs ---------- */
+const TABS=$$('#tabs button');
+function show(id){
+  if(!TABS.some(b=>b.dataset.t===id))id='khoi-dong';
+  TABS.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));
+  $$('main>section').forEach(s=>s.hidden=s.id!==id);
+  requestAnimationFrame(()=>$$('.lrow').forEach(placeBotIn));
+}
+TABS.forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.t);show(b.dataset.t)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- 1. Khởi động: hàng chờ ---------- */
+// Mỗi tình huống: lệnh đúng (a), câu lệnh hiện ra, cách làm thay đổi hàng.
+const CMD=['append','insert','remove','clear','in'];
+const SIT=[
+ {t:'Bạn Dũng vừa đến, đứng vào cuối hàng.',a:'append',c:'hang.append("Dũng")',f:h=>{h.push('Dũng');return {chg:h.length-1}},m:'append thêm "Dũng" vào CUỐI hàng.'},
+ {t:'Bạn Hà được ưu tiên, đứng vào vị trí số 1 (ngay sau bạn đầu hàng).',a:'insert',c:'hang.insert(1, "Hà")',f:h=>{h.splice(1,0,'Hà');return {chg:1}},m:'insert(1, "Hà") chèn Hà vào vị trí 1; các bạn phía sau lùi lại một chỗ.'},
+ {t:'Bạn Bình có việc bận, rời khỏi hàng.',a:'remove',c:'hang.remove("Bình")',f:h=>{h.splice(h.indexOf('Bình'),1);return {}},m:'remove("Bình") tìm và xoá bạn có tên "Bình". Ta biết tên, không cần biết Bình đứng ở chỉ số mấy.'},
+ {t:'Cô hỏi: bạn Chi có đang đứng trong hàng không?',a:'in',c:'print("Chi" in hang)   # → True',f:h=>({hi:h.indexOf('Chi')}),m:'"Chi" in hang cho kết quả True: Chi có trong hàng. Hàng không thay đổi.'},
+ {t:'Cô hỏi tiếp: bạn Khoa có trong hàng không?',a:'in',c:'print("Khoa" in hang)   # → False',f:h=>({}),m:'"Khoa" in hang cho kết quả False: không có ai tên Khoa.'},
+ {t:'Hết vé! Cả hàng giải tán.',a:'clear',c:'hang.clear()',f:h=>{h.length=0;return {}},m:'clear() xoá toàn bộ phần tử, hàng trở thành danh sách rỗng [].'}
+];
+let kdH,kdI,kdLog,kdO;
+function kdInit(){kdH=['An','Bình','Chi'];kdI=0;kdLog=['hang = ["An", "Bình", "Chi"]'];kdO={};$('#kdMsg').textContent='Chọn một lệnh.';kdDraw()}
+function kdDraw(){
+  $('#kdLen').textContent=`len(hang) = ${kdH.length}`;
+  $('#kdL').innerHTML=cells(kdH,kdO)+BOT;requestAnimationFrame(()=>placeBotIn($('#kdL')));
+  const done=kdI>=SIT.length;
+  $('#kdNo').textContent=done?'Hoàn thành!':`Tình huống ${kdI+1}/${SIT.length}`;
+  $('#kdSit').textContent=done?'Em đã dùng đủ các lệnh của bài học hôm nay.':SIT[kdI].t;
+  $('#kdCmd').innerHTML=done?'':CMD.map(c=>`<button class="btn" data-c="${c}">${c==='in'?'in (kiểm tra)':c+'()'}</button>`).join('');
+  $$('#kdCmd button').forEach(b=>b.onclick=()=>kdPick(b.dataset.c));
+  $('#kdLog').innerHTML=codeHTML(kdLog,kdLog.length-1);$('#kdLog').scrollTop=1e6;
+}
+function kdPick(c){
+  const s=SIT[kdI];
+  if(c!==s.a){$('#kdMsg').innerHTML=`<span class="err">Chưa đúng.</span> ${{append:'append chỉ thêm vào cuối.',insert:'insert dùng để chèn vào một vị trí.',remove:'remove dùng để xoá một phần tử theo giá trị.',clear:'clear xoá hết mọi phần tử.',in:'in chỉ kiểm tra, không làm thay đổi hàng.'}[c]} Đọc lại tình huống nhé.`;return}
+  kdO=s.f(kdH);kdLog.push(s.c);kdI++;
+  $('#kdMsg').innerHTML='Chính xác! '+esc(s.m)+(kdI>=SIT.length?' <b>Em đã gặp đủ 4 lệnh mới: in, insert, remove, clear.</b>':'');
+  kdDraw();
+}
+$('#kdReset').onclick=kdInit;kdInit();
+
+/* ---------- 2. Lệnh danh sách ---------- */
+const PRE=[{n:'SGK tr.117',a:[1,4,10,0]},{n:'SGK tr.116',a:['0','1','01','10']},{n:'SGK tr.118',a:[1,2,2,3,4,5,5]},{n:'rỗng',a:[]}];
+let A=PRE[0].a.slice(),logL=[],chg=null,hiI=null;
+function dsX(){const v=$('#dsX').value.trim();if(/^-?\d+$/.test(v))return parseInt(v,10);const m=v.match(/^(["'])(.*)\1$/);return m?m[2]:v}
+function dsDraw(){
+  const sl=$('#dsK');sl.max=Math.max(A.length,0);if(+sl.value>A.length)sl.value=A.length;$('#dsKv').textContent=sl.value;
+  $('#dsLen').textContent=`len(A) = ${A.length}`;
+  $('#dsL').innerHTML=cells(A,{hi:hiI,chg})+BOT;chg=null;
+  requestAnimationFrame(()=>placeBotIn($('#dsL')));
+  const k=+sl.value,x=py(dsX());
+  const ops=[['in',`${x} in A`],['app',`A.append(${x})`],['ins',`A.insert(${k}, ${x})`],['rem',`A.remove(${x})`],['clr','A.clear()']];
+  $('#dsOps').innerHTML=ops.map(([o,t])=>`<button class="btn${o==='in'?' pri':''}" data-op="${o}">${esc(t)}</button>`).join('');
+  $$('#dsOps button').forEach(b=>b.onclick=()=>dsOp(b.dataset.op,b.textContent));
+  $('#dsLog').innerHTML=logL.length?codeHTML(logL,logL.length-1):'<span class="ln" data-n=" ">  # (chưa có lệnh nào)</span>';$('#dsLog').scrollTop=1e6;
+}
+function dsOp(o,txt){
+  const k=+$('#dsK').value,x=dsX(),i=A.indexOf(x);hiI=null;let m;
+  const kieu=typeof x==='string'?`xâu ${py(x)}`:`số ${x}`;
+  const gan=typeof x==='number'?A.indexOf(String(x)):typeof x==='string'&&/^-?\d+$/.test(x)?A.indexOf(+x):-1;
+  const meo=i<0&&gan>=0?` Chú ý: A có phần tử ${esc(py(A[gan]))} nhưng đó là ${typeof A[gan]==='string'?'xâu':'số'}, còn x là ${typeof x==='string'?'xâu':'số'}: khác nhau!`:'';
+  if(o==='in'){hiI=i<0?null:i;logL.push(`print(${txt})   # → ${i>=0?'True':'False'}`);m=i>=0?`<b>True</b>: robot Py dò từ đầu danh sách và thấy ${esc(kieu)} ở chỉ số ${i}.`:`<b>False</b>: dò hết ${A.length} phần tử mà không thấy ${esc(kieu)}.${meo}`}
+  else if(o==='app'){A.push(x);chg=hiI=A.length-1;logL.push(txt);m=`append thêm ${esc(py(x))} vào <b>cuối</b>, ở chỉ số ${A.length-1}. Độ dài tăng lên ${A.length}.`}
+  else if(o==='ins'){const kk=Math.min(k,A.length);A.splice(kk,0,x);chg=hiI=kk;logL.push(txt);m=kk===A.length-1?`k = ${k} bằng độ dài cũ nên ${esc(py(x))} được thêm vào cuối, giống append.`:`Chèn ${esc(py(x))} vào vị trí ${kk}. Các phần tử từ chỉ số ${kk} trở đi <b>lùi sang phải một ô</b> (chỉ số tăng 1). Độ dài tăng lên ${A.length}.`}
+  else if(o==='rem'){if(i<0){logL.push(txt+'   # ✗ lỗi');m=`<span class="err">ValueError: list.remove(x): x not in list.</span> Không có ${esc(kieu)} trong A nên không xoá được.${meo} Nên kiểm tra bằng <code>if x in A:</code> trước khi remove.`}
+    else{A.splice(i,1);logL.push(txt);const con=A.indexOf(x);m=`Xoá ${esc(kieu)} <b>đầu tiên</b> tìm thấy (ở chỉ số ${i}). Các phần tử phía sau dồn lên.${con>=0?` A vẫn còn ${esc(py(x))} ở chỉ số ${con}: remove chỉ xoá một phần tử mỗi lần.`:''}`}}
+  else if(o==='clr'){A=[];logL.push(txt);m='clear() xoá toàn bộ phần tử. A vẫn là danh sách nhưng rỗng: A = [], len(A) = 0.'}
+  $('#dsMsg').innerHTML=m;$('#chFb').innerHTML='';dsDraw();
+}
+function dsLoad(a,note){A=a.slice();logL=[];hiI=null;$('#dsInit').innerHTML=codeHTML([`A = ${lit(A)}`+(note?`   # ${note}`:'')]);$('#dsMsg').textContent='Bấm một lệnh để bắt đầu.';dsDraw()}
+$('#dsPre').innerHTML=PRE.map((p,j)=>`<button class="btn" data-pre="${j}">${esc(p.n)}</button>`).join('');
+$$('#dsPre button').forEach(b=>b.onclick=()=>dsLoad(PRE[+b.dataset.pre].a));
+$('#dsK').oninput=()=>{hiI=null;dsDraw()};$('#dsX').oninput=()=>{hiI=null;dsDraw()};
+const CH=[
+ {s:[1,4,10,0],t:[1,4,10,5,0],h:'Câu hỏi 2, trang 117: chèn 5 vào vị trí 3 (k = 3, x = 5), bấm A.insert(3, 5).'},
+ {s:[1,2,2,3,4,5,5],t:[1,1,2,2,3,4,5,5],h:'Luyện tập 1, trang 118: chèn 1 vào ngay sau số 1 đầu tiên, tức vị trí 1: A.insert(1, 1).'},
+ {s:[11,50,26,87,59],t:[11,50,87,59],h:'Luyện tập 2, trang 118: độ dài 5 là số lẻ, xoá phần tử ở giữa (26): x = 26, bấm remove.'},
+ {s:['0','1','01','10'],t:['0','01','10'],h:'Các phần tử là xâu: nhập x = "1" (có dấu nháy kép) rồi bấm remove.'},
+ {s:[3,7,3,9],t:[7,9],h:'remove(3) chỉ xoá số 3 đầu tiên. Phải bấm remove(3) hai lần.'},
+ {s:[4],t:[2,4,6],h:'Chèn 2 vào đầu bằng insert(0, 2), thêm 6 vào cuối bằng append(6).'},
+ {s:[5,8,2,9],t:[],h:'Chỉ cần một lệnh: A.clear().'}
+];
+let ch=0;
+function chShow(){const c=CH[ch];$('#chT').innerHTML=`A = ${esc(py(c.t))}`;$('#chNo').textContent=`Thử thách ${ch+1}/${CH.length} · bắt đầu từ A = ${py(c.s)}`;$('#chFb').innerHTML=''}
+$('#chStart').onclick=()=>{dsLoad(CH[ch].s,`thử thách ${ch+1}`);$('#chFb').innerHTML=''};
+$('#chCheck').onclick=()=>{const C=CH[ch],ok=py(A)===py(C.t);
+  $('#chFb').innerHTML=ok?'<div class="fb ok">Chính xác! Bấm "Thử thách khác" để tiếp tục.</div>':`<div class="fb no">Chưa đúng. A đang là ${esc(py(A))}. Gợi ý: ${esc(C.h)} Bấm "Bắt đầu" để làm lại.</div>`};
+$('#chNext').onclick=()=>{ch=(ch+1)%CH.length;chShow()};
+chShow();dsLoad(PRE[0].a);
+$('#mtd').innerHTML=codeHTML(['A = [5, 8, 2]','# Cách 1 (Bài 22): duyệt theo chỉ số','for i in range(len(A)):','    print(A[i], end=" ")','# Cách 2: duyệt trực tiếp với in','for x in A:','    print(x, end=" ")']);
+$('#mtd2').innerHTML=codeHTML(['if x in A:','    A.remove(x)','else:','    print("Không có", x)']);
+
+/* ---------- 3. Mô phỏng ---------- */
+const LV={1:'Mức 1 · Nhận biết',2:'Mức 2 · Thông hiểu',3:'Mức 3 · Vận dụng',4:'Mức 4 · Vận dụng cao',0:'Thử thêm (ngoài SGK)'};
+const B1=[3,-1,5,0,-4,2,7,-6],B4=[5,8,2,9,4,6,1,3],B5=[11,50,26,87,59,34,72,15],B6=[3,1,3,2,1,5,2,4],TEN=['An','Bình','Chi','Dũng','Hà','Khoa'];
+const sl=(b,n)=>b.slice(0,n);
+const PROGS=[
+ {id:'in1',lv:1,src:'Câu hỏi 1, mục 1 · trang 116',name:'Toán tử in: 1 in A và "01" in A',tr:[['c','Biểu thức'],['r','Kết quả']],
+  task:'Cho A = ["0", "1", "01", "10"]. Các biểu thức sau cho kết quả True hay False? a) 1 in A  b) "01" in A. Dự đoán trước rồi chạy để kiểm chứng.',
+  code:()=>['A = ["0", "1", "01", "10"]','print(1 in A)','print("01" in A)'],
+  run(R){const a=['0','1','01','10'];R.set('A',a);R.step(0,'Tạo A gồm 4 phần tử. Chú ý dấu nháy: cả 4 phần tử đều là XÂU, không phải số.');
+   const r1=R.scan(1,'A',a,1);R.print(r1);R.row({c:'1 in A',r:r1});R.step(1,'1 in A → False: A không có SỐ 1 (chỉ có XÂU "1"). Số và xâu là hai kiểu khác nhau.');
+   const r2=R.scan(2,'A',a,'01');R.print(r2);R.row({c:'"01" in A',r:r2});R.step(2,'"01" in A → True: xâu "01" là phần tử A[2].',{hi:{A:2}})}},
+ {id:'hd2',lv:1,src:'Hoạt động 2 · trang 116 (danh sách minh hoạ)',name:'insert, remove, clear',tr:[['c','Lệnh'],['A','A sau lệnh'],['n','len(A)']],
+  task:'Hoạt động 2: tìm hiểu các lệnh insert (chèn), remove (xoá theo giá trị), clear (xoá hết). Dự đoán A sau mỗi lệnh.',
+  code:()=>['A = [1, 2, 3, 4, 5]','A.insert(2, 10)','print(A)','A.remove(4)','print(A)','A.clear()','print(A, len(A))'],
+  run(R){const a=[1,2,3,4,5];R.set('A',a);R.row({c:'A = [1, 2, 3, 4, 5]',A:rp(a),n:5});R.step(0,'Tạo A có 5 phần tử, chỉ số 0 … 4.');
+   a.splice(2,0,10);R.set('A',a);R.row({c:'A.insert(2, 10)',A:rp(a),n:a.length});R.step(1,'insert(2, 10): chèn 10 vào vị trí 2. Các số 3, 4, 5 lùi sang phải một ô. Độ dài tăng lên 6.',{hi:{A:2},chg:{A:2}});
+   R.print(a);R.step(2,`In ${rp(a)}.`);
+   R.step(3,'remove(4): tìm từ đầu danh sách phần tử đầu tiên có GIÁ TRỊ 4, thấy ở chỉ số 4.',{hi:{A:4}});
+   a.splice(4,1);R.set('A',a);R.row({c:'A.remove(4)',A:rp(a),n:a.length});R.step(3,'Xoá số 4. Số 5 dồn lên chỉ số 4. Chú ý: remove(4) xoá số 4, KHÔNG phải xoá phần tử chỉ số 4.');
+   R.print(a);R.step(4,`In ${rp(a)}.`);
+   a.length=0;R.set('A',a);R.row({c:'A.clear()',A:'[]',n:0});R.step(5,'clear(): xoá toàn bộ phần tử. A vẫn tồn tại nhưng là danh sách rỗng.');
+   R.print('[] 0');R.step(6,'In [] 0.')}},
+ {id:'forin',lv:2,src:'Hoạt động 1 · trang 115–116',name:'Duyệt danh sách bằng for … in',nl:'Số phần tử',min:1,max:8,n:5,tr:[['k','Lần lặp'],['x','x']],
+  task:'Dùng toán tử in trong lệnh for để duyệt danh sách: biến x lần lượt nhận GIÁ TRỊ của từng phần tử, không cần dùng chỉ số và range.',
+  code:n=>[`A = ${lit(sl(B4,n))}`,'for x in A:','    print(x, end=" ")'],
+  run(R,n){const a=sl(B4,n);R.set('A',a);R.step(0,`Tạo A có ${n} phần tử.`);
+   R.forX(1,'A',a,'x',(x,i)=>{R.print(x,' ');R.row({k:i+1,x});R.step(2,`In x = ${x} và một dấu cách.`,{hi:{A:i}})})}},
+ {id:'ap0',lv:2,src:'Câu hỏi 1, mục 2 · trang 117',name:'append(1) và insert(0, 1) khi nào như nhau?',nl:'Số phần tử',min:0,max:5,n:3,tr:[['c','Lệnh'],['A','A'],['B','B']],
+  task:'Hai lệnh A.append(1) và A.insert(0, 1) có tác dụng giống nhau khi nào? Ở đây A và B ban đầu giống hệt nhau. Kéo thanh trượt để đổi số phần tử, thử cả khi danh sách rỗng (0 phần tử).',
+  code:n=>[`A = ${lit(sl(B4,n))}`,`B = ${lit(sl(B4,n))}`,'A.append(1)','B.insert(0, 1)','print(A)','print(B)','print(A == B)'],
+  run(R,n){const a=sl(B4,n),b=sl(B4,n);R.set('A',a);R.step(0,n?`Tạo A có ${n} phần tử.`:'A = [] là danh sách rỗng.');R.set('B',b);R.row({c:'ban đầu',A:rp(a),B:rp(b)});R.step(1,'B giống hệt A.');
+   a.push(1);R.set('A',a);R.row({c:'A.append(1)',A:rp(a),B:rp(b)});R.step(2,'append thêm 1 vào CUỐI A.',{hi:{A:a.length-1},chg:{A:a.length-1}});
+   b.unshift(1);R.set('B',b);R.row({c:'B.insert(0, 1)',A:rp(a),B:rp(b)});R.step(3,'insert(0, 1) chèn 1 vào vị trí 0, tức ĐẦU danh sách B.',{hi:{B:0},chg:{B:0}});
+   R.print(a);R.step(4,`In A = ${rp(a)}.`);R.print(b);R.step(5,`In B = ${rp(b)}.`);
+   const eq=rp(a)===rp(b);R.print(eq);R.step(6,eq?'A == B là True: khi danh sách RỖNG thì thêm vào cuối hay chèn vào đầu đều như nhau. Đó là đáp án của câu hỏi.':'A == B là False: append thêm vào cuối, insert(0, 1) chèn vào đầu. Kéo thanh trượt về 0 (danh sách rỗng) rồi chạy lại xem sao.')}},
+ {id:'ins3',lv:2,src:'Câu hỏi 2, mục 2 · trang 117',name:'Biến [1, 4, 10, 0] thành [1, 4, 10, 5, 0]',tr:[['c','Lệnh'],['A','A sau lệnh']],
+  task:'Cho A = [1, 4, 10, 0]. Cần thực hiện lệnh gì để A trở thành [1, 4, 10, 5, 0]?',
+  code:()=>['A = [1, 4, 10, 0]','A.insert(3, 5)','print(A)'],
+  run(R){const a=[1,4,10,0];R.set('A',a);R.row({c:'A = [1, 4, 10, 0]',A:rp(a)});R.step(0,'Số 5 cần đứng giữa 10 (chỉ số 2) và 0 (chỉ số 3), tức là ở vị trí 3.',{hi:{A:3}});
+   a.splice(3,0,5);R.set('A',a);R.row({c:'A.insert(3, 5)',A:rp(a)});R.step(1,'insert(3, 5): vị trí 3 trước, giá trị 5 sau. Số 5 vào chỉ số 3, số 0 lùi sang chỉ số 4.',{hi:{A:3},chg:{A:3}});
+   R.print(a);R.step(2,`In ${rp(a)}.`)}},
+ {id:'rm',lv:2,src:'Minh hoạ Hoạt động 2 · trang 116 (danh sách tự chọn)',name:'remove xoá theo giá trị, và lỗi',tr:[['c','Lệnh'],['A','A sau lệnh']],
+  task:'remove(x) xoá phần tử nào khi x xuất hiện nhiều lần? Điều gì xảy ra khi x không có trong danh sách?',
+  code:()=>['A = [3, 7, 3, 9]','A.remove(3)','print(A)','A.remove(5)','print(A)'],
+  run(R){const a=[3,7,3,9];R.set('A',a);R.row({c:'A = [3, 7, 3, 9]',A:rp(a)});R.step(0,'A có hai số 3, ở chỉ số 0 và 2.');
+   R.scan(1,'A',a,3);a.splice(0,1);R.set('A',a);R.row({c:'A.remove(3)',A:rp(a)});R.step(1,'Chỉ xoá số 3 ĐẦU TIÊN (chỉ số 0). Số 3 thứ hai vẫn còn, giờ ở chỉ số 1.',{hi:{A:1}});
+   R.print(a);R.step(2,`In ${rp(a)}.`);
+   R.scan(3,'A',a,5);R.row({c:'A.remove(5)',A:'lỗi'});R.error(3,'Dò hết danh sách mà không có số 5 → ValueError: list.remove(x): x not in list. Chương trình dừng, dòng print phía sau không được chạy.','ValueError: list.remove(x): x not in list')}},
+ {id:'lt1',lv:3,src:'Luyện tập 1 · trang 118',name:'Chèn 1 vào sau số 1 đầu tiên',hide:1,tr:[['c','Lệnh'],['A','A sau lệnh']],
+  task:'Cho A = [1, 2, 2, 3, 4, 5, 5]. Viết lệnh chèn số 1 vào ngay sau phần tử 1 đầu tiên của A.',
+  code:()=>['A = [1, 2, 2, 3, 4, 5, 5]','A.insert(1, 1)','print(A)'],
+  run(R){const a=[1,2,2,3,4,5,5];R.set('A',a);R.row({c:'tạo A',A:rp(a)});R.step(0,'Số 1 đầu tiên ở chỉ số 0, nên vị trí ngay sau nó là chỉ số 1.',{hi:{A:0}});
+   a.splice(1,0,1);R.set('A',a);R.row({c:'A.insert(1, 1)',A:rp(a)});R.step(1,'insert(1, 1): chèn giá trị 1 vào vị trí 1. Các phần tử từ số 2 trở đi lùi sang phải.',{hi:{A:1},chg:{A:1}});
+   R.print(a);R.step(2,`In ${rp(a)}.`)}},
+ {id:'lt2',lv:3,src:'Luyện tập 2 · trang 118',name:'Xoá phần tử ở giữa danh sách',hide:1,nl:'Số phần tử',min:1,max:8,n:5,tr:[['c','Lệnh'],['A','A sau lệnh']],
+  task:'Viết đoạn lệnh xoá phần tử ở giữa danh sách A: nếu A có số phần tử lẻ thì xoá phần tử chính giữa, nếu chẵn thì xoá 2 phần tử ở giữa. Thử đổi số phần tử. (Chương trình mẫu dùng del theo chỉ số ở Bài 22, vì remove xoá theo giá trị nên dễ xoá nhầm khi có giá trị trùng.)',
+  code:n=>[`A = ${lit(sl(B5,n))}`,'n = len(A)','if n % 2 == 1:','    del A[n // 2]','else:','    del A[n // 2]','    del A[n // 2 - 1]','print(A)'],
+  run(R,n){const a=sl(B5,n);R.set('A',a);R.row({c:'tạo A',A:rp(a)});R.step(0,`Tạo A có ${n} phần tử.`);R.set('n',n);R.step(1,`n = len(A) = ${n}.`);
+   const le=n%2===1,h=Math.floor(n/2);R.step(2,`${n} % 2 = ${n%2} → ${le?'ĐÚNG, số phần tử lẻ':'SAI, số phần tử chẵn'}.`);
+   if(le){R.step(3,`n // 2 = ${h}: phần tử chính giữa là A[${h}] = ${a[h]}.`,{hi:{A:h}});a.splice(h,1);R.set('A',a);R.row({c:`del A[${h}]`,A:rp(a)});R.step(3,`Đã xoá ${B5[h]}.`)}
+   else{R.step(4,'Chuyển sang nhánh else.');R.step(5,`Hai phần tử giữa có chỉ số ${h-1} và ${h}. Xoá A[${h}] = ${a[h]} trước.`,{hi:{A:h}});a.splice(h,1);R.set('A',a);R.row({c:`del A[${h}]`,A:rp(a)});R.step(5,`Đã xoá ${B5[h]}.`);
+     R.step(6,`Rồi xoá A[${h-1}] = ${a[h-1]}. (Xoá chỉ số lớn trước để chỉ số nhỏ không bị dồn.)`,{hi:{A:h-1}});a.splice(h-1,1);R.set('A',a);R.row({c:`del A[${h-1}]`,A:rp(a)});R.step(6,`Đã xoá ${B5[h-1]}.`)}
+   R.print(a);R.step(7,`In ${rp(a)}.`)}},
+ {id:'vd1',lv:3,src:'Vận dụng 1 · trang 118',name:'Danh sách n số tự nhiên chẵn đầu tiên',hide:1,nl:'Giá trị n',min:1,max:8,n:5,tr:[['i','i'],['v','2 * i'],['A','A sau lần lặp']],
+  task:'Viết chương trình nhập số tự nhiên n, tạo danh sách gồm n số tự nhiên chẵn đầu tiên rồi in ra. (Thanh trượt là số em nhập vào.)',
+  code:()=>['n = int(input("n = "))','A = []','for i in range(n):','    A.append(2 * i)','print(A)'],
+  run(R,n){R.out=`n = ${n}\n`;R.set('n',n);R.step(0,`Em nhập ${n}: n = ${n}.`);const a=[];R.set('A',a);R.step(1,'A = [] là danh sách rỗng.');
+   R.forI(2,0,n,`range(n) = range(${n})`,i=>{a.push(2*i);R.set('A',a);R.row({i,v:2*i,A:rp(a)});R.step(3,`Thêm 2 × ${i} = ${2*i} vào cuối A.`,{hi:{A:i},chg:{A:i}})});
+   R.print(a);R.step(4,`In ${rp(a)}: ${n} số chẵn đầu tiên.`)}},
+ {id:'vd2',lv:4,src:'Vận dụng 2 · trang 118',name:'Danh sách n số Fibonacci đầu tiên',hide:1,nl:'Giá trị n',min:1,max:10,n:7,tr:[['i','i'],['a1','A[i − 1]'],['a2','A[i − 2]'],['A','A sau lần lặp']],
+  task:'Viết chương trình nhập n, tạo danh sách n số đầu tiên của dãy Fibonacci 0, 1, 1, 2, 3, 5, … (từ số thứ ba, mỗi số bằng tổng hai số đứng ngay trước) rồi in ra. Thử cả n = 1 và n = 2.',
+  code:()=>['n = int(input("n = "))','A = [0, 1]','if n == 1:','    A = [0]','for i in range(2, n):','    A.append(A[i - 1] + A[i - 2])','print(A)'],
+  run(R,n){R.out=`n = ${n}\n`;R.set('n',n);R.step(0,`Em nhập ${n}: n = ${n}.`);let a=[0,1];R.set('A',a);R.step(1,'Hai số đầu của dãy Fibonacci là 0 và 1.');
+   R.step(2,`n == 1? → ${n===1?'ĐÚNG':'SAI'}.`);if(n===1){a=[0];R.set('A',a);R.step(3,'Chỉ cần 1 số: A = [0].')}
+   R.forI(4,2,n,`range(2, n) = range(2, ${n})`,i=>{const v=a[i-1]+a[i-2];a.push(v);R.set('A',a);R.row({i,a1:a[i-1],a2:a[i-2],A:rp(a)});R.step(5,`A[${i-1}] + A[${i-2}] = ${a[i-1]} + ${a[i-2]} = ${v}, thêm vào cuối.`,{hi:{A:i},chg:{A:i}})});
+   R.print(a);R.step(6,`In ${rp(a)}: ${a.length} số Fibonacci đầu tiên.`)}},
+ {id:'dao',lv:0,src:'Bài tập thêm, không có trong SGK',name:'Đảo ngược danh sách tên bằng insert(0, x)',nl:'Số tên',min:1,max:6,n:4,tr:[['x','x'],['B','B sau lần lặp']],
+  task:'Duyệt danh sách tên A, mỗi tên được chèn vào ĐẦU danh sách B. Cuối cùng B là danh sách A theo thứ tự ngược lại.',
+  code:n=>[`A = ${lit(sl(TEN,n))}`,'B = []','for x in A:','    B.insert(0, x)','print(B)'],
+  run(R,n){const a=sl(TEN,n),b=[];R.set('A',a);R.step(0,`Tạo A gồm ${n} tên.`);R.set('B',b);R.step(1,'B = [] rỗng.');
+   R.forX(2,'A',a,'x',(x,i)=>{b.unshift(x);R.set('B',b);R.row({x:py(x),B:rp(b)});R.step(3,`Chèn "${x}" vào vị trí 0 của B: các tên cũ lùi về sau.`,{hi:{B:0},chg:{B:0}})});
+   R.print(b);R.step(4,`In ${rp(b)}.`)}},
+ {id:'loc',lv:0,src:'Bài tập thêm, không có trong SGK',name:'Bỏ các số âm (lọc sang danh sách mới)',nl:'Số phần tử',min:1,max:8,n:6,tr:[['x','x'],['k','x >= 0'],['B','B']],
+  task:'Tạo danh sách B gồm các số không âm của A. Không nên vừa duyệt A vừa remove trên chính A (dễ bỏ sót phần tử); cách an toàn là tạo danh sách mới.',
+  code:n=>[`A = ${lit(sl(B1,n))}`,'B = []','for x in A:','    if x >= 0:','        B.append(x)','print(B)'],
+  run(R,n){const a=sl(B1,n),b=[];R.set('A',a);R.step(0,'Tạo A.');R.set('B',b);R.step(1,'B = [] rỗng.');
+   R.forX(2,'A',a,'x',(x,i)=>{const c=x>=0;R.step(3,`${x} >= 0 → ${c?'ĐÚNG':'SAI, bỏ qua'}.`,{hi:{A:i}});if(c){b.push(x);R.set('B',b);R.step(4,`Thêm ${x} vào cuối B.`,{hi:{A:i,B:b.length-1},chg:{B:b.length-1}})}R.row({x,k:c,B:rp(b)})});
+   R.print(b);R.step(5,`In ${rp(b)}.`)}},
+ {id:'trung',lv:0,src:'Bài tập thêm, không có trong SGK',name:'Bỏ phần tử trùng bằng not in',nl:'Số phần tử',min:1,max:8,n:6,tr:[['x','x'],['k','x not in B'],['B','B']],
+  task:'Tạo danh sách B từ A nhưng mỗi giá trị chỉ giữ một lần: chỉ thêm x vào B khi x chưa có trong B (x not in B).',
+  code:n=>[`A = ${lit(sl(B6,n))}`,'B = []','for x in A:','    if x not in B:','        B.append(x)','print(B)'],
+  run(R,n){const a=sl(B6,n),b=[];R.set('A',a);R.step(0,'Tạo A, có những giá trị lặp lại.');R.set('B',b);R.step(1,'B = [] rỗng.');
+   R.forX(2,'A',a,'x',(x,i)=>{const j=b.indexOf(x),c=j<0;R.step(3,c?`${x} chưa có trong B → x not in B là ĐÚNG.`:`${x} đã có trong B (chỉ số ${j}) → x not in B là SAI, bỏ qua.`,{hi:{A:i,B:c?undefined:j}});
+     if(c){b.push(x);R.set('B',b);R.step(4,`Thêm ${x} vào cuối B.`,{hi:{B:b.length-1},chg:{B:b.length-1}})}R.row({x,k:c,B:rp(b)})});
+   R.print(b);R.step(5,`In ${rp(b)}.`)}}
+];
+let P=PROGS[0],shown={},steps=[],cur=0,auto=null;
+class Stop{}
+function build(){
+  const n=+$('#smN').value;steps=[];
+  const cp=v=>Object.fromEntries(Object.entries(v).map(([k,x])=>[k,Array.isArray(x)?x.slice():x]));
+  const R={v:{},out:'',rows:[],ch:null,err:null,
+   set(k,x){this.v[k]=Array.isArray(x)?x.slice():x;this.ch=k},
+   print(x,end='\n'){this.out+=(Array.isArray(x)?rp(x):ps(x))+end},
+   row(o){this.rows.push({...o})},
+   step(line,msg,o={}){steps.push({line,msg,v:cp(this.v),out:this.out,rows:this.rows.map(r=>({...r})),ch:this.ch,hi:o.hi||{},chg:o.chg||{},ghost:o.ghost||{},err:this.err});this.ch=null},
+   error(line,msg,txt,o){this.err=txt;this.step(line,'⚠ '+msg,o);throw new Stop()},
+   // Dò từng phần tử của danh sách để tìm x (cách máy thực hiện x in A, remove(x)).
+   scan(line,name,a,x){
+     for(let i=0;i<a.length;i++){const eq=a[i]===x,khac=!eq&&String(a[i])===String(x);
+       this.step(line,`So sánh ${py(x)} với ${name}[${i}] = ${py(a[i])}: ${eq?'bằng nhau → tìm thấy, dừng dò.':khac?'trông giống nhưng một bên là số, một bên là xâu → khác nhau.':'khác nhau, dò tiếp.'}`,{hi:{[name]:i}});
+       if(eq)return true}
+     return false},
+   forI(line,a,b,txt,body){
+     for(let i=a;i<b;i++){this.set('i',i);this.step(line,`${txt}: i nhận giá trị ${i}${i===a?' (lần lặp đầu tiên)':''}.`);body(i)}
+     this.step(line,`${txt} đã hết giá trị: thoát khỏi vòng lặp.`)},
+   forX(line,name,a,vn,body){
+     a.forEach((x,i)=>{this.set(vn,x);this.step(line,`for ${vn} in ${name}: ${vn} nhận giá trị phần tử ${name}[${i}] = ${py(x)}${i===0?' (lần lặp đầu tiên)':''}.`,{hi:{[name]:i}});body(x,i)});
+     this.step(line,`Đã duyệt hết các phần tử của ${name}: thoát khỏi vòng lặp.`)}};
+  try{P.run(R,n)}catch(e){if(!(e instanceof Stop))throw e}
+  steps.push({line:-1,msg:R.err?'Chương trình dừng giữa chừng vì lỗi. Em đã thấy vì sao nên kiểm tra x in A trước khi remove chưa?':'Chương trình kết thúc.',v:cp(R.v),out:R.out,rows:R.rows,ch:null,hi:{},chg:{},ghost:{},err:R.err,end:1});
+  cur=0;render();
+}
+function render(){
+  const s=steps[cur],n=+$('#smN').value;
+  $('#smCode').innerHTML=codeHTML(P.code(n),s.line);$('#smCover').hidden=!(P.hide&&!shown[P.id]);$('#smCode').hidden=!$('#smCover').hidden;
+  $('#smMsg').textContent=s.msg;
+  $('#smStep').textContent=`Bước ${cur+1}/${steps.length}`;
+  const ls=Object.entries(s.v).filter(([,x])=>Array.isArray(x)),sc=Object.entries(s.v).filter(([,x])=>!Array.isArray(x));
+  $('#lists').innerHTML=ls.map(([k,a])=>`<p class="lname">${esc(k)} <span style="font:600 15px 'Segoe UI',Arial,sans-serif;color:var(--mute)">len(${esc(k)}) = ${a.length}</span></p><div class="lrow">${cells(a,{hi:s.hi[k],chg:s.ch===k?s.chg[k]:undefined,ghost:s.ghost[k]})}${BOT}</div>`).join('')||'<span style="color:var(--mute)">(chưa có danh sách nào)</span>';
+  $$('#lists .lrow').forEach(placeBotIn);
+  $('#vars').innerHTML=sc.map(([k,x])=>`<div class="var${k===s.ch?' chg':''}"><b>${esc(k)}</b><span>${esc(py(x))}</span></div>`).join('')||'<span style="color:var(--mute)">(chưa có biến nào)</span>';
+  const o=$('#out');o.textContent=s.out.replace(/\n$/,'')+(s.err?(s.out?'\n':'')+s.err:'');o.classList.toggle('e',!!s.err);o.scrollTop=1e6;
+  $('#trace').innerHTML=`<thead><tr>${P.tr.map(t=>`<th>${esc(t[1])}</th>`).join('')}</tr></thead><tbody>`+
+   (s.rows.length?s.rows.map((r,j)=>`<tr class="${j===s.rows.length-1&&!s.end?'now':''}">${P.tr.map(([k])=>{const x=r[k];return typeof x==='boolean'?`<td class="${x?'t':'f'}">${x?'True':'False'}</td>`:`<td>${esc(x??'')}</td>`}).join('')}</tr>`).join(''):`<tr><td colspan="${P.tr.length}" style="text-align:center;color:var(--mute)">Chưa có dòng nào</td></tr>`)+'</tbody>';
+  const scr=$('#trace').parentElement,tr=$('#trace tr.now');if(tr)scr.scrollTop=tr.offsetTop-scr.clientHeight/2;
+  $('#smPrev').disabled=cur===0;$('#smNext').disabled=cur===steps.length-1;
+  if(cur===steps.length-1)stopAuto();
+}
+function stopAuto(){clearInterval(auto);auto=null;$('#smAuto').textContent='▶ Tự chạy'}
+let go=d=>{cur=Math.max(0,Math.min(steps.length-1,cur+d));render()};
+$('#smNext').onclick=()=>go(1);$('#smPrev').onclick=()=>go(-1);
+$('#smReset').onclick=()=>{stopAuto();cur=0;render()};
+$('#smAuto').onclick=()=>{if(auto){stopAuto();return}if(cur===steps.length-1)cur=0;$('#smAuto').textContent='⏸ Tạm dừng';
+  auto=setInterval(()=>go(1),[0,1600,1100,750,450,150][+$('#smSp').value])};
+$('#smSp').oninput=()=>{$('#smSpv').textContent=$('#smSp').value;if(auto){stopAuto();$('#smAuto').click()}};
+$('#smN').oninput=()=>{$('#smNv').textContent=$('#smN').value;stopAuto();build()};
+function pick(id,n){P=PROGS.find(p=>p.id===id)||P;const s=$('#smN');
+  $('#smNw').hidden=!P.nl;if(P.nl){s.min=P.min;s.max=P.max;s.value=n??P.n;$('#smNv').textContent=s.value;$('#smNl').textContent=P.nl}
+  $('#smTask').style.borderColor=getComputedStyle(document.querySelector('.l'+P.lv)).backgroundColor;
+  $('#smTask').innerHTML=`<span class="tag l${P.lv}">${LV[P.lv]}</span><span class="src">${P.lv?'SGK Tin học 10 KNTT · ':''}${esc(P.src)}</span><p>${esc(P.task)}</p>`;
+  $$('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===P.id));stopAuto();build()}
+$('#levels').innerHTML=[1,2,3,4,0].map(l=>`<div class="lv"><b class="l${l}">${LV[l]}</b><div class="progs">${PROGS.filter(p=>p.lv===l).map(p=>`<button data-p="${p.id}" aria-pressed="false">${esc(p.name)}<small>${esc(p.src)}</small></button>`).join('')}</div></div>`).join('');
+$$('#levels button').forEach(b=>b.onclick=()=>pick(b.dataset.p));
+$('#smShow').onclick=()=>{shown[P.id]=1;render()};
+addEventListener('keydown',e=>{if($('#mo-phong').hidden||/INPUT|SELECT/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'){go(1);e.preventDefault()}if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}});
+new ResizeObserver(()=>$$('.lrow').forEach(placeBotIn)).observe($('main'));
+pick('in1');
+$('#gnL').innerHTML=cells([1,4,10,5,0],{hi:3,chg:3})+BOT;
+/* ---------- Nhúng trong Cổng sẵn sàng ---------- */
+// Khi mở bên trong app Cổng sẵn sàng (khung iframe): báo chiều cao để khung tự vừa, và báo khi em chạy hết một ví dụ mô phỏng.
+const NHUNG=window.parent!==window;
+const bao=d=>{if(NHUNG)try{parent.postMessage(d,'*')}catch(e){}};
+if(NHUNG){document.documentElement.dataset.theme='light';document.documentElement.classList.add('nhung');
+  let h0=0;const caoMoi=()=>{const h=document.documentElement.scrollHeight;if(Math.abs(h-h0)>4){h0=h;bao({type:'css-cao',h})}};
+  new ResizeObserver(caoMoi).observe(document.body);addEventListener('load',caoMoi)}
+const goCu=go;go=d=>{goCu(d);if(steps[cur]&&steps[cur].end)bao({type:'css-sim',bai:23,id:P.id,n:+$('#smN').value})};
+
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
