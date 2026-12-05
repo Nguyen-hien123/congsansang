@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 21 - Câu lệnh lặp while</title>
+<style>
+/* VOICE: vui, rõ ràng, như một trạm thí nghiệm cho học sinh lớp 10 tự học.
+   IDEA: while là một "cổng kiểm tra": robot Py chỉ được đi vòng tiếp khi điều kiện còn ĐÚNG; điều kiện SAI thì Py ra khỏi vòng.
+   PICTURE: sơ đồ khối kiểm tra → khối lệnh → quay lại, kèm đèn ĐÚNG/SAI, bảng biến, màn hình kết quả chạy đồng bộ với dòng lệnh đang sáng.
+   COLOUR and TYPE: xanh Python #2f6aa6 chủ đạo, vàng Python #ffd43b hỗ trợ, cam đỏ #ff5a36 nhấn; phông hệ thống (chạy offline).
+   LAYOUT: thanh thẻ trên cùng, mỗi thẻ một hoạt động; mô phỏng 2 cột trên màn rộng, xếp chồng trên điện thoại. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7fb,#0e1622);--card:light-dark(#ffffff,#16212f);--ink:light-dark(#14202e,#e7eef7);--mute:light-dark(#5a6878,#9fb0c3);
+--blue:light-dark(#2f6aa6,#5f9be0);--blue2:light-dark(#dfeaf7,#1d3350);--yel:#ffd43b;--yel2:light-dark(#fff4c4,#3d3413);--acc:light-dark(#e8492a,#ff7a5c);
+--ok:light-dark(#1f8a4c,#4fd08a);--okbg:light-dark(#e3f6ea,#123524);--bad:light-dark(#c0392b,#ff8a7a);--badbg:light-dark(#fde7e4,#3a1915);
+--line:light-dark(#d5dfeb,#2a3a4f);--code:#132033;--codeink:#e6edf6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+code,.mono,pre{font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+header{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 0}
+.hd{max-width:1180px;margin:0 auto;display:flex;gap:16px;align-items:center}
+.hd svg{flex:none;width:58px;height:58px}
+h1{margin:0;font-size:clamp(24px,4vw,36px);line-height:1.1;text-wrap:balance}
+.sub{margin:2px 0 0;opacity:.9;font-size:15px}
+nav{max-width:1180px;margin:14px auto 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+nav button{flex:none;border:0;background:transparent;color:#fff;padding:10px 16px;min-height:44px;border-radius:12px 12px 0 0;font-weight:600;opacity:.85}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1180px;margin:0 auto;padding:22px max(4vw,14px) 48px}
+section[hidden]{display:none}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--blue);background:var(--card);color:var(--blue);border-radius:12px;padding:8px 16px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.y{background:var(--yel);border-color:#d9a900;color:#1d1a0c}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{display:inline-block;background:var(--blue2);border-radius:99px;padding:4px 12px;margin:3px;font-size:14px}
+pre.code{background:var(--code);color:var(--codeink);border-radius:12px;padding:12px 0;margin:0;font-size:16px;overflow-x:auto;line-height:1.7}
+pre.code .ln{display:block;padding:0 14px 0 40px;position:relative;white-space:pre}
+pre.code .ln::before{content:attr(data-n);position:absolute;left:8px;width:22px;text-align:right;color:#6d7f96;font-size:13px;top:1px}
+pre.code .ln.on{background:#2b4a75;box-shadow:inset 4px 0 0 var(--yel)}
+.kw{color:#ff9fd0}.fn{color:#7cd4ff}.nu{color:#ffd43b}.st{color:#a8e88c}.cm{color:#8a9bb0}
+.big{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1}
+label.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:6px 0}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.val{font-weight:800;text-align:right;font-family:Consolas,monospace;font-size:18px}
+/* khởi động */
+.vs .big{color:var(--blue)}
+.vs pre.code{max-height:260px;overflow:auto}
+/* range */
+.seg{display:inline-flex;border:2px solid var(--blue);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--card);padding:8px 14px;min-height:44px;font-family:Consolas,monospace;font-weight:700;color:var(--blue)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.expr{font-family:Consolas,monospace;font-size:clamp(20px,3.4vw,30px);font-weight:700;margin:8px 0 2px;overflow-wrap:anywhere}
+.expr .r{color:var(--blue)}
+.lst{font-family:Consolas,monospace;font-size:17px;background:var(--yel2);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
+.fig{position:relative;min-height:170px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.err{color:var(--bad);font-weight:600}
+.fb{border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:500}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}
+.target{font-family:Consolas,monospace;font-size:20px;font-weight:700;color:var(--acc)}
+/* mô phỏng */
+.levels{display:grid;gap:10px;margin-bottom:16px}
+.lv{display:grid;grid-template-columns:11em minmax(0,1fr);gap:8px;align-items:start}
+.lv>b{font-size:15px;padding:8px 12px;border-radius:10px;color:#fff}
+.l1{background:#1f8a4c}.l2{background:#2f6aa6}.l3{background:#d9730d}.l4{background:#c0392b}.l0{background:#5a6878}
+.progs{display:flex;flex-wrap:wrap;gap:8px}
+.progs button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;min-height:44px;font-weight:600;text-align:left;line-height:1.3}
+.progs button small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.task{border-left:5px solid var(--blue);padding:2px 0 2px 12px}
+.task .tag{display:inline-block;color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;margin:0 6px 4px 0}
+.task .src{font-size:14px;color:var(--mute);font-weight:600}
+.task p{margin:4px 0 0;font-weight:500}
+.cw{position:relative}
+.cover{border-radius:12px;background:rgba(19,32,51,.94);color:#e6edf6;display:grid;place-content:center;gap:10px;text-align:center;padding:14px}
+@media(max-width:640px){.lv{grid-template-columns:minmax(0,1fr)}}
+.progs button[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
+.sim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+.train{position:relative;padding:62px 4px 22px;display:flex;flex-wrap:wrap;gap:84px 6px;align-items:flex-end}
+.wag{width:52px;height:46px;border-radius:9px 9px 6px 6px;background:var(--yel);border:2px solid #d9a900;color:#1d1a0c;display:grid;place-items:center;font:800 18px Consolas,monospace;position:relative;transition:opacity .3s,transform .3s}
+.wag small{position:absolute;bottom:-20px;font:13px Consolas,monospace;color:var(--mute)}
+.wag.past{opacity:.38}.wag.cur{transform:translateY(-4px);box-shadow:0 0 0 4px var(--acc)}
+.sta{width:46px;height:46px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font-size:13px;color:var(--mute);text-align:center;line-height:1.1}
+.train .bot{position:absolute;width:48px;height:54px;transition:left .45s cubic-bezier(.3,1.5,.5,1),top .45s;pointer-events:none}
+.vars{display:flex;flex-wrap:wrap;gap:10px}
+.var{border:2px solid var(--blue);border-radius:12px;min-width:84px;text-align:center;overflow:hidden;background:var(--card)}
+.var b{display:block;background:var(--blue);color:#fff;font:700 15px Consolas,monospace;padding:2px 8px}
+.var span{display:block;font:800 22px Consolas,monospace;padding:4px 10px}
+.var.chg{animation:pop .6s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.15);background:var(--yel2)}100%{transform:scale(1)}}
+.msg{background:var(--yel2);border-left:5px solid #d9a900;border-radius:10px;padding:10px 14px;font-weight:500;min-height:3.2em}
+.out{background:#0b121c;color:#b9f6ca;border-radius:12px;padding:10px 14px;font:16px/1.5 Consolas,monospace;min-height:80px;max-height:200px;overflow:auto;white-space:pre}
+.out:empty::before{content:"(chưa có gì được in ra)";color:#5d7186}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:right;font-family:Consolas,monospace}
+th{background:var(--blue2);font-family:inherit}
+tr.now td{background:var(--yel2);font-weight:800}
+.scroll{overflow-x:auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.stack>*+*{margin-top:12px}
+.lbl{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 4px}
+/* quiz */
+.q{margin-bottom:14px}
+.q .opts{display:grid;gap:8px;margin-top:10px}
+.q .opts button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;min-height:44px}
+.q .opts button.ok{border-color:var(--ok);background:var(--okbg)}
+.q .opts button.no{border-color:var(--bad);background:var(--badbg)}
+.q input[type=text]{border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;font-size:16px;width:12em;background:var(--card)}
+.qn{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;margin-right:8px}
+.score{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar{flex:1 1 200px;height:14px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+/* ghi nhớ */
+.anat{font:700 clamp(18px,3.5vw,28px) Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px 2px;align-items:flex-start}
+.anat span{display:flex;flex-direction:column;align-items:center;padding:4px 6px;border-radius:8px}
+.anat em{font:600 13px/1.25 "Segoe UI",Arial,sans-serif;font-style:normal;color:var(--mute);text-align:center;max-width:11em;margin-top:4px}
+.a1{background:#ffe1ef}.a2{background:var(--blue2)}.a3{background:var(--yel2)}.a4{background:#e3f6ea}
+:root[data-theme=dark] .a1{background:#4a2236}:root[data-theme=dark] .a4{background:#123524}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .a1{background:#4a2236}:root:not([data-theme=light]) .a4{background:#123524}}
+ul.tick{padding-left:1.2em}ul.tick li{margin:6px 0}
+@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}label.sl{grid-template-columns:5.5em minmax(0,1fr) 2.6em}.hd svg{width:44px;height:44px}.wag{width:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.nhung header{padding-top:6px}.nhung .hd{display:none}.nhung nav{margin-top:0}.nhung main{padding-top:16px;padding-bottom:24px}
+/* khởi động */
+.sort{display:grid;gap:10px}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.job.ok{border-color:var(--ok);background:var(--okbg)}.job.no{border-color:var(--bad);background:var(--badbg)}
+.job .row{gap:6px}.job .btn{min-height:40px;padding:6px 12px;font-size:15px}
+.tank{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:end}
+.tk{position:relative;height:190px;border:4px solid var(--blue);border-top:0;border-radius:0 0 18px 18px;overflow:hidden;background:var(--card)}
+.tk i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#7cd4ff,#2f8fd6);transition:height .45s}
+.tk b{position:absolute;left:0;right:0;top:38%;text-align:center;font:800 20px Consolas,monospace;color:var(--ink);text-shadow:0 0 6px var(--card)}
+.tk .full{position:absolute;left:0;right:0;top:12px;border-top:3px dashed var(--acc)}
+/* while lab */
+.cmp{display:inline-flex;border:2px solid var(--blue);border-radius:12px;overflow:hidden}
+.cmp button{border:0;background:var(--card);padding:8px 14px;min-height:44px;font:700 18px Consolas,monospace;color:var(--blue)}
+.cmp button[aria-pressed=true]{background:var(--blue);color:#fff}
+.warn{background:var(--badbg);color:var(--bad);border-radius:12px;padding:10px 14px;font-weight:600}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trio .card{padding:14px}
+.mini{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0;font-size:13px;font-weight:600}
+.mini span{border:2px solid var(--blue);border-radius:8px;padding:2px 10px;background:var(--blue2)}
+.mini .d{border-radius:4px;transform:none;background:var(--yel2);border-color:#d9a900}
+.mini .ar{border:0;background:none;padding:0;color:var(--mute)}
+/* mô phỏng: sơ đồ khối */
+.flow{position:relative;padding:6px 0 4px 58px;display:grid;gap:8px}
+.fbx{border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);font-weight:600;transition:background .3s,border-color .3s,box-shadow .3s}
+.fbx code{font-size:17px;color:var(--blue);font-weight:800}
+.fbx.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc);background:var(--yel2)}
+.fbx.dec{border-style:solid;border-color:#d9a900}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.fl{font-size:13px;font-weight:700;color:var(--mute);display:flex;justify-content:space-between;padding:0 6px}
+.fl .t{color:var(--ok)}.fl .f{color:var(--bad)}
+.flow .bot{position:absolute;left:4px;width:46px;height:52px;transition:top .45s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.lamp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font:700 18px Consolas,monospace}
+.lamp .res{font:800 15px "Segoe UI",Arial,sans-serif;border-radius:99px;padding:4px 14px;color:#fff;background:var(--mute)}
+.lamp .res.t{background:var(--ok)}.lamp .res.f{background:var(--bad)}
+.cnt{font-size:14px;color:var(--mute);font-weight:600;margin-top:6px}
+#trace td{white-space:nowrap}td.t{color:var(--ok);font-weight:700}td.f{color:var(--bad);font-weight:700}
+@media(max-width:640px){.trio{grid-template-columns:minmax(0,1fr)}.job{grid-template-columns:minmax(0,1fr)}.tank{grid-template-columns:minmax(0,1fr)}.tk{width:140px;height:150px;margin:0 auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="py" viewBox="0 0 48 54">
+  <ellipse cx="24" cy="51" rx="14" ry="3" fill="#000" opacity=".18"/>
+  <line x1="24" y1="2" x2="24" y2="9" stroke="#2f6aa6" stroke-width="3"/><circle cx="24" cy="3" r="3" fill="#ff5a36"/>
+  <rect x="6" y="9" width="36" height="26" rx="10" fill="#ffd43b" stroke="#c99a00" stroke-width="2"/>
+  <rect x="11" y="14" width="26" height="15" rx="7" fill="#132033"/>
+  <circle cx="18" cy="21" r="3.2" fill="#7cd4ff"/><circle cx="30" cy="21" r="3.2" fill="#7cd4ff"/>
+  <path d="M19 26q5 3 10 0" stroke="#7cd4ff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <rect x="12" y="35" width="24" height="12" rx="5" fill="#2f6aa6"/><rect x="14" y="38" width="20" height="3" rx="1.5" fill="#fff" opacity=".35"/>
+ </symbol>
+</svg>
+<header>
+ <div class="hd">
+  <svg viewBox="0 0 48 54" aria-hidden="true"><use href="#py"/></svg>
+  <div><h1>Bài 21. Câu lệnh lặp while</h1>
+  <p class="sub">Tin học 10 · Chủ đề 5: Giải quyết vấn đề với sự trợ giúp của máy tính</p></div>
+ </div>
+ <nav role="tablist" id="tabs">
+  <button role="tab" data-t="khoi-dong">1. Khởi động</button>
+  <button role="tab" data-t="lenh-while">2. Lệnh while</button>
+  <button role="tab" data-t="mo-phong">3. Mô phỏng while</button>
+  <button role="tab" data-t="ghi-nho">4. Ghi nhớ</button>
+ </nav>
+</header>
+<main>
+
+<section id="khoi-dong" role="tabpanel">
+ <h2>Lặp bao nhiêu lần thì dừng?</h2>
+ <p class="lead">Có việc ta biết trước phải làm mấy lần, nhưng cũng có việc chỉ biết <b>làm đến khi nào thì dừng</b>. Xếp mỗi công việc dưới đây (theo bảng ở phần Khởi động, SGK trang 108) vào đúng nhóm.</p>
+ <div class="card stack">
+  <div class="sort" id="jobs"></div>
+  <div id="jobFb"></div>
+ </div>
+ <div class="card stack" style="margin-top:16px">
+  <h3>Robot Py xách nước cho đến khi đầy thùng</h3>
+  <p style="margin:0">Mỗi lần xách, Py làm rơi vãi một ít nên mỗi xô chỉ còn <b>3 đến 6 lít</b>. Thùng chứa 30 lít. Py phải xách <b>bao nhiêu lần</b>? Bấm chạy vài lần và so sánh.</p>
+  <div class="tank">
+   <div class="tk" aria-label="Thùng nước"><div class="full"></div><i id="tkW"></i><b id="tkL">0 lít</b></div>
+   <div class="stack">
+    <pre class="code" id="kdCode"></pre>
+    <div class="row"><button class="btn pri" id="kdRun">▶ Py xách nước</button><span id="kdCnt" style="font-weight:700"></span></div>
+    <div class="out" id="kdOut" style="min-height:60px;max-height:140px"></div>
+   </div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Điều cần nhớ</h3>
+  <p style="margin:0">Khi <b>không biết trước số lần lặp</b>, chỉ biết điều kiện để tiếp tục (hoặc để dừng), ta dùng câu lệnh <code>while</code>: còn <b>điều kiện đúng</b> thì còn lặp. Chuyển sang thẻ <b>2. Lệnh while</b> để khám phá.</p>
+ </div>
+</section>
+
+<section id="lenh-while" role="tabpanel" hidden>
+ <h2>Lệnh while hoạt động như thế nào?</h2>
+ <p class="lead">Mỗi vòng, máy <b>kiểm tra điều kiện trước</b>: đúng thì chạy khối lệnh rồi quay lại kiểm tra, sai thì thoát khỏi vòng lặp. Chỉnh các thanh trượt và quan sát những số được in ra. (SGK trang 108–109)</p>
+ <div class="card stack">
+  <label class="sl"><span>k bắt đầu</span><input type="range" id="wA" min="-5" max="20" value="1"><span class="val" id="wAv">1</span></label>
+  <div class="row"><span style="font-weight:600">Phép so sánh</span><div class="cmp" id="wOp" role="group" aria-label="Phép so sánh"><button data-o="<" aria-pressed="true">&lt;</button><button data-o="<=" aria-pressed="false">&lt;=</button><button data-o=">" aria-pressed="false">&gt;</button><button data-o=">=" aria-pressed="false">&gt;=</button></div></div>
+  <label class="sl"><span>giới hạn</span><input type="range" id="wB" min="-5" max="20" value="10"><span class="val" id="wBv">10</span></label>
+  <label class="sl"><span>bước thay đổi</span><input type="range" id="wC" min="-5" max="5" value="3"><span class="val" id="wCv">3</span></label>
+  <div class="grid2">
+   <pre class="code" id="wCode"></pre>
+   <div class="stack"><div class="lst" id="wList"></div><p id="wInfo" style="margin:0"></p></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Thử thách: in đúng dãy số</h3>
+  <p style="margin:0 0 6px">Chỉnh các thanh trượt và phép so sánh phía trên để chương trình in ra đúng dãy: <span class="target" id="chT"></span></p>
+  <div class="row"><button class="btn pri" id="chCheck">Kiểm tra</button><button class="btn" id="chNext">Thử thách khác ↻</button><span id="chNo" style="color:var(--mute)"></span></div>
+  <div id="chFb"></div>
+ </div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card stack">
+   <h3>for hay while? Cùng tính 2 + 4 + … + 100</h3>
+   <p style="margin:0">Câu hỏi 2, trang 109 yêu cầu dùng <code>while</code>. So sánh với cách dùng <code>for</code> ở Bài 20:</p>
+   <p class="lbl" style="margin:0">Dùng while</p><pre class="code" id="cmpW"></pre>
+   <p class="lbl" style="margin:0">Dùng for (range có bước nhảy 2, phần mở rộng ở Bài 20)</p><pre class="code" id="cmpF"></pre>
+   <p style="margin:0">Với <code>while</code>, em phải <b>tự khởi tạo</b> biến k, <b>tự viết điều kiện</b> và <b>tự tăng</b> k trong khối lệnh. Quên tăng k là vòng lặp chạy mãi không dừng!</p>
+  </div>
+  <div class="card stack">
+   <h3>Ba cấu trúc lập trình cơ bản</h3>
+   <p style="margin:0">Hoạt động mục 2, trang 109: mọi chương trình đều được ghép từ ba cấu trúc.</p>
+   <div class="trio">
+    <div class="card"><b>Tuần tự</b><div class="mini"><span>lệnh 1</span><span class="ar">↓</span><span>lệnh 2</span><span class="ar">↓</span><span>lệnh 3</span></div><small>Các lệnh chạy lần lượt từ trên xuống.</small></div>
+    <div class="card"><b>Rẽ nhánh</b><div class="mini"><span class="d">điều kiện?</span><span class="ar">đúng ↙ ↘ sai</span><span>lệnh A · lệnh B</span></div><small>Lệnh <code>if</code>, <code>if … else</code> (Bài 19).</small></div>
+    <div class="card"><b>Lặp</b><div class="mini"><span class="d">điều kiện?</span><span class="ar">đúng ↓ ↺</span><span>khối lệnh</span></div><small>Lệnh <code>for</code> (Bài 20), <code>while</code> (Bài 21).</small></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="mo-phong" role="tabpanel" hidden>
+ <h2>Xem máy tính chạy vòng lặp while từng bước</h2>
+ <p class="lead">Các ví dụ lấy theo SGK Tin học 10 (Kết nối tri thức), xếp từ dễ đến khó theo 4 mức. Học lần lượt từ Mức 1. Với mỗi ví dụ: đọc yêu cầu, <b>tự dự đoán kết quả</b>, rồi bấm <b>Bước tiếp</b> (hoặc phím →) để xem máy chạy. Robot Py đi theo sơ đồ: mỗi lần quay lại <b>cổng kiểm tra điều kiện</b> là một lần lặp mới.</p>
+ <div class="levels" id="levels"></div>
+ <div class="sim">
+  <div class="stack">
+   <div class="card stack">
+    <div class="task" id="smTask"></div>
+    <label class="sl"><span id="smNl">Giá trị n</span><input type="range" id="smN" min="1" max="10" value="5"><span class="val" id="smNv">5</span></label>
+    <div class="cw"><pre class="code" id="smCode"></pre><div class="cover" id="smCover" hidden><b>Em hãy tự viết chương trình vào vở hoặc vào Python trước.</b><span>Sau đó bấm nút dưới đây để xem chương trình mẫu và đối chiếu.</span><div><button class="btn y" id="smShow">Xem chương trình mẫu</button></div></div></div>
+    <div class="ctrl">
+     <button class="btn" id="smReset" title="Chạy lại từ đầu">⟲ Đầu</button>
+     <button class="btn" id="smPrev">◀ Lùi</button>
+     <button class="btn pri" id="smNext">Bước tiếp ▶</button>
+     <button class="btn y" id="smAuto">▶ Tự chạy</button>
+    </div>
+    <label class="sl"><span>Tốc độ</span><input type="range" id="smSp" min="1" max="5" value="3"><span class="val" id="smSpv">3</span></label>
+    <p class="lbl" id="smStep" style="margin:0"></p>
+   </div>
+   <div class="msg" id="smMsg" aria-live="polite"></div>
+  </div>
+  <div class="stack">
+   <div class="card">
+    <p class="lbl">Sơ đồ vòng lặp while</p>
+    <div class="flow" id="flow">
+     <div class="fbx" id="fS">▶ Các lệnh trước vòng lặp</div>
+     <div class="fbx dec" id="fA">❓ Kiểm tra điều kiện: <code id="fCond"></code></div>
+     <div class="fl"><span class="t">ĐÚNG ↓ vào khối lệnh</span><span class="f">SAI ↘ thoát</span></div>
+     <div class="frow"><div class="fbx" id="fB">🔁 Khối lệnh lặp<br><small>xong thì quay lại kiểm tra</small></div><div class="fbx" id="fC">🏁 Lệnh sau vòng lặp</div></div>
+     <svg class="bot" id="bot" viewBox="0 0 48 54" aria-hidden="true"><use href="#py"/></svg>
+    </div>
+    <div class="lamp" id="lamp"></div>
+    <div class="cnt" id="cnt"></div>
+   </div>
+   <div class="card"><p class="lbl">Các biến trong bộ nhớ</p><div class="vars" id="vars"></div></div>
+   <div><p class="lbl">Màn hình kết quả</p><div class="out" id="out"></div></div>
+   <div class="card"><p class="lbl">Bảng theo dõi các lần kiểm tra điều kiện</p><div class="scroll" style="max-height:340px;overflow:auto"><table id="trace"></table></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="ghi-nho" role="tabpanel" hidden>
+ <h2>Kiến thức trọng tâm</h2>
+ <p class="lead">Ghi lại vào vở những điều dưới đây.</p>
+ <div class="card">
+  <h3>Cấu trúc câu lệnh while</h3>
+  <div class="anat" style="margin:10px 0 4px">
+   <span class="a1">while<em>từ khóa</em></span><span class="a3">&nbsp;&lt;điều kiện&gt;<em>biểu thức lôgic, cho giá trị True hoặc False</em></span><span class="a1">:<em>dấu hai chấm bắt buộc</em></span>
+  </div>
+  <div class="anat"><span class="a4">&nbsp;&nbsp;&nbsp;&nbsp;&lt;khối lệnh lặp&gt;<em>viết lùi vào (thụt lề) so với while</em></span></div>
+ </div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card"><h3>Ghi nhớ</h3><ul class="tick">
+   <li><code>while</code> là câu lệnh lặp với <b>số lần không biết trước</b>.</li>
+   <li>Máy <b>kiểm tra điều kiện trước</b>: điều kiện đúng thì thực hiện khối lệnh rồi quay lại kiểm tra; điều kiện sai thì thoát khỏi vòng lặp.</li>
+   <li>Nếu điều kiện sai ngay từ đầu, khối lệnh <b>không chạy lần nào</b>.</li>
+   <li>Trong khối lệnh phải có lệnh làm thay đổi biến của điều kiện, để điều kiện có lúc trở thành sai.</li>
+   <li>Ba cấu trúc lập trình cơ bản: <b>tuần tự</b>, <b>rẽ nhánh</b> (<code>if</code>) và <b>lặp</b> (<code>for</code>, <code>while</code>).</li>
+  </ul></div>
+  <div class="card"><h3>Lỗi hay gặp</h3><ul class="tick">
+   <li>Quên dấu <code>:</code> cuối dòng <code>while</code> → lỗi cú pháp.</li>
+   <li>Quên tăng biến đếm (vd <code>k = k + 1</code>) → điều kiện luôn đúng, <b>lặp vô hạn</b>. Trong Python bấm <b>Ctrl + C</b> để dừng.</li>
+   <li>Viết lệnh tăng biến đếm thụt lề sai, nằm ngoài khối lặp → cũng lặp vô hạn.</li>
+   <li>Nhầm <code>&lt;</code> với <code>&lt;=</code> → lặp thiếu hoặc thừa một lần.</li>
+   <li>Mở rộng: lệnh <code>break</code> đặt trong khối lặp sẽ <b>thoát ngay</b> khỏi vòng lặp.</li>
+  </ul></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>So sánh for và while</h3>
+  <div class="scroll"><table style="text-align:left">
+   <thead><tr><th style="text-align:left"></th><th style="text-align:left">for</th><th style="text-align:left">while</th></tr></thead>
+   <tbody>
+    <tr><td style="text-align:left;font-family:inherit"><b>Số lần lặp</b></td><td style="text-align:left;font-family:inherit">Biết trước, do <code>range()</code> quy định</td><td style="text-align:left;font-family:inherit">Không biết trước, phụ thuộc điều kiện</td></tr>
+    <tr><td style="text-align:left;font-family:inherit"><b>Khi nào dừng</b></td><td style="text-align:left;font-family:inherit">Đi hết các giá trị của range</td><td style="text-align:left;font-family:inherit">Khi điều kiện sai</td></tr>
+    <tr><td style="text-align:left;font-family:inherit"><b>Biến lặp</b></td><td style="text-align:left;font-family:inherit">Tự động nhận giá trị tiếp theo</td><td style="text-align:left;font-family:inherit">Em tự khởi tạo và tự thay đổi</td></tr>
+   </tbody></table></div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hl(src){
+  const re=/('[^']*'|"[^"]*")|(#.*$)|\b(while|for|in|if|else|or|and|not|break|True|False)\b|\b(range|print|int|input|len)\b|\b(\d+)\b/g;
+  let o='',last=0,m;
+  while((m=re.exec(src))){o+=esc(src.slice(last,m.index));const t=esc(m[0]);
+    o+=m[1]?`<span class="st">${t}</span>`:m[2]?`<span class="cm">${t}</span>`:m[3]?`<span class="kw">${t}</span>`:m[4]?`<span class="fn">${t}</span>`:`<span class="nu">${t}</span>`;last=re.lastIndex}
+  return o+esc(src.slice(last));
+}
+const codeHTML=(lines,on=-1)=>lines.map((l,i)=>`<span class="ln${i===on?' on':''}" data-n="${i+1}">${hl(l)||' '}</span>`).join('');
+const cmpF={'<':(a,b)=>a<b,'<=':(a,b)=>a<=b,'>':(a,b)=>a>b,'>=':(a,b)=>a>=b};
+const TF=b=>b?'ĐÚNG':'SAI';
+
+/* ---------- Tabs ---------- */
+const TABS=$$('#tabs button');
+function show(id){
+  if(!TABS.some(b=>b.dataset.t===id))id='khoi-dong';
+  TABS.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));
+  $$('main>section').forEach(s=>s.hidden=s.id!==id);
+  if(id==='mo-phong')requestAnimationFrame(placeBot);
+}
+TABS.forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.t);show(b.dataset.t)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- 1. Khởi động ---------- */
+const JOBS=[
+ {t:'Chạy 20 vòng quanh sân vận động',a:1},{t:'Chạy quanh sân vận động trong 2 tiếng',a:0},
+ {t:'Làm 5 bài tập thầy cô giao',a:1},{t:'Làm bài tập về nhà đến giờ ăn cơm thì dừng',a:0},
+ {t:'Lấy 15 xô nước giúp mẹ',a:1},{t:'Xách nước giúp mẹ cho đến khi đầy thùng',a:0}];
+const ORD=[3,0,5,2,1,4];let jobAns={};
+function jobs(){
+  $('#jobs').innerHTML=ORD.map(i=>{const j=JOBS[i],a=jobAns[i];return `<div class="job${a==null?'':a===j.a?' ok':' no'}"><span>${esc(j.t)}</span><div class="row"><button class="btn" data-j="${i}" data-a="1">Biết trước số lần</button><button class="btn" data-j="${i}" data-a="0">Không biết trước</button></div></div>`}).join('');
+  $$('#jobs button').forEach(b=>b.onclick=()=>{jobAns[b.dataset.j]=+b.dataset.a;jobs()});
+  const n=Object.keys(jobAns).length,ok=Object.entries(jobAns).filter(([i,a])=>JOBS[i].a===a).length;
+  $('#jobFb').innerHTML=n<JOBS.length?(n&&ok<n?'<div class="fb no">Có ô màu đỏ chưa đúng. Hỏi: em có đếm được trước sẽ làm mấy lần không?</div>':''):
+   ok===n?'<div class="fb ok">Chính xác! Việc ở cột A biết trước số lần lặp: dùng <code>for</code> (Bài 20). Việc ở cột B chỉ biết <b>điều kiện dừng</b> (hết 2 tiếng, đến giờ ăn, đầy thùng): dùng <code>while</code>.</div>':'<div class="fb no">Còn ô màu đỏ. Hãy chọn lại.</div>';
+}
+jobs();
+const KD=['nuoc = 0','lan = 0','while nuoc < 30:','    nuoc = nuoc + xo   # mỗi xô 3–6 lít','    lan = lan + 1','print("Đầy thùng sau", lan, "lần xách")'];
+$('#kdCode').innerHTML=codeHTML(KD);
+let kdT,kdRuns=[];
+$('#kdRun').onclick=()=>{clearInterval(kdT);let w=0,n=0;const o=$('#kdOut');o.textContent='';$('#kdCnt').textContent='';
+  const draw=l=>{$('#tkW').style.height=Math.min(100,w/30*92)+'%';$('#tkL').textContent=w+' lít';$('#kdCode').innerHTML=codeHTML(KD,l)};draw(2);$('#kdRun').disabled=true;
+  kdT=setInterval(()=>{if(w<30){const x=3+Math.floor(Math.random()*4);w+=x;n++;o.textContent+=`Lần ${n}: điều kiện ${w-x} < 30 ĐÚNG → xách thêm ${x} lít, thùng có ${w} lít\n`;o.scrollTop=1e6;draw(3)}
+   else{clearInterval(kdT);o.textContent+=`Kiểm tra ${w} < 30: SAI → dừng.\nĐầy thùng sau ${n} lần xách\n`;o.scrollTop=1e6;draw(5);kdRuns.push(n);
+    $('#kdCnt').textContent=`Lần chạy này: ${n} lần xách. Các lần chạy: ${kdRuns.join(', ')}`;$('#kdRun').disabled=false}},550)};
+
+/* ---------- 2. Lệnh while ---------- */
+let op='<';
+function wRun(a,o,b,c,cap=40){const r=[];let k=a,inf=false;while(cmpF[o](k,b)){r.push(k);k+=c;if(r.length>=cap){inf=true;break}}return{r,k,inf}}
+function wVals(){return{a:+$('#wA').value,b:+$('#wB').value,c:+$('#wC').value}}
+function wl(){
+  const {a,b,c}=wVals();$('#wAv').textContent=a;$('#wBv').textContent=b;$('#wCv').textContent=c;
+  const inc=c>=0?`k = k + ${c}`:`k = k - ${-c}`;
+  $('#wCode').innerHTML=codeHTML([`k = ${a}`,`while k ${op} ${b}:`,'    print(k)',`    ${inc}`]);
+  const {r,k,inf}=wRun(a,op,b,c);
+  $('#wList').innerHTML=`<span style="color:var(--mute)">In ra →</span> <b>${r.length?esc(r.join(' ')+(inf?' …':'')):'(không in gì)'}</b>`;
+  let info;
+  if(inf)info=`<div class="warn">⚠ Lặp vô hạn! Với bước thay đổi ${c}, k ${c===0?'không đổi':'đi ra xa giới hạn'} nên điều kiện <code>k ${esc(op)} ${b}</code> luôn đúng. Máy thật sẽ chạy mãi (bấm Ctrl + C để dừng). Ở đây chỉ hiện 40 số đầu.</div>`;
+  else if(!r.length)info=`Ngay lần kiểm tra đầu, <code>${a} ${esc(op)} ${b}</code> đã <b>SAI</b> → khối lệnh <b>không chạy lần nào</b>. Đó là vì while kiểm tra điều kiện <b>trước</b>.`;
+  else info=`Khối lệnh chạy <b>${r.length}</b> lần, điều kiện được kiểm tra <b>${r.length+1}</b> lần. Lần cuối k = ${k}, <code>${k} ${esc(op)} ${b}</code> SAI nên vòng lặp dừng.`;
+  $('#wInfo').innerHTML=info;
+}
+$$('#wOp button').forEach(b=>b.onclick=()=>{op=b.dataset.o;$$('#wOp button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#chFb').innerHTML='';wl()});
+['#wA','#wB','#wC'].forEach(id=>$(id).oninput=()=>{$('#chFb').innerHTML='';wl()});
+const CH=[
+ {t:[1,2,3,4,5],h:'Bắt đầu k = 1, bước 1. Dùng k < 6 hoặc k <= 5.'},
+ {t:[0,2,4,6,8],h:'Bắt đầu k = 0, bước 2, dừng trước 10.'},
+ {t:[1,4,7,10,13,16,19],h:'Đây là dãy 1, 4, 7, 10, … ở Luyện tập 1 (trang 110): bước 3.'},
+ {t:[],h:'Hãy làm cho điều kiện SAI ngay từ đầu, ví dụ k = 10 và k < 5.'},
+ {t:[10,8,6,4,2],h:'Đếm lùi: bước −2 và đổi phép so sánh thành > (k > 0).'},
+ {t:[5,10,15,20],h:'Bắt đầu 5, bước 5, dùng <= 20.'}
+];
+let ch=0;
+function chShow(){const c=CH[ch];$('#chT').textContent=c.t.length?c.t.join(' '):'(không in ra số nào)';$('#chNo').textContent=`Thử thách ${ch+1}/${CH.length}`;$('#chFb').innerHTML=''}
+$('#chCheck').onclick=()=>{const {a,b,c}=wVals(),x=wRun(a,op,b,c),C=CH[ch];const ok=!x.inf&&x.r.join()===C.t.join();
+  $('#chFb').innerHTML=ok?'<div class="fb ok">Chính xác! Bấm "Thử thách khác" để tiếp tục.</div>':`<div class="fb no">Chưa đúng. ${x.inf?'Chương trình đang lặp vô hạn.':'Đang in ra: '+esc(x.r.join(' ')||'(không có số nào)')+'.'} Gợi ý: ${esc(C.h)}</div>`};
+$('#chNext').onclick=()=>{ch=(ch+1)%CH.length;chShow()};
+chShow();wl();
+$('#cmpW').innerHTML=codeHTML(['S = 0','k = 2','while k <= 100:','    S = S + k','    k = k + 2','print(S)']);
+$('#cmpF').innerHTML=codeHTML(['S = 0','for k in range(2, 101, 2):','    S = S + k','print(S)']);
+
+/* ---------- 3. Mô phỏng ---------- */
+const LV={1:'Mức 1 · Nhận biết',2:'Mức 2 · Thông hiểu',3:'Mức 3 · Vận dụng',4:'Mức 4 · Vận dụng cao',0:'Thử thêm (ngoài SGK)'};
+const CAP=6;
+const PROGS=[
+ {id:'hd1',lv:1,src:'Hoạt động 1, mục 1 · trang 108',name:'Tổng 1 + 8 + 15 + …',nl:'Giới hạn (SGK: 100)',min:2,max:100,n:100,tr:['S','k'],cond:n=>`k < ${n}`,
+  task:'Quan sát đoạn chương trình và giải thích kết quả in ra. Vòng lặp dừng khi nào? S là tổng của những số nào?',
+  code:n=>['k = 1','S = 0',`while k < ${n}:`,'    S = S + k','    k = k + 7','print(S)'],
+  run(R,n){R.set('k',1);R.step(0,'Khởi tạo k = 1.');R.set('S',0);R.step(1,'Khởi tạo tổng S = 0.');
+   R.loop(2,v=>[v.k<n,`${v.k} < ${n}`],()=>{const o=R.v.S,k=R.v.k;R.set('S',o+k);R.step(3,`Cộng dồn: S = ${o} + ${k} = ${o+k}.`);R.set('k',k+7);R.step(4,`Tăng k thêm 7: k = ${k} + 7 = ${k+7}. Quay lại kiểm tra điều kiện.`)});
+   R.print(R.v.S);R.step(5,`In S = ${R.v.S}. Vòng lặp dừng khi k = ${R.v.k} ≥ ${n}; S là tổng 1 + 8 + 15 + … (các số cách nhau 7, nhỏ hơn ${n}).`,'after')}},
+ {id:'ch1',lv:1,src:'Câu hỏi 1, mục 1 · trang 109',name:'Kiểm tra điều kiện trước hay sau?',nl:'k ban đầu',min:0,max:8,n:2,tr:['k'],cond:()=>'k < 5',
+  task:'Lệnh while kiểm tra điều kiện trước hay sau khi thực hiện khối lặp? Chạy với k ban đầu = 2, rồi kéo k ban đầu lên 5 hoặc 7: khối lệnh có chạy lần nào không?',
+  code:n=>[`k = ${n}`,'while k < 5:','    print(k)','    k = k + 1','print("Xong")'],
+  run(R,n){R.set('k',n);R.step(0,`Khởi tạo k = ${n}.`);
+   R.loop(1,v=>[v.k<5,`${v.k} < 5`],()=>{R.print(R.v.k);R.step(2,`In ra ${R.v.k}.`);const k=R.v.k;R.set('k',k+1);R.step(3,`k = ${k} + 1 = ${k+1}.`)});
+   R.print('Xong');R.step(4,R.iters?`In "Xong". Khối lệnh đã chạy ${R.iters} lần.`:'In "Xong". Điều kiện sai ngay lần kiểm tra đầu nên khối lệnh không chạy lần nào: while kiểm tra điều kiện TRƯỚC khi thực hiện khối lặp.','after')}},
+ {id:'ch2',lv:2,src:'Câu hỏi 2, mục 1 · trang 109',name:'Tổng 2 + 4 + … + n',nl:'n (SGK: 100)',min:2,max:100,n:10,tr:['S','k'],cond:n=>`k <= ${n}`,
+  task:'Viết đoạn chương trình tính tổng 2 + 4 + … + 100 sử dụng lệnh while. Ở đây có thể đổi số cuối n để chạy ngắn hơn; SGK dùng n = 100.',
+  code:n=>['S = 0','k = 2',`while k <= ${n}:`,'    S = S + k','    k = k + 2','print("Kết quả là:", S)'],
+  run(R,n){R.set('S',0);R.step(0,'Khởi tạo tổng S = 0.');R.set('k',2);R.step(1,'Bắt đầu từ số chẵn đầu tiên k = 2.');
+   R.loop(2,v=>[v.k<=n,`${v.k} <= ${n}`],()=>{const o=R.v.S,k=R.v.k;R.set('S',o+k);R.step(3,`S = ${o} + ${k} = ${o+k}.`);R.set('k',k+2);R.step(4,`Sang số chẵn tiếp theo: k = ${k} + 2 = ${k+2}.`)});
+   R.print('Kết quả là: '+R.v.S);R.step(5,`In S = ${R.v.S}, là tổng các số chẵn từ 2 đến ${n}.${n===100?'':' Với n = 100, kết quả là 2550.'}`,'after')}},
+ {id:'lt1',lv:3,src:'Luyện tập 1 · trang 110',name:'Dãy 1, 4, 7, 10, …',hide:1,nl:'Giới hạn (SGK: 100)',min:5,max:100,n:100,tr:['k'],cond:n=>`k + 3 < ${n}`,
+  task:'Cho dãy số 1, 4, 7, 10, … Tìm phần tử lớn nhất của dãy nhưng nhỏ hơn 100.',
+  code:n=>['k = 1',`while k + 3 < ${n}:`,'    k = k + 3','print(k)'],
+  run(R,n){R.set('k',1);R.step(0,'Phần tử đầu của dãy: k = 1.');
+   R.loop(1,v=>[v.k+3<n,`${v.k} + 3 < ${n}`],()=>{const k=R.v.k;R.set('k',k+3);R.step(2,`Phần tử tiếp theo ${k+3} vẫn nhỏ hơn ${n} nên nhận nó: k = ${k+3}.`)});
+   R.print(R.v.k);R.step(3,`In ${R.v.k}: phần tử tiếp theo là ${R.v.k+3} đã không nhỏ hơn ${n}, nên ${R.v.k} là phần tử lớn nhất nhỏ hơn ${n}.`,'after')}},
+ {id:'lt2',lv:3,src:'Luyện tập 2 · trang 110',name:'Đếm số chia hết cho 5 hoặc chia 3 dư 1',hide:1,nl:'Số số đầu tiên (SGK: 100)',min:1,max:100,n:16,tr:['d','k'],cond:n=>`k < ${n}`,
+  task:'Đếm trong dãy 100 số tự nhiên đầu tiên (0, 1, …, 99) có bao nhiêu số chia hết cho 5 hoặc chia cho 3 dư 1. Có thể giảm số lượng để chạy ngắn hơn.',
+  code:n=>['d = 0','k = 0',`while k < ${n}:`,'    if k % 5 == 0 or k % 3 == 1:','        d = d + 1','    k = k + 1','print(d)'],
+  run(R,n){R.set('d',0);R.step(0,'Khởi tạo biến đếm d = 0.');R.set('k',0);R.step(1,'Bắt đầu từ số tự nhiên đầu tiên k = 0.');
+   R.loop(2,v=>[v.k<n,`${v.k} < ${n}`],()=>{const k=R.v.k,c=k%5===0||k%3===1;
+    R.step(3,`${k} % 5 = ${k%5}, ${k} % 3 = ${k%3} → ${c?'ĐÚNG, '+k+(k%5===0?' chia hết cho 5':' chia 3 dư 1'):'SAI, không đếm'}.`);
+    if(c){const o=R.v.d;R.set('d',o+1);R.step(4,`d = ${o} + 1 = ${o+1}.`)}R.set('k',k+1);R.step(5,`k = ${k} + 1 = ${k+1}.`)});
+   R.print(R.v.d);R.step(6,`In d = ${R.v.d}.${n===100?' Đây là đáp số của Luyện tập 2.':' Với 100 số đầu tiên, đáp số là 47.'}`,'after')}},
+ {id:'vd',lv:4,src:'Vận dụng · trang 110',name:'In 1 … 100 thành 10 hàng',hide:1,nl:'Số trên một hàng (SGK: 10)',min:2,max:10,n:4,tr:['k'],cond:n=>`k <= ${n*n}`,
+  task:'Viết chương trình in các số tự nhiên từ 1 đến 100 thành 10 hàng, mỗi hàng 10 số. Ở đây có thể chọn số trên một hàng nhỏ hơn (vd 4: in 1 … 16 thành 4 hàng) để chạy ngắn hơn.',
+  code:n=>[`n = ${n}`,'k = 1','while k <= n * n:','    print(k, end=" ")','    if k % n == 0:','        print()','    k = k + 1'],
+  run(R,n){R.set('n',n);R.step(0,`Mỗi hàng ${n} số.`);R.set('k',1);R.step(1,'Bắt đầu in từ k = 1.');
+   R.loop(2,v=>[v.k<=n*n,`${v.k} <= ${n*n}`],()=>{const k=R.v.k;R.print(k,' ');R.step(3,`In ${k} rồi một dấu cách, không xuống dòng (end=" ").`);
+    const c=k%n===0;R.step(4,`${k} % ${n} = ${k%n} → ${c?'ĐÚNG: đã đủ '+n+' số trên hàng này':'SAI: hàng chưa đủ'}.`);
+    if(c){R.print('');R.step(5,'print() không có gì: xuống dòng mới.')}R.set('k',k+1);R.step(6,`k = ${k} + 1 = ${k+1}.`)});
+   R.step(-1,`Đã in xong ${n*n} số thành ${n} hàng.`,'after')}},
+ {id:'tim',lv:0,src:'Bài tập thêm, không có trong SGK',name:'n nhỏ nhất để 1 + 2 + … + n ≥ N',nl:'Giá trị N',min:1,max:100,n:20,tr:['n','tong'],cond:N=>`tong < ${N}`,
+  task:'Tìm số tự nhiên n nhỏ nhất sao cho 1 + 2 + … + n ≥ N. Ta không biết trước phải cộng bao nhiêu số, nên dùng while.',
+  code:N=>[`N = ${N}`,'n = 0','tong = 0','while tong < N:','    n = n + 1','    tong = tong + n','print(n, tong)'],
+  run(R,N){R.set('N',N);R.step(0,`Gán N = ${N}.`);R.set('n',0);R.step(1,'n = 0.');R.set('tong',0);R.step(2,'tong = 0.');
+   R.loop(3,v=>[v.tong<N,`${v.tong} < ${N}`],()=>{const n=R.v.n;R.set('n',n+1);R.step(4,`n = ${n+1}.`);const o=R.v.tong;R.set('tong',o+n+1);R.step(5,`tong = ${o} + ${n+1} = ${o+n+1}.`)});
+   R.print(R.v.n+' '+R.v.tong);R.step(6,`In ${R.v.n} ${R.v.tong}: cộng đến ${R.v.n} thì tổng lần đầu đạt ${R.v.tong} ≥ ${N}.`,'after')}},
+ {id:'vh',lv:0,src:'Bài tập thêm, không có trong SGK',name:'Quên tăng k: lặp vô hạn',nl:'Giá trị n',min:1,max:10,n:5,tr:['S','k'],cond:n=>`k <= ${n}`,
+  task:'Bạn An muốn tính 1 + 2 + … + n nhưng quên dòng k = k + 1. Chạy thử xem điều gì xảy ra, rồi tìm cách sửa.',
+  code:n=>['S = 0','k = 1',`while k <= ${n}:`,'    S = S + k','print(S)'],
+  run(R,n){R.set('S',0);R.step(0,'S = 0.');R.set('k',1);R.step(1,'k = 1.');
+   R.loop(2,v=>[v.k<=n,`${v.k} <= ${n}`],()=>{const o=R.v.S;R.set('S',o+1);R.step(3,`S = ${o} + 1 = ${o+1}. Nhưng k vẫn bằng 1!`)},CAP);
+   if(R.inf){R.step(2,`⚠ LẶP VÔ HẠN: k không bao giờ thay đổi nên 1 <= ${n} luôn ĐÚNG. Máy thật sẽ chạy mãi không in ra gì (bấm Ctrl + C để dừng). Mô phỏng dừng giúp em sau ${CAP} lần. Cách sửa: thêm dòng "    k = k + 1" vào khối lệnh.`,'body');return}
+   R.print(R.v.S);R.step(4,`In S = ${R.v.S}.`,'after')}}
+];
+let P=PROGS[0],shown={},steps=[],cur=0,auto=null;
+function build(){
+  const n=+$('#smN').value;steps=[];
+  const R={v:{},out:'',rows:[],iters:0,ph:'start',ch:null,inf:false,
+   set(k,x){this.v[k]=x;this.ch=k;const r=this.rows[this.rows.length-1];if(r&&this.ph==='body'&&P.tr.includes(k))r[k]=x},
+   print(x,end='\n'){this.out+=String(x)+end},
+   step(line,msg,ph){steps.push({line,msg,v:{...this.v},out:this.out,rows:this.rows.map(r=>({...r})),ch:this.ch,ph:ph||this.ph,it:this.iters,c:this.c});this.ch=null},
+   loop(line,test,body,cap=400){
+     this.ph='cond';
+     while(true){const [ok,txt]=test(this.v);this.c={txt,ok};const row={_n:ok?this.iters+1:'—',_c:txt,_r:ok};P.tr.forEach(t=>row[t]=this.v[t]);this.rows.push(row);
+       if(!ok){this.ph='cond';this.step(line,`Kiểm tra điều kiện ${txt} → SAI. Thoát khỏi vòng lặp${this.iters?` (đã lặp ${this.iters} lần)`:' — khối lệnh không chạy lần nào'}.`);this.ph='after';this.c=null;return}
+       this.ph='cond';this.step(line,`Kiểm tra điều kiện ${txt} → ĐÚNG. Vào khối lệnh, lần lặp thứ ${this.iters+1}.`);
+       this.iters++;this.ph='body';body();
+       if(this.iters>=cap){this.inf=true;return}
+       this.ph='cond'}}};
+  P.run(R,n);
+  const last=steps[steps.length-1];
+  steps.push({line:-1,msg:R.inf?'Mô phỏng đã dừng vòng lặp vô hạn. Em đã thấy vì sao phải thay đổi biến trong điều kiện chưa?':`Chương trình kết thúc. Khối lệnh đã chạy ${R.iters} lần, điều kiện được kiểm tra ${R.iters+1} lần.`,v:{...R.v},out:R.out,rows:R.rows,ch:null,ph:R.inf?'body':'after',it:R.iters,c:null,end:1});
+  $('#fCond').textContent=P.cond(n);
+  cur=0;render();
+}
+function placeBot(){
+  const s=steps[cur],b=$('#bot');if(!s||!b)return;
+  const t=$({start:'#fS',cond:'#fA',body:'#fB',after:'#fC'}[s.ph]);if(!t)return;
+  b.style.top=(t.offsetTop+t.offsetHeight/2-26)+'px';
+}
+function render(){
+  const s=steps[cur],n=+$('#smN').value;
+  $('#smCode').innerHTML=codeHTML(P.code(n),s.line);$('#smCover').hidden=!(P.hide&&!shown[P.id]);$('#smCode').hidden=!$('#smCover').hidden;
+  $('#smMsg').textContent=s.msg;
+  $('#smStep').textContent=`Bước ${cur+1}/${steps.length}`;
+  ['fS','fA','fB','fC'].forEach(id=>$('#'+id).classList.toggle('on',{start:'fS',cond:'fA',body:'fB',after:'fC'}[s.ph]===id));
+  $('#fB').querySelector('small').textContent=s.ph==='body'?`đang ở lần lặp thứ ${s.it}`:'xong thì quay lại kiểm tra';
+  placeBot();
+  $('#lamp').innerHTML=s.ph==='cond'&&s.c?`<span>${esc(s.c.txt)}</span><span class="res ${s.c.ok?'t':'f'}">${TF(s.c.ok)}</span>`:`<span style="color:var(--mute);font:600 15px 'Segoe UI',Arial,sans-serif">${s.ph==='start'?'Chưa kiểm tra điều kiện lần nào.':s.ph==='body'?'Đang chạy khối lệnh…':'Đã thoát khỏi vòng lặp.'}</span>`;
+  $('#cnt').textContent=`Số lần đã vào khối lệnh: ${s.it}`;
+  $('#vars').innerHTML=Object.entries(s.v).map(([k,x])=>`<div class="var${k===s.ch?' chg':''}"><b>${esc(k)}</b><span>${esc(x)}</span></div>`).join('')||'<span style="color:var(--mute)">(chưa có biến nào)</span>';
+  const o=$('#out');o.textContent=s.out.replace(/\n$/,'');o.scrollTop=1e6;
+  const nowR=s.ph==='start'?-1:s.ph==='after'&&!s.end?-1:s.rows.length-1;
+  $('#trace').innerHTML=`<thead><tr><th>Lần lặp</th><th>Điều kiện</th><th>Kết quả</th>${P.tr.map(t=>`<th>${t} sau lần lặp</th>`).join('')}</tr></thead><tbody>`+
+   (s.rows.length?s.rows.map((r,j)=>`<tr class="${j===nowR&&!s.end?'now':''}"><td>${r._n}</td><td>${esc(r._c)}</td><td class="${r._r?'t':'f'}">${r._r?'Đúng':'Sai'}</td>${P.tr.map(t=>`<td>${r._r?esc(r[t]):'—'}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${3+P.tr.length}" style="text-align:center;color:var(--mute)">Chưa kiểm tra điều kiện lần nào</td></tr>`)+'</tbody>';
+  const sc=$('#trace').parentElement,tr=$('#trace tr.now');if(tr)sc.scrollTop=tr.offsetTop-sc.clientHeight/2;
+  $('#smPrev').disabled=cur===0;$('#smNext').disabled=cur===steps.length-1;
+  if(cur===steps.length-1)stopAuto();
+}
+function stopAuto(){clearInterval(auto);auto=null;$('#smAuto').textContent='▶ Tự chạy'}
+function go(d){cur=Math.max(0,Math.min(steps.length-1,cur+d));render()}
+$('#smNext').onclick=()=>go(1);$('#smPrev').onclick=()=>go(-1);
+$('#smReset').onclick=()=>{stopAuto();cur=0;render()};
+$('#smAuto').onclick=()=>{if(auto){stopAuto();return}if(cur===steps.length-1)cur=0;$('#smAuto').textContent='⏸ Tạm dừng';
+  auto=setInterval(()=>go(1),[0,1600,1100,750,450,150][+$('#smSp').value])};
+$('#smSp').oninput=()=>{$('#smSpv').textContent=$('#smSp').value;if(auto){stopAuto();$('#smAuto').click()}};
+$('#smN').oninput=()=>{$('#smNv').textContent=$('#smN').value;stopAuto();build()};
+function pick(id,n){P=PROGS.find(p=>p.id===id)||P;const sl=$('#smN');sl.min=P.min;sl.max=P.max;sl.value=n??P.n;$('#smNv').textContent=sl.value;
+  $('#smNl').textContent=P.nl;
+  $('#smTask').style.borderColor=getComputedStyle(document.querySelector('.l'+P.lv)).backgroundColor;
+  $('#smTask').innerHTML=`<span class="tag l${P.lv}">${LV[P.lv]}</span><span class="src">${P.lv?'SGK Tin học 10 KNTT · ':''}${esc(P.src)}</span><p>${esc(P.task)}</p>`;
+  $$('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===P.id));stopAuto();build()}
+$('#levels').innerHTML=[1,2,3,4,0].map(l=>`<div class="lv"><b class="l${l}">${LV[l]}</b><div class="progs">${PROGS.filter(p=>p.lv===l).map(p=>`<button data-p="${p.id}" aria-pressed="false">${esc(p.name)}<small>${esc(p.src)}</small></button>`).join('')}</div></div>`).join('');
+$$('#levels button').forEach(b=>b.onclick=()=>pick(b.dataset.p));
+$('#smShow').onclick=()=>{shown[P.id]=1;render()};
+addEventListener('keydown',e=>{if($('#mo-phong').hidden||/INPUT|SELECT/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'){go(1);e.preventDefault()}if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}});
+const flRO=new ResizeObserver(placeBot);flRO.observe($('#flow'));
+pick('hd1');
+
+/* ---------- Nhúng trong Cổng sẵn sàng ---------- */
+// Khi mở bên trong app Cổng sẵn sàng (khung iframe): báo chiều cao để khung tự vừa, và báo khi em chạy hết một ví dụ mô phỏng.
+const NHUNG=window.parent!==window;
+const bao=d=>{if(NHUNG)try{parent.postMessage(d,'*')}catch(e){}};
+if(NHUNG){document.documentElement.dataset.theme='light';document.documentElement.classList.add('nhung');
+  let h0=0;const caoMoi=()=>{const h=document.documentElement.scrollHeight;if(Math.abs(h-h0)>4){h0=h;bao({type:'css-cao',h})}};
+  new ResizeObserver(caoMoi).observe(document.body);addEventListener('load',caoMoi)}
+const goCu=go;go=d=>{goCu(d);if(steps[cur]&&steps[cur].end)bao({type:'css-sim',bai:21,id:P.id,n:+$('#smN').value})};
+
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
