@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 27 - Tham số của hàm</title>
+<style>
+/* VOICE: vui, rõ ràng, như một trạm thí nghiệm cho học sinh lớp 10 tự học.
+   IDEA: tham số là các "ô trống" khai báo trong dòng def; khi gọi hàm, các đối số được rót lần lượt vào các ô đó theo đúng thứ tự, đủ số lượng.
+   PICTURE: mã lệnh sáng từng dòng; bộ nhớ chia thành khung "Chương trình chính" và khung riêng của mỗi hàm đang chạy; màn hình kết quả chạy đồng bộ.
+   COLOUR and TYPE: xanh Python #2f6aa6 chủ đạo, vàng Python #ffd43b hỗ trợ, cam #d9730d cho khung hàm, đỏ cho lỗi; phông hệ thống (chạy offline).
+   LAYOUT: thanh thẻ trên cùng, mỗi thẻ một hoạt động; mô phỏng 2 cột trên màn rộng, xếp chồng trên điện thoại. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7fb,#0e1622);--card:light-dark(#ffffff,#16212f);--ink:light-dark(#14202e,#e7eef7);--mute:light-dark(#5a6878,#9fb0c3);
+--blue:light-dark(#2f6aa6,#5f9be0);--blue2:light-dark(#dfeaf7,#1d3350);--yel:#ffd43b;--yel2:light-dark(#fff4c4,#3d3413);--acc:light-dark(#e8492a,#ff7a5c);
+--ok:light-dark(#1f8a4c,#4fd08a);--okbg:light-dark(#e3f6ea,#123524);--bad:light-dark(#c0392b,#ff8a7a);--badbg:light-dark(#fde7e4,#3a1915);
+--line:light-dark(#d5dfeb,#2a3a4f);--code:#132033;--codeink:#e6edf6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+code,.mono,pre{font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+header{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 0}
+.hd{max-width:1180px;margin:0 auto;display:flex;gap:16px;align-items:center}
+.hd svg{flex:none;width:58px;height:58px}
+h1{margin:0;font-size:clamp(24px,4vw,36px);line-height:1.1;text-wrap:balance}
+.sub{margin:2px 0 0;opacity:.9;font-size:15px}
+nav{max-width:1180px;margin:14px auto 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+nav button{flex:none;border:0;background:transparent;color:#fff;padding:10px 16px;min-height:44px;border-radius:12px 12px 0 0;font-weight:600;opacity:.85}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1180px;margin:0 auto;padding:22px max(4vw,14px) 48px}
+section[hidden]{display:none}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--blue);background:var(--card);color:var(--blue);border-radius:12px;padding:8px 16px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.y{background:var(--yel);border-color:#d9a900;color:#1d1a0c}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{display:inline-block;background:var(--blue2);border-radius:99px;padding:4px 12px;margin:3px;font-size:14px}
+pre.code{background:var(--code);color:var(--codeink);border-radius:12px;padding:12px 0;margin:0;font-size:16px;overflow-x:auto;line-height:1.7}
+pre.code .ln{display:block;padding:0 14px 0 40px;position:relative;white-space:pre}
+pre.code .ln::before{content:attr(data-n);position:absolute;left:8px;width:22px;text-align:right;color:#6d7f96;font-size:13px;top:1px}
+pre.code .ln.on{background:#2b4a75;box-shadow:inset 4px 0 0 var(--yel)}
+.kw{color:#ff9fd0}.fn{color:#7cd4ff}.nu{color:#ffd43b}.st{color:#a8e88c}.cm{color:#8a9bb0}
+.big{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1}
+label.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:6px 0}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.val{font-weight:800;text-align:right;font-family:Consolas,monospace;font-size:18px}
+/* khởi động */
+.vs .big{color:var(--blue)}
+.vs pre.code{max-height:260px;overflow:auto}
+/* range */
+.seg{display:inline-flex;border:2px solid var(--blue);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--card);padding:8px 14px;min-height:44px;font-family:Consolas,monospace;font-weight:700;color:var(--blue)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.expr{font-family:Consolas,monospace;font-size:clamp(20px,3.4vw,30px);font-weight:700;margin:8px 0 2px;overflow-wrap:anywhere}
+.expr .r{color:var(--blue)}
+.lst{font-family:Consolas,monospace;font-size:17px;background:var(--yel2);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
+.fig{position:relative;min-height:170px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.err{color:var(--bad);font-weight:600}
+.fb{border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:500}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}
+.target{font-family:Consolas,monospace;font-size:20px;font-weight:700;color:var(--acc)}
+/* mô phỏng */
+.levels{display:grid;gap:10px;margin-bottom:16px}
+.lv{display:grid;grid-template-columns:11em minmax(0,1fr);gap:8px;align-items:start}
+.lv>b{font-size:15px;padding:8px 12px;border-radius:10px;color:#fff}
+.l1{background:#1f8a4c}.l2{background:#2f6aa6}.l3{background:#d9730d}.l4{background:#c0392b}.l0{background:#5a6878}
+.progs{display:flex;flex-wrap:wrap;gap:8px}
+.progs button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;min-height:44px;font-weight:600;text-align:left;line-height:1.3}
+.progs button small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.task{border-left:5px solid var(--blue);padding:2px 0 2px 12px}
+.task .tag{display:inline-block;color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;margin:0 6px 4px 0}
+.task .src{font-size:14px;color:var(--mute);font-weight:600}
+.task p{margin:4px 0 0;font-weight:500}
+.cw{position:relative}
+.cover{border-radius:12px;background:rgba(19,32,51,.94);color:#e6edf6;display:grid;place-content:center;gap:10px;text-align:center;padding:14px}
+@media(max-width:640px){.lv{grid-template-columns:minmax(0,1fr)}}
+.progs button[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
+.sim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+.train{position:relative;padding:62px 4px 22px;display:flex;flex-wrap:wrap;gap:84px 6px;align-items:flex-end}
+.wag{width:52px;height:46px;border-radius:9px 9px 6px 6px;background:var(--yel);border:2px solid #d9a900;color:#1d1a0c;display:grid;place-items:center;font:800 18px Consolas,monospace;position:relative;transition:opacity .3s,transform .3s}
+.wag small{position:absolute;bottom:-20px;font:13px Consolas,monospace;color:var(--mute)}
+.wag.past{opacity:.38}.wag.cur{transform:translateY(-4px);box-shadow:0 0 0 4px var(--acc)}
+.sta{width:46px;height:46px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font-size:13px;color:var(--mute);text-align:center;line-height:1.1}
+.train .bot{position:absolute;width:48px;height:54px;transition:left .45s cubic-bezier(.3,1.5,.5,1),top .45s;pointer-events:none}
+.vars{display:flex;flex-wrap:wrap;gap:10px}
+.var{border:2px solid var(--blue);border-radius:12px;min-width:84px;text-align:center;overflow:hidden;background:var(--card)}
+.var b{display:block;background:var(--blue);color:#fff;font:700 15px Consolas,monospace;padding:2px 8px}
+.var span{display:block;font:800 22px Consolas,monospace;padding:4px 10px}
+.var.chg{animation:pop .6s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.15);background:var(--yel2)}100%{transform:scale(1)}}
+.msg{background:var(--yel2);border-left:5px solid #d9a900;border-radius:10px;padding:10px 14px;font-weight:500;min-height:3.2em}
+.out{background:#0b121c;color:#b9f6ca;border-radius:12px;padding:10px 14px;font:16px/1.5 Consolas,monospace;min-height:80px;max-height:200px;overflow:auto;white-space:pre}
+.out:empty::before{content:"(chưa có gì được in ra)";color:#5d7186}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:right;font-family:Consolas,monospace}
+th{background:var(--blue2);font-family:inherit}
+tr.now td{background:var(--yel2);font-weight:800}
+.scroll{overflow-x:auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.stack>*+*{margin-top:12px}
+.lbl{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 4px}
+/* quiz */
+.q{margin-bottom:14px}
+.q .opts{display:grid;gap:8px;margin-top:10px}
+.q .opts button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;min-height:44px}
+.q .opts button.ok{border-color:var(--ok);background:var(--okbg)}
+.q .opts button.no{border-color:var(--bad);background:var(--badbg)}
+.q input[type=text]{border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;font-size:16px;width:12em;background:var(--card)}
+.qn{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;margin-right:8px}
+.score{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar{flex:1 1 200px;height:14px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+/* ghi nhớ */
+.anat{font:700 clamp(18px,3.5vw,28px) Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px 2px;align-items:flex-start}
+.anat span{display:flex;flex-direction:column;align-items:center;padding:4px 6px;border-radius:8px}
+.anat em{font:600 13px/1.25 "Segoe UI",Arial,sans-serif;font-style:normal;color:var(--mute);text-align:center;max-width:11em;margin-top:4px}
+.a1{background:#ffe1ef}.a2{background:var(--blue2)}.a3{background:var(--yel2)}.a4{background:#e3f6ea}
+:root[data-theme=dark] .a1{background:#4a2236}:root[data-theme=dark] .a4{background:#123524}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .a1{background:#4a2236}:root:not([data-theme=light]) .a4{background:#123524}}
+ul.tick{padding-left:1.2em}ul.tick li{margin:6px 0}
+@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}label.sl{grid-template-columns:5.5em minmax(0,1fr) 2.6em}.hd svg{width:44px;height:44px}.wag{width:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* khởi động */
+.sort{display:grid;gap:10px}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.job.ok{border-color:var(--ok);background:var(--okbg)}.job.no{border-color:var(--bad);background:var(--badbg)}
+.job .row{gap:6px}.job .btn{min-height:40px;padding:6px 12px;font-size:15px}
+.cmp2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cmp2 pre.code{max-height:250px;overflow:auto}
+.cnt2{font-weight:700;margin:6px 0 0}
+/* hàng ô danh sách */
+.lrow{position:relative;display:flex;flex-wrap:wrap;gap:22px 6px;padding:58px 2px 24px;align-items:flex-end;min-height:132px}
+.cell{min-width:56px;min-height:46px;border-radius:9px;background:var(--yel);border:2px solid #d9a900;color:#1d1a0c;display:grid;place-items:center;font:800 17px Consolas,monospace;position:relative;padding:2px 3px;text-align:center;overflow-wrap:anywhere;line-height:1.1;transition:transform .3s,box-shadow .3s}
+.cell.s{font-size:14px}
+.cell small{position:absolute;bottom:-21px;left:0;right:0;font:700 13px Consolas,monospace;color:var(--mute)}
+.cell.hi{transform:translateY(-4px);box-shadow:0 0 0 4px var(--acc)}
+.cell.chg{animation:pop .6s}
+.cell.ghost{background:transparent;border:2px dashed var(--bad);color:var(--bad)}
+.lname{font:800 18px Consolas,monospace;color:var(--blue);margin:0}
+.lempty{color:var(--mute);font-style:italic;align-self:center}
+.lrow .bot{position:absolute;top:0;width:46px;height:52px;transition:left .45s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.oprow{display:flex;flex-wrap:wrap;gap:8px}
+#dsOps .btn{font-family:Consolas,monospace}
+.num{border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:6.5em;background:var(--card);font-size:16px}
+.log{max-height:230px;overflow:auto}
+.errbox{background:var(--badbg);color:var(--bad);border-radius:12px;padding:10px 14px;font-weight:700;font-family:Consolas,monospace}
+.out.e{color:#ffb4a6}
+.tgt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:700 18px Consolas,monospace;color:var(--acc)}
+.mt{font-size:15px}
+.mt td,.mt th{text-align:left;font-family:inherit}.mt td code{white-space:nowrap}
+#trace td{white-space:nowrap}td.t{color:var(--ok);font-weight:700}td.f{color:var(--bad);font-weight:700}
+@media(max-width:640px){.cmp2{grid-template-columns:minmax(0,1fr)}.job{grid-template-columns:minmax(0,1fr)}.cell{min-width:48px}}
+/* bài 24: xâu kí tự */
+.cell.ch{min-width:40px;font-size:19px}
+.cell.sp{color:#9a7b00;font-weight:600}
+.cell.okc{background:#bfeccf;border-color:var(--ok)}
+.cell.badc{background:#ffd2ca;border-color:var(--bad)}
+.ans{display:flex;flex-wrap:wrap;gap:8px}.ans .btn{font-family:Consolas,monospace}
+.txt.w{width:min(22em,100%)}
+.res{font:800 clamp(20px,3.4vw,28px) Consolas,monospace;margin:4px 0 0;overflow-wrap:anywhere}
+.res .t{color:var(--ok)}.res .f,.res .e{color:var(--bad)}
+.vk{display:grid;gap:8px}
+.vk .job code{font-size:17px}
+@media(max-width:640px){.cell.ch{min-width:34px}}
+.sit{font-size:18px;font-weight:600;margin:0}
+.txt{border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:8em;background:var(--card);font:16px Consolas,monospace}
+.lrow.nob{padding-top:14px;min-height:0}
+.nhung header{padding-top:6px}.nhung .hd{display:none}.nhung nav{margin-top:0}.nhung main{padding-top:16px;padding-bottom:24px}
+/* bài 25: lệnh với xâu */
+.cell.dim{opacity:.35}
+.seg2{display:flex;flex-wrap:wrap;gap:6px}.seg2 .btn{font-family:Consolas,monospace;min-height:40px;padding:6px 12px}
+.seg2 .btn[aria-pressed=true]{background:var(--blue);color:#fff}
+.res small{font:600 15px "Segoe UI",Arial,sans-serif;color:var(--mute)}
+
+/* bài 26–32: hàm, khung bộ nhớ, lỗi */
+.mute{color:var(--mute);font-size:14px}
+.out{font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+.frm{border:2px solid var(--blue);border-radius:14px;padding:10px 12px;background:var(--card);margin-bottom:12px;transition:box-shadow .3s}
+.frm .fh{font-weight:800;margin:-10px -12px 10px;padding:6px 12px;border-radius:11px 11px 0 0;background:var(--blue);color:#fff;font-size:15px}
+.frm .fh small{font-weight:500;opacity:.9;margin-left:6px}
+.frm.f{border-color:#d9730d;margin-left:18px;position:relative}
+.frm.f .fh{background:#d9730d}
+.frm.f::before{content:"";position:absolute;left:-14px;top:-12px;bottom:50%;width:10px;border-left:3px dashed #d9730d;border-bottom:3px dashed #d9730d;border-radius:0 0 0 8px}
+.frm.top{box-shadow:0 0 0 4px var(--yel)}
+.frm .ret{margin-top:8px;display:inline-block;background:var(--okbg);color:var(--ok);border-radius:99px;padding:4px 12px;font-weight:700}
+.frm .fns{margin:8px 0 0;font-size:14px;color:var(--mute)}.frm .fns code{background:var(--blue2);border-radius:6px;padding:1px 6px;color:var(--ink)}
+.frm .lrow{padding:4px 2px 22px;min-height:0}
+.lrow.chgl .cell{animation:pop .6s}
+pre.code .ln.bp::after{content:"●";position:absolute;left:-1px;top:0;color:#ff5a5a;font-size:14px}
+pre.code .ln.er{background:#5a2020;box-shadow:inset 4px 0 0 #ff5a5a}
+.msg.em{background:var(--badbg);border-left-color:var(--bad);color:var(--bad)}
+.msg.bpm{border-left-color:#ff5a5a}
+#smCode{max-height:440px;overflow:auto}
+.inp{font-size:14px;color:var(--mute);margin:0}.inp code{background:var(--yel2);border-radius:6px;padding:1px 6px;color:var(--ink)}
+.pc{margin-bottom:14px}.pq{font-weight:600;margin:0 0 8px;display:flex;align-items:center}
+.ans .btn.okb{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.ans .btn.nob{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.mach{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.3fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:center}
+.mach .io{border:2px dashed var(--line);border-radius:12px;padding:10px;min-height:70px;display:grid;place-content:center;font:700 18px Consolas,monospace;overflow-wrap:anywhere}
+.mach .box{background:var(--blue);color:#fff;border-radius:16px;padding:12px;font-weight:700}
+.mach .box code{display:block;font-size:18px;margin-top:4px;color:var(--yel)}
+.mach .arr{font-size:26px;color:var(--acc)}
+.mach .io.on{border-color:var(--ok);background:var(--okbg)}
+@media(max-width:640px){.mach{grid-template-columns:minmax(0,1fr)}.mach .arr{transform:rotate(90deg)}}
+textarea.ed{width:100%;min-height:200px;border-radius:12px;border:2px solid var(--line);background:var(--code);color:var(--codeink);font:16px/1.6 Consolas,"Courier New",monospace;padding:10px 12px;tab-size:4}
+.tt td,.tt th{text-align:left;font-family:inherit}.tt td.t{color:var(--ok);font-weight:700}.tt td.f{color:var(--bad);font-weight:700}
+.kind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kind .card h3{margin-bottom:4px}
+@media(max-width:800px){.kind{grid-template-columns:minmax(0,1fr)}}
+
+.map{display:grid;gap:10px}
+.map .r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.map .r>b{min-width:7.5em}
+.chipv{font:800 20px Consolas,monospace;border-radius:10px;padding:6px 14px;border:2px solid #d9a900;background:var(--yel)}
+.chipp{font:800 20px Consolas,monospace;border-radius:10px;padding:6px 14px;border:2px solid #d9730d;background:#fde3c8;color:#5a2e00}
+.chipp.miss,.chipv.extra{border-style:dashed;border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.arrow{font-size:22px;color:var(--acc)}
+.cols{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}.col{display:flex;flex-direction:column;align-items:center;gap:6px}.col.lab{align-items:flex-start;justify-content:space-between;padding:8px 0;min-width:6em}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="py" viewBox="0 0 48 54">
+  <ellipse cx="24" cy="51" rx="14" ry="3" fill="#000" opacity=".18"/>
+  <line x1="24" y1="2" x2="24" y2="9" stroke="#2f6aa6" stroke-width="3"/><circle cx="24" cy="3" r="3" fill="#ff5a36"/>
+  <rect x="6" y="9" width="36" height="26" rx="10" fill="#ffd43b" stroke="#c99a00" stroke-width="2"/>
+  <rect x="11" y="14" width="26" height="15" rx="7" fill="#132033"/>
+  <circle cx="18" cy="21" r="3.2" fill="#7cd4ff"/><circle cx="30" cy="21" r="3.2" fill="#7cd4ff"/>
+  <path d="M19 26q5 3 10 0" stroke="#7cd4ff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <rect x="12" y="35" width="24" height="12" rx="5" fill="#2f6aa6"/><rect x="14" y="38" width="20" height="3" rx="1.5" fill="#fff" opacity=".35"/>
+ </symbol>
+</svg>
+<header>
+ <div class="hd">
+  <svg viewBox="0 0 48 54" aria-hidden="true"><use href="#py"/></svg>
+  <div><h1>Bài 27. Tham số của hàm</h1>
+  <p class="sub">Tin học 10 · Chủ đề 5: Giải quyết vấn đề với sự trợ giúp của máy tính</p></div>
+ </div>
+ <nav role="tablist" id="tabs">
+  <button role="tab" data-t="khoi-dong">1. Khởi động</button>
+  <button role="tab" data-t="doi-so">2. Truyền đối số</button>
+  <button role="tab" data-t="mo-phong">3. Mô phỏng tham số</button>
+  <button role="tab" data-t="ghi-nho">4. Ghi nhớ</button>
+ </nav>
+</header>
+<main>
+
+<section id="khoi-dong" role="tabpanel">
+ <h2>Tham số hay đối số?</h2>
+ <p class="lead">Quan sát chương trình dưới đây và cho biết sự khác nhau giữa <b>tham số</b> (parameter) và <b>đối số</b> (argument) của hàm (Khởi động và Hoạt động 1, SGK trang 131). Trả lời từng câu hỏi của robot Py.</p>
+ <div class="card stack">
+  <pre class="code" id="kdC"></pre>
+  <div id="kdQ" class="stack"></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Điều cần nhớ</h3>
+  <div class="anat" style="margin:10px 0 4px">
+   <span class="a1">def</span><span>&nbsp;f(</span><span class="a2">a, b, c<em>THAM SỐ: tên biến khai báo khi định nghĩa hàm</em></span><span>):</span>
+   <span>&nbsp;&nbsp;&nbsp;&nbsp;</span><span>f(</span><span class="a3">1, 2, 3<em>ĐỐI SỐ: giá trị truyền vào khi gọi hàm</em></span><span>)</span>
+  </div>
+ </div>
+</section>
+
+<section id="doi-so" role="tabpanel" hidden>
+ <h2>Truyền đối số cho tham số</h2>
+ <p class="lead">Hàm <code>f(x, y)</code> trả lại giá trị <code>x + 2y</code> (Câu hỏi 2, trang 132). Chọn một lời gọi hàm và quan sát các đối số được truyền vào tham số như thế nào: <b>lần lượt theo thứ tự</b>, và <b>số đối số phải bằng số tham số</b>.</p>
+ <div class="card stack">
+  <div class="row"><span style="font-weight:600">Lời gọi:</span><div class="seg2" id="dsB"></div></div>
+  <pre class="code" id="dsC"></pre>
+  <div class="map" id="dsMap"></div>
+  <div><p class="lbl">Màn hình kết quả</p><div class="out" id="dsOut"></div></div>
+  <div class="msg" id="dsMsg" aria-live="polite"></div>
+ </div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card stack">
+   <h3>Truyền theo giá trị</h3>
+   <p style="margin:0">Khi gọi <code>f(10, a)</code>, Python lấy <b>giá trị</b> hiện tại của biến a rồi gán cho tham số y. Vì vậy a phải có giá trị <b>trước</b> lời gọi hàm; nếu chưa có, máy báo lỗi <code>NameError</code>.</p>
+  </div>
+  <div class="card stack">
+   <h3>Vì sao nên dùng hàm? (mục 2, trang 133)</h3>
+   <ul class="tick" style="margin:0">
+    <li>Chia bài toán lớn thành các bài toán nhỏ, mỗi hàm giải một việc; nhiều người có thể cùng làm.</li>
+    <li>Chương trình chính ngắn gọn, dễ đọc.</li>
+    <li>Dễ sửa lỗi, nâng cấp: chỉ cần sửa trong hàm.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="mo-phong" role="tabpanel" hidden>
+ <h2>Xem máy tính truyền đối số từng bước</h2>
+ <p class="lead">Các ví dụ lấy theo SGK Tin học 10 (Kết nối tri thức), xếp từ dễ đến khó theo 4 mức. Với mỗi ví dụ: đọc yêu cầu, <b>tự dự đoán kết quả</b>, rồi bấm <b>Bước tiếp</b> (hoặc phím →). Khi gọi hàm, quan sát khung màu cam: mỗi <b>tham số</b> nhận giá trị của <b>đối số</b> ở cùng vị trí.</p>
+ <div class="levels" id="levels"></div>
+ <div class="sim">
+  <div class="stack">
+   <div class="card stack">
+    <div class="task" id="smTask"></div>
+    <label class="sl" id="smNw"><span id="smNl">Dữ liệu</span><input type="range" id="smN" min="1" max="8" value="5"><span class="val" id="smNv">5</span></label>
+    <p class="inp" id="smInp"></p>
+    <div class="cw"><pre class="code" id="smCode"></pre><div class="cover" id="smCover" hidden><b>Em hãy tự viết chương trình vào vở hoặc vào Python trước.</b><span>Sau đó bấm nút dưới đây để xem chương trình mẫu và đối chiếu.</span><div><button class="btn y" id="smShow">Xem chương trình mẫu</button></div></div></div>
+    <div class="ctrl">
+     <button class="btn" id="smReset" title="Chạy lại từ đầu">⟲ Đầu</button>
+     <button class="btn" id="smPrev">◀ Lùi</button>
+     <button class="btn pri" id="smNext">Bước tiếp ▶</button>
+     <button class="btn y" id="smAuto">▶ Tự chạy</button>
+     <button class="btn" id="smBp" hidden>⏭ Đến điểm dừng</button>
+    </div>
+    <label class="sl"><span>Tốc độ</span><input type="range" id="smSp" min="1" max="5" value="3"><span class="val" id="smSpv">3</span></label>
+    <p class="lbl" id="smStep" style="margin:0"></p>
+   </div>
+   <div class="msg" id="smMsg" aria-live="polite"></div>
+  </div>
+  <div class="stack">
+   <div><p class="lbl">Bộ nhớ: chương trình chính và các hàm đang chạy</p><div id="frames"></div></div>
+   <div><p class="lbl">Màn hình kết quả</p><div class="out" id="out"></div></div>
+   <div class="card" id="trCard"><p class="lbl" id="trLbl">Bảng theo dõi</p><div class="scroll" style="max-height:340px;overflow:auto"><table id="trace"></table></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="ghi-nho" role="tabpanel" hidden>
+ <h2>Kiến thức trọng tâm</h2>
+ <p class="lead">Ghi lại vào vở những điều dưới đây.</p>
+ <div class="card">
+  <h3>Tham số và đối số</h3>
+  <pre class="code" id="gnC" style="margin-top:6px"></pre>
+  <div class="scroll" style="margin-top:12px"><table class="mt">
+   <thead><tr><th></th><th>Tham số (parameter)</th><th>Đối số (argument)</th></tr></thead>
+   <tbody>
+    <tr><td>Ở đâu?</td><td>Trong dòng định nghĩa <code>def f(a, b):</code></td><td>Trong lời gọi hàm <code>f(5, x + 1)</code></td></tr>
+    <tr><td>Là gì?</td><td>Tên biến, dùng như biến trong thân hàm</td><td>Giá trị (số, xâu, biến, biểu thức) truyền vào</td></tr>
+    <tr><td>Quy tắc</td><td colspan="2">Số đối số phải <b>bằng</b> số tham số; đối số thứ nhất truyền cho tham số thứ nhất, thứ hai cho thứ hai…</td></tr>
+   </tbody></table></div>
+ </div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card"><h3>Ghi nhớ</h3><ul class="tick">
+   <li>Đối số được truyền <b>theo giá trị</b>: tham số nhận một bản giá trị của đối số.</li>
+   <li>Đổi thứ tự đối số có thể đổi kết quả: <code>hieu(10, 3)</code> khác <code>hieu(3, 10)</code>.</li>
+   <li>Hàm giúp chia bài toán lớn thành các bài toán nhỏ, chương trình rõ ràng, dễ sửa và nâng cấp.</li>
+  </ul></div>
+  <div class="card"><h3>Lỗi hay gặp</h3><ul class="tick">
+   <li>Thiếu hoặc thừa đối số → <code>TypeError: f() missing 1 required positional argument</code> hoặc <code>takes 2 positional arguments but 3 were given</code>.</li>
+   <li>Đối số là biến chưa có giá trị → <code>NameError</code>.</li>
+   <li>Quên đổi kiểu: <code>tinhTong(["2", "3"])</code> cộng xâu chứ không cộng số; phải dùng <code>int()</code>.</li>
+  </ul></div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+/* ---------- Máy chạy Python thu nhỏ (dùng cho mô phỏng từng bước) ----------
+   Đọc một đoạn mã Python (tập con: biến, số, xâu, danh sách, if/elif/else, while, for, def/return, global,
+   các hàm và lệnh thường dùng trong SGK Tin học 10) rồi chạy, ghi lại từng bước để mô phỏng. */
+const PY=(()=>{
+class F{constructor(v){this.v=v}}            // số thực (float)
+class Tup{constructor(a){this.a=a}}          // bộ (tuple)
+class Fn{constructor(d){this.d=d}}           // hàm tự định nghĩa
+class Bi{constructor(n){this.n=n}}           // hàm có sẵn
+class Cls{constructor(n){this.n=n}}          // kết quả type()
+class PyErr{constructor(t,m,line){this.t=t;this.m=m;this.line=line}}
+class Limit{}
+const fF=v=>!isFinite(v)?(v>0?'inf':v<0?'-inf':'nan'):Number.isInteger(v)&&Math.abs(v)<1e16?v.toFixed(1):String(v).replace(/e([+-])(\d)$/,'e$10$2');
+const qs=s=>{const q=s.includes("'")&&!s.includes('"')?'"':"'";return q+s.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/\t/g,'\\t').split(q).join('\\'+q)+q};
+function repr(x){
+  if(x===null||x===undefined)return 'None';if(x===true)return 'True';if(x===false)return 'False';
+  if(typeof x==='number')return String(x);if(x instanceof F)return fF(x.v);if(typeof x==='string')return qs(x);
+  if(Array.isArray(x))return '['+x.map(repr).join(', ')+']';
+  if(x&&x.range)return x.txt;if(x instanceof Tup)return '('+x.a.map(repr).join(', ')+(x.a.length===1?',':'')+')';
+  if(x instanceof Fn)return `<function ${x.d.name}>`;if(x instanceof Bi)return `<built-in function ${x.n}>`;if(x instanceof Cls)return `<class '${x.n}'>`;
+  return String(x)}
+const str=x=>typeof x==='string'?x:repr(x);
+const tn=x=>x===null||x===undefined?'NoneType':typeof x==='boolean'?'bool':typeof x==='number'?'int':x instanceof F?'float':typeof x==='string'?'str':Array.isArray(x)?'list':x instanceof Tup?'tuple':x instanceof Fn?'function':x instanceof Bi?'builtin_function_or_method':x instanceof Cls?'type':'object';
+const isNum=x=>typeof x==='number'||typeof x==='boolean'||x instanceof F;
+const nv=x=>x instanceof F?x.v:+x;
+const isInt=x=>typeof x==='number'||typeof x==='boolean';
+const mk=(v,fl)=>fl?new F(v):v;
+function truthy(x){if(x===null||x===undefined)return false;if(typeof x==='boolean')return x;if(typeof x==='number')return x!==0;if(x instanceof F)return x.v!==0;if(typeof x==='string')return x.length>0;if(Array.isArray(x))return x.length>0;if(x instanceof Tup)return x.a.length>0;return true}
+function eq(a,b){if(isNum(a)&&isNum(b))return nv(a)===nv(b);if(typeof a==='string'&&typeof b==='string')return a===b;
+  if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((x,i)=>eq(x,b[i]));
+  if(a instanceof Tup&&b instanceof Tup)return eq(a.a,b.a);if(a instanceof Cls&&b instanceof Cls)return a.n===b.n;return a===b||(a==null&&b==null)}
+function deep(x){return Array.isArray(x)?x.map(deep):x instanceof Tup?new Tup(x.a.map(deep)):x}
+
+/* ---------- Tách từ ---------- */
+const KW=new Set(['def','return','if','elif','else','while','for','in','not','and','or','True','False','None','global','pass','break','continue','del','is']);
+function tokenize(src){
+  const lines=src.split('\n'),toks=[],ind=[0];let depth=0,open=[];
+  const err=(m,l,c,t='SyntaxError')=>{const e=new PyErr(t,m,l);e.col=c;throw e};
+  const aft=pv=>{const f=toks.find(t=>t.l===pv.l&&t.t!=='DED'&&t.t!=='IND');const k=f&&f.v;return `expected an indented block after ${k==='def'?'function definition':`'${k}' statement`} on line ${pv.l+1}`};
+  for(let li=0;li<lines.length;li++){
+    const L=lines[li];let i=0;
+    if(depth===0){
+      if(/^\s*(#.*)?$/.test(L))continue;
+      let w=0;while(L[i]===' '||L[i]==='\t'){w+=L[i]==='\t'?4:1;i++}
+      if(w>ind[ind.length-1]){
+        const pv=toks.length?toks[toks.length-1]:null;
+        ind.push(w);toks.push({t:'IND',l:li,c:i,bad:!pv||!pv.afterColon})}
+      else{
+        const pv=toks.length?toks[toks.length-1]:null;
+        if(pv&&pv.afterColon)err(aft(pv),li,i,'IndentationError');
+        while(w<ind[ind.length-1]){ind.pop();toks.push({t:'DED',l:li,c:i})}
+        if(w!==ind[ind.length-1])err('unindent does not match any outer indentation level',li,i,'IndentationError')}
+    }
+    while(i<L.length){
+      const c=L[i];
+      if(c===' '||c==='\t'){i++;continue}
+      if(c==='#')break;
+      const st=i;
+      if(c==='"'||c==="'"){
+        let j=i+1,s='';while(j<L.length&&L[j]!==c){if(L[j]==='\\'&&j+1<L.length){const n=L[j+1];s+=n==='n'?'\n':n==='t'?'\t':n;j+=2}else s+=L[j++]}
+        if(j>=L.length)err('unterminated string literal (detected at line '+(li+1)+')',li,i);
+        toks.push({t:'STR',v:s.normalize('NFC'),l:li,c:st,e:j+1});i=j+1;continue}
+      let m;
+      if((m=/^(\d+\.\d*|\.\d+|\d+)([eE][+-]?\d+)?/.exec(L.slice(i)))){const s=m[0];toks.push({t:'NUM',v:/[.eE]/.test(s)?new F(parseFloat(s)):parseInt(s,10),l:li,c:st,e:i+s.length});i+=s.length;continue}
+      if((m=/^[A-Za-z_\u00C0-\u1EF9][A-Za-z0-9_\u00C0-\u1EF9]*/.exec(L.slice(i)))){const s=m[0];toks.push({t:KW.has(s)?'KW':'NAME',v:s,l:li,c:st,e:i+s.length});i+=s.length;continue}
+      if((m=/^(\*\*=|\/\/=|\*\*|\/\/|==|!=|<=|>=|\+=|-=|\*=|\/=|%=|[-+*\/%<>=()\[\],:.])/.exec(L.slice(i)))){const s=m[0];
+        if('([' .includes(s)){depth++;open.push({s,l:li,c:i})}
+        if(')]'.includes(s)){depth--;const o=open.pop();if(!o||(o.s==='('&&s!==')')||(o.s==='['&&s!==']'))err(o?`closing parenthesis '${s}' does not match opening parenthesis '${o.s}'`:`unmatched '${s}'`,li,i)}
+        toks.push({t:'OP',v:s,l:li,c:st,e:i+s.length});i+=s.length;continue}
+      err('invalid character',li,i)}
+    if(depth===0){const last=toks[toks.length-1];if(last&&last.l===li&&last.t!=='NL'){toks.push({t:'NL',l:li,c:L.length});
+      if(last.t==='OP'&&last.v===':'){toks[toks.length-1].afterColon=true}}}
+  }
+  if(depth>0){const o=open[open.length-1];err(`'${o.s}' was never closed`,o.l,o.c)}
+  const pv=toks[toks.length-1];if(pv&&pv.afterColon)err(`expected an indented block after line ${pv.l+1}`,pv.l+1,0,'IndentationError');
+  while(ind.length>1){ind.pop();toks.push({t:'DED',l:lines.length,c:0})}
+  toks.push({t:'EOF',l:lines.length,c:0});
+  return toks}
+
+/* ---------- Phân tích cú pháp ---------- */
+function parse(src){
+  const lines=src.split('\n'),T=tokenize(src);let p=0;
+  const pk=(k=0)=>T[p+k],nx=()=>T[p++];
+  const is=(t,v)=>{const k=pk();return k.t===t&&(v===undefined||k.v===v)};
+  const err=(m,k=pk(),t='SyntaxError')=>{const e=new PyErr(t,m,k.l);e.col=k.c;throw e};
+  const want=(t,v,m)=>{if(!is(t,v))err(m||(v===':'?"expected ':'":'invalid syntax'));return nx()};
+  const txt=(a,b)=>a.l===b.l?lines[a.l].slice(a.c,b.e??b.c):lines[a.l].slice(a.c).trim()+' …';
+  function block(){want('NL',undefined,"expected ':'");if(!is('IND'))err('expected an indented block',pk(),'IndentationError');nx();const b=[];while(!is('DED')&&!is('EOF'))b.push(stmt());if(is('DED'))nx();return b}
+  function stmt(){
+    const k=pk(),l=k.l;if(k.t==='IND')err('unexpected indent',k,'IndentationError');
+    if(is('KW','def')){nx();const name=want('NAME').v;want('OP','(');const ps=[];
+      while(!is('OP',')')){const n=want('NAME').v;let d;if(is('OP','=')){nx();d=expr()}ps.push({n,d});if(!is('OP',')'))want('OP',',')}
+      nx();want('OP',':');return{k:'def',l,name,ps,body:block()}}
+    if(is('KW','if')){nx();const test=expr();want('OP',':');const body=block();let orelse=null;
+      if(is('KW','elif')){const s=stmt2if();orelse=[s]}else if(is('KW','else')){const el=nx().l;want('OP',':');orelse=block();orelse.el=el}
+      return{k:'if',l,test,body,orelse}}
+    if(is('KW','while')){nx();const test=expr();want('OP',':');return{k:'while',l,test,body:block()}}
+    if(is('KW','for')){nx();const tg=target();want('KW','in');const it=expr();want('OP',':');return{k:'for',l,tg,it,body:block()}}
+    const s=simple();if(!is('NL')&&!is('EOF'))err('invalid syntax');if(is('NL'))nx();return s}
+  function stmt2if(){const k=nx(),l=k.l;const test=expr();want('OP',':');const body=block();let orelse=null;
+    if(is('KW','elif'))orelse=[stmt2if()];else if(is('KW','else')){const el=nx().l;want('OP',':');orelse=block();orelse.el=el}
+    return{k:'if',l,test,body,orelse,elif:1}}
+  function target(){const a=[postfix()];while(is('OP',',')){nx();a.push(postfix())}return a.length>1?{k:'tuple',items:a}:a[0]}
+  function simple(){
+    const k=pk(),l=k.l;
+    if(is('KW','return')){nx();return{k:'return',l,v:is('NL')?null:exprList()}}
+    if(is('KW','global')){nx();const ns=[want('NAME').v];while(is('OP',',')){nx();ns.push(want('NAME').v)}return{k:'global',l,ns}}
+    if(is('KW','pass')){nx();return{k:'pass',l}}
+    if(is('KW','break')){nx();return{k:'break',l}}
+    if(is('KW','continue')){nx();return{k:'continue',l}}
+    if(is('KW','del')){nx();return{k:'del',l,tg:postfix()}}
+    const e=exprList();
+    if(is('OP','=')){nx();const v=exprList();if(is('OP','='))err('invalid syntax');return{k:'assign',l,tg:e,v}}
+    if(pk().t==='OP'&&/^(\+|-|\*|\/|\/\/|%|\*\*)=$/.test(pk().v)){const op=nx().v.slice(0,-1);return{k:'aug',l,tg:e,op,v:expr()}}
+    return{k:'expr',l,e}}
+  function exprList(){const s=pk(),a=[expr()];if(!is('OP',','))return a[0];while(is('OP',',')){nx();if(is('NL')||is('OP','='))break;a.push(expr())}return{k:'tuple',items:a,src:txt(s,T[p-1])}}
+  function W(fn){return()=>{const s=pk(),e=fn();if(!e.src)e.src=txt(s,T[p-1]);return e}}
+  const expr=W(()=>{let a=andE();while(is('KW','or')){nx();a={k:'bool',op:'or',a,b:andE()}}return a});
+  const andE=W(()=>{let a=notE();while(is('KW','and')){nx();a={k:'bool',op:'and',a,b:notE()}}return a});
+  const notE=W(()=>{if(is('KW','not')){nx();return{k:'not',a:notE()}}return cmp()});
+  const cmp=W(()=>{const a=arith();const ops=[],rs=[];
+    for(;;){let op=null;const k=pk();
+      if(k.t==='OP'&&['==','!=','<','>','<=','>='].includes(k.v)){nx();op=k.v}
+      else if(is('KW','in')){nx();op='in'}
+      else if(is('KW','not')&&pk(1).t==='KW'&&pk(1).v==='in'){nx();nx();op='not in'}
+      else if(is('KW','is')){nx();if(is('KW','not')){nx();op='is not'}else op='is'}
+      else if(k.t==='OP'&&k.v==='='&&pk(1).t!=='OP'&&false){}
+      if(!op)break;ops.push(op);rs.push(arith())}
+    return ops.length?{k:'cmp',a,ops,rs}:a});
+  const arith=W(()=>{let a=term();while(pk().t==='OP'&&(pk().v==='+'||pk().v==='-')){const op=nx().v;a={k:'bin',op,a,b:term()}}return a});
+  const term=W(()=>{let a=unary();while(pk().t==='OP'&&['*','/','//','%'].includes(pk().v)){const op=nx().v;a={k:'bin',op,a,b:unary()}}return a});
+  const unary=W(()=>{if(pk().t==='OP'&&(pk().v==='-'||pk().v==='+')){const op=nx().v;return{k:'un',op,a:unary()}}return power()});
+  const power=W(()=>{const a=postfix();if(is('OP','**')){nx();return{k:'bin',op:'**',a,b:unary()}}return a});
+  const postfix=W(()=>{let a=atom();
+    for(;;){
+      if(is('OP','(')){nx();const args=[],kw={};while(!is('OP',')')){if(pk().t==='NAME'&&pk(1).t==='OP'&&pk(1).v==='='){const n=nx().v;nx();kw[n]=expr()}else args.push(expr());if(!is('OP',')'))want('OP',',')}nx();a={k:'call',f:a,args,kw}}
+      else if(is('OP','[')){nx();let lo=null,hi=null,isS=false;if(!is('OP',':'))lo=expr();if(is('OP',':')){isS=true;nx();if(!is('OP',']'))hi=expr()}want('OP',']');a=isS?{k:'slice',a,lo,hi}:{k:'idx',a,i:lo}}
+      else if(is('OP','.')){nx();a={k:'attr',a,n:want('NAME').v}}
+      else break}
+    return a});
+  function atom(){const k=pk();
+    if(k.t==='NUM'){nx();return{k:'lit',v:k.v}}
+    if(k.t==='STR'){nx();let v=k.v;while(pk().t==='STR')v+=nx().v;return{k:'lit',v}}
+    if(k.t==='NAME'){nx();return{k:'name',n:k.v}}
+    if(k.t==='KW'&&['True','False','None'].includes(k.v)){nx();return{k:'lit',v:k.v==='True'?true:k.v==='False'?false:null}}
+    if(is('OP','(')){nx();if(is('OP',')')){nx();return{k:'tuple',items:[]}}const e=expr();if(is('OP',',')){const it=[e];while(is('OP',',')){nx();if(is('OP',')'))break;it.push(expr())}want('OP',')');return{k:'tuple',items:it}}want('OP',')');return{k:'paren',e}}
+    if(is('OP','[')){nx();const it=[];while(!is('OP',']')){it.push(expr());if(!is('OP',']'))want('OP',',')}nx();return{k:'list',items:it}}
+    err('invalid syntax')}
+  const body=[];while(!is('EOF')){if(is('NL')){nx();continue}body.push(stmt())}
+  return body}
+
+/* ---------- Chạy ---------- */
+const EXPL={ZeroDivisionError:'phép chia (hoặc chia lấy phần nguyên, lấy dư) cho 0',NameError:'dùng một tên (biến hoặc hàm) chưa được định nghĩa',TypeError:'kiểu dữ liệu không phù hợp với phép toán hoặc lệnh',ValueError:'giá trị không chuyển đổi được, ví dụ int("abc")',IndexError:'chỉ số vượt ra ngoài phạm vi của danh sách hoặc xâu',UnboundLocalError:'biến cục bộ của hàm được dùng trước khi được gán giá trị',AttributeError:'kiểu dữ liệu này không có lệnh (phương thức) đó',SyntaxError:'câu lệnh viết sai quy tắc (cú pháp) của Python',IndentationError:'thụt lề không đúng quy tắc'};
+function run(src,o={}){
+  // o.inp: danh sách xâu dữ liệu nhập; o.bp: dòng (đếm từ 0) đặt điểm dừng; o.tr: [[biểu thức, tiêu đề],...]; o.trLine: dòng ghi bảng; o.note: {dòng: chú thích}; o.max
+  const lines=src.split('\n'),steps=[],rows=[],inp=(o.inp||[]).slice();let out='',tree;
+  const MAX=o.max||2500;
+  const G={name:'<module>',v:{},glob:new Set(),loc:null,ret:undefined,call:''};const FR=[G];let ch=null,lastBpStep=-1;
+  const top=()=>FR[FR.length-1];
+  const snap=()=>FR.map(f=>({name:f.name,call:f.call,v:Object.fromEntries(Object.entries(f.v).map(([k,x])=>[k,deep(x)])),ret:f.ret,hasRet:f.hasRet}));
+  const trv=()=>{const r={};for(const [e] of o.tr||[]){try{r[e]=repr(evalSrc(e))}catch(x){r[e]=''}}return r};
+  function evalSrc(s){const t=parse(s)[0];return ev(t.e)}
+  let lastRow=null;
+  function rec(line,msg,x={}){
+    if(steps.length>=MAX)throw new Limit();
+    if(o.note&&o.note[line]&&!x.err&&!x.bp)msg+=' '+o.note[line];
+    steps.push({line,msg,fr:snap(),out,ch,err:x.err||null,bp:!!x.bp,rows:null,ret:x.ret,end:false});
+    if(o.tr&&!x.bp&&!x.err&&(o.trLine==null?true:o.trLine===line)&&o.bp==null){const r=trv(),k=JSON.stringify(r);if(o.trLine!=null||k!==lastRow){if(o.trLine!=null||Object.values(r).some(v=>v!=='')){rows.push(r);lastRow=k}}}
+    steps[steps.length-1].rows=rows.length;ch=null}
+  const E=(t,m)=>{const x=new PyErr(t,m,cur);x.snap=snap();x.out=out;throw x};
+  let cur=0;
+  // tra cứu biến
+  function look(n){const f=top();
+    if(f!==G&&!f.glob.has(n)&&f.loc.has(n)){if(n in f.v)return f.v[n];E('UnboundLocalError',`cannot access local variable '${n}' where it is not associated with a value`)}
+    if(n in G.v)return G.v[n];if(BI.has(n))return new Bi(n);E('NameError',`name '${n}' is not defined`)}
+  function setv(n,x){const f=top();if(f!==G&&f.glob.has(n)){G.v[n]=x;ch=[0,n]}else{f.v[n]=x;ch=[FR.length-1,n]}}
+  const BI=new Set(['print','input','len','int','float','str','abs','range','list','sum','max','min','round','sorted','type','bool','chr','ord','divmod']);
+  function idx(a,i,isSet){
+    const kind=Array.isArray(a)?'list':typeof a==='string'?'string':a instanceof Tup?'tuple':null;
+    if(!kind)E('TypeError',`'${tn(a)}' object is not subscriptable`);
+    if(!isInt(i))E('TypeError',kind==='string'?`string indices must be integers, not '${tn(i)}'`:`${kind} indices must be integers or slices, not ${tn(i)}`);
+    const L=kind==='string'?[...a].length:kind==='tuple'?a.a.length:a.length;let j=+i;if(j<0)j+=L;
+    if(j<0||j>=L)E('IndexError',`${kind} ${isSet?'assignment ':''}index out of range`);return j}
+  function bin(op,a,b){
+    if(op==='+'){if(isNum(a)&&isNum(b))return mk(nv(a)+nv(b),a instanceof F||b instanceof F);
+      if(typeof a==='string'&&typeof b==='string')return a+b;if(Array.isArray(a)&&Array.isArray(b))return a.concat(b);
+      if(typeof a==='string')E('TypeError',`can only concatenate str (not "${tn(b)}") to str`);if(Array.isArray(a))E('TypeError',`can only concatenate list (not "${tn(b)}") to list`);
+      E('TypeError',`unsupported operand type(s) for +: '${tn(a)}' and '${tn(b)}'`)}
+    if(op==='*'){const rep=(s,n)=>{if(!isInt(n))E('TypeError',`can't multiply sequence by non-int of type '${tn(n)}'`);return typeof s==='string'?s.repeat(Math.max(0,+n)):[].concat(...Array(Math.max(0,+n)).fill(s))};
+      if((typeof a==='string'||Array.isArray(a))&&isNum(b))return rep(a,b);if((typeof b==='string'||Array.isArray(b))&&isNum(a))return rep(b,a)}
+    if(!isNum(a)||!isNum(b)){if(['<','>','<=','>='].includes(op))E('TypeError',`'${op}' not supported between instances of '${tn(a)}' and '${tn(b)}'`);E('TypeError',`unsupported operand type(s) for ${op}: '${tn(a)}' and '${tn(b)}'`)}
+    const x=nv(a),y=nv(b),fl=a instanceof F||b instanceof F;
+    switch(op){
+      case '-':return mk(x-y,fl);case '*':return mk(x*y,fl);
+      case '/':if(y===0)E('ZeroDivisionError','division by zero');return new F(x/y);
+      case '//':if(y===0)E('ZeroDivisionError',fl?'float floor division by zero':'integer division or modulo by zero');return mk(Math.floor(x/y),fl);
+      case '%':if(y===0)E('ZeroDivisionError',fl?'float modulo':'integer modulo by zero');return mk(((x%y)+y)%y,fl);
+      case '**':return mk(Math.pow(x,y),fl||y<0)}}
+  function compare(op,a,b){
+    switch(op){case '==':return eq(a,b);case '!=':return !eq(a,b);
+      case 'in':case 'not in':{let r;if(typeof b==='string'){if(typeof a!=='string')E('TypeError',`'in <string>' requires string as left operand, not ${tn(a)}`);r=b.includes(a)}else if(Array.isArray(b))r=b.some(x=>eq(x,a));else if(b instanceof Tup)r=b.a.some(x=>eq(x,a));else if(b&&b.range)r=b.range.some(x=>eq(x,a));else E('TypeError',`argument of type '${tn(b)}' is not iterable`);return op==='in'?r:!r}
+      case 'is':return a===b||(a==null&&b==null);case 'is not':return !(a===b||(a==null&&b==null))}
+    let x=a,y=b;if(isNum(a)&&isNum(b)){x=nv(a);y=nv(b)}else if(!(typeof a==='string'&&typeof b==='string')){
+      if(Array.isArray(a)&&Array.isArray(b)){let i=0;while(i<a.length&&i<b.length&&eq(a[i],b[i]))i++;if(i<a.length&&i<b.length)return compare(op,a[i],b[i]);x=a.length;y=b.length}
+      else E('TypeError',`'${op}' not supported between instances of '${tn(a)}' and '${tn(b)}'`)}
+    return op==='<'?x<y:op==='>'?x>y:op==='<='?x<=y:x>=y}
+  const iter=(x)=>{if(Array.isArray(x))return x;if(typeof x==='string')return [...x];if(x instanceof Tup)return x.a;if(x&&x.range)return x.range;E('TypeError',`'${tn(x)}' object is not iterable`)};
+  const toInt=(x,who='range')=>{if(!isInt(x))E('TypeError',`'${tn(x)}' object cannot be interpreted as an integer`);return +x};
+  function callBi(n,args,kw){
+    const A=args;
+    switch(n){
+      case 'print':{const sep=kw.sep!==undefined?kw.sep:' ',end=kw.end!==undefined?kw.end:'\n';out+=A.map(str).join(sep)+end;return null}
+      case 'input':{const pr=A.length?str(A[0]):'';if(!inp.length)E('EOFError','EOF when reading a line');const v=String(inp.shift()).normalize('NFC');out+=pr+v+'\n';lastInput=v;return v}
+      case 'len':{const x=A[0];if(typeof x==='string')return [...x].length;if(Array.isArray(x))return x.length;if(x instanceof Tup)return x.a.length;if(x&&x.range)return x.range.length;E('TypeError',`object of type '${tn(x)}' has no len()`)}
+      case 'int':{const x=A[0];if(isInt(x))return +x;if(x instanceof F)return Math.trunc(x.v);if(typeof x==='string'){const s=x.trim().replace(/_/g,'');if(/^[+-]?\d+$/.test(s))return parseInt(s,10);E('ValueError',`invalid literal for int() with base 10: ${qs(x)}`)}E('TypeError',`int() argument must be a string, a bytes-like object or a real number, not '${tn(x)}'`)}
+      case 'float':{const x=A[0];if(isNum(x))return new F(nv(x));if(typeof x==='string'){const s=x.trim();if(/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s))return new F(parseFloat(s));E('ValueError',`could not convert string to float: ${qs(x)}`)}E('TypeError',`float() argument must be a string or a real number, not '${tn(x)}'`)}
+      case 'str':return A.length?str(A[0]):'';
+      case 'bool':return truthy(A[0]);
+      case 'abs':{const x=A[0];if(!isNum(x))E('TypeError',`bad operand type for abs(): '${tn(x)}'`);return mk(Math.abs(nv(x)),x instanceof F)}
+      case 'range':{const a=A.map(x=>toInt(x));let [s,e,st]=a.length===1?[0,a[0],1]:[a[0],a[1],a[2]??1];if(st===0)E('ValueError','range() arg 3 must not be zero');const r=[];if(st>0)for(let i=s;i<e;i+=st)r.push(i);else for(let i=s;i>e;i+=st)r.push(i);
+        return {range:r,txt:'range('+a.join(', ')+')'}}
+      case 'list':return A.length?iter(A[0]).slice():[];
+      case 'sum':{let t=0,fl=false;for(const x of iter(A[0])){if(!isNum(x))E('TypeError',`unsupported operand type(s) for +: 'int' and '${tn(x)}'`);t+=nv(x);fl=fl||x instanceof F}return mk(t,fl)}
+      case 'max':case 'min':{const xs=A.length===1?iter(A[0]):A;if(!xs.length)E('ValueError',`${n}() iterable argument is empty`);let b=xs[0];for(const x of xs.slice(1))if(compare(n==='max'?'>':'<',x,b))b=x;return b}
+      case 'round':{const x=nv(A[0]),d=A.length>1?+A[1]:0;if(A.length<2){const r=Math.round(x),f=Math.floor(x);return (x-f===0.5)?(f%2===0?f:f+1):r}const m=Math.pow(10,d);return new F(Math.round(x*m)/m)}
+      case 'sorted':{const a=iter(A[0]).slice();a.sort((x,y)=>compare('<',x,y)?-1:compare('<',y,x)?1:0);if(kw.reverse&&truthy(kw.reverse))a.reverse();return a}
+      case 'type':return new Cls(tn(A[0]));
+      case 'chr':return String.fromCodePoint(toInt(A[0]));
+      case 'ord':return A[0].codePointAt(0);
+      case 'divmod':return new Tup([bin('//',A[0],A[1]),bin('%',A[0],A[1])])}}
+  function method(o,n,A){
+    if(typeof o==='string'){const s=o;switch(n){
+      case 'upper':return s.toUpperCase();case 'lower':return s.toLowerCase();
+      case 'title':return s.toLowerCase().replace(/(^|[^\p{L}])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+      case 'capitalize':return s.charAt(0).toUpperCase()+s.slice(1).toLowerCase();
+      case 'strip':return s.trim();
+      case 'split':{const sep=A.length&&A[0]!=null?A[0]:null;if(sep==null)return s.split(/\s+/).filter(x=>x);if(sep==='')E('ValueError','empty separator');return s.split(sep)}
+      case 'join':{const a=iter(A[0]);a.forEach((x,i)=>{if(typeof x!=='string')E('TypeError',`sequence item ${i}: expected str instance, ${tn(x)} found`)});return a.join(s)}
+      case 'find':{const S=[...s],T=[...A[0]];for(let j=A.length>1?+A[1]:0;j+T.length<=S.length;j++)if(T.every((c,k)=>S[j+k]===c))return j;return -1}
+      case 'replace':return s.split(A[0]).join(A[1]);
+      case 'count':return s.split(A[0]).length-1;
+      case 'isdigit':return /^\d+$/.test(s);case 'isalpha':return /^\p{L}+$/u.test(s);
+      case 'startswith':return s.startsWith(A[0]);case 'endswith':return s.endsWith(A[0])}}
+    if(Array.isArray(o)){const a=o;switch(n){
+      case 'append':a.push(A[0]);return null;
+      case 'insert':{let i=+A[0];if(i<0)i=Math.max(0,a.length+i);a.splice(Math.min(i,a.length),0,A[1]);return null}
+      case 'pop':{if(!a.length)E('IndexError','pop from empty list');let i=A.length?+A[0]:a.length-1;if(i<0)i+=a.length;if(i<0||i>=a.length)E('IndexError','pop index out of range');return a.splice(i,1)[0]}
+      case 'remove':{const i=a.findIndex(x=>eq(x,A[0]));if(i<0)E('ValueError','list.remove(x): x not in list');a.splice(i,1);return null}
+      case 'index':{const i=a.findIndex(x=>eq(x,A[0]));if(i<0)E('ValueError',`${repr(A[0])} is not in list`);return i}
+      case 'count':return a.filter(x=>eq(x,A[0])).length;
+      case 'sort':a.sort((x,y)=>compare('<',x,y)?-1:compare('<',y,x)?1:0);return null;
+      case 'reverse':a.reverse();return null;case 'clear':a.length=0;return null;case 'copy':return a.slice();
+      case 'extend':a.push(...iter(A[0]));return null}}
+    E('AttributeError',`'${tn(o)}' object has no attribute '${n}'`)}
+  let lastInput=null,lastCall=null;
+  function ev(e){
+    switch(e.k){
+      case 'lit':return e.v;
+      case 'paren':return ev(e.e);
+      case 'name':return look(e.n);
+      case 'list':return e.items.map(ev);
+      case 'tuple':return new Tup(e.items.map(ev));
+      case 'un':{const a=ev(e.a);if(!isNum(a))E('TypeError',`bad operand type for unary ${e.op}: '${tn(a)}'`);return e.op==='-'?mk(-nv(a),a instanceof F):a}
+      case 'not':return !truthy(ev(e.a));
+      case 'bool':{const a=ev(e.a);if(e.op==='and')return truthy(a)?ev(e.b):a;return truthy(a)?a:ev(e.b)}
+      case 'bin':return bin(e.op,ev(e.a),ev(e.b));
+      case 'cmp':{let a=ev(e.a);for(let i=0;i<e.ops.length;i++){const b=ev(e.rs[i]);if(!compare(e.ops[i],a,b))return false;a=b}return true}
+      case 'idx':{const a=ev(e.a),i=ev(e.i),j=idx(a,i);return typeof a==='string'?[...a][j]:a instanceof Tup?a.a[j]:a[j]}
+      case 'slice':{const a=ev(e.a);const L=typeof a==='string'?[...a].length:a.length;const fix=(v,d)=>{if(v==null)return d;let x=toInt(ev(v));if(x<0)x+=L;return Math.max(0,Math.min(L,x))};const lo=fix(e.lo,0),hi=fix(e.hi,L);
+        return typeof a==='string'?[...a].slice(lo,hi).join(''):Array.isArray(a)?a.slice(lo,Math.max(lo,hi)):E('TypeError',`'${tn(a)}' object is not subscriptable`)}
+      case 'attr':{return {bound:ev(e.a),n:e.n}}
+      case 'call':{
+        const A=e.args.map(ev),kw={};for(const k in e.kw)kw[k]=ev(e.kw[k]);
+        if(e.f.k==='attr'){const o=ev(e.f.a);return method(o,e.f.n,A)}
+        const f=ev(e.f);
+        if(f instanceof Bi)return callBi(f.n,A,kw);
+        if(f instanceof Fn)return callFn(f,A,e);
+        E('TypeError',`'${tn(f)}' object is not callable`)}}
+    throw new Error('expr '+e.k)}
+  function locals(body,acc=new Set(),gl=new Set()){
+    for(const s of body){
+      if(s.k==='global')s.ns.forEach(n=>gl.add(n));
+      const addT=t=>{if(t.k==='name')acc.add(t.n);else if(t.k==='tuple')t.items.forEach(addT)};
+      if(s.k==='assign'||s.k==='aug')addT(s.tg);if(s.k==='for')addT(s.tg);if(s.k==='def')acc.add(s.name);
+      if(s.body)locals(s.body,acc,gl);if(s.orelse)locals(s.orelse,acc,gl)}
+    return [acc,gl]}
+  let depth=0;
+  function callFn(f,A,ce){
+    const d=f.d,ps=d.ps,name=d.name;
+    if(A.length>ps.length)E('TypeError',`${name}() takes ${ps.length} positional argument${ps.length===1?'':'s'} but ${A.length} ${A.length===1?'was':'were'} given`);
+    const miss=ps.slice(A.length).filter(p=>!p.d).map(p=>`'${p.n}'`);
+    if(miss.length)E('TypeError',`${name}() missing ${miss.length} required positional argument${miss.length>1?'s':''}: ${miss.length===1?miss[0]:miss.length===2?miss.join(' and '):miss.slice(0,-1).join(', ')+', and '+miss[miss.length-1]}`);
+    if(++depth>60)E('RecursionError','maximum recursion depth exceeded');
+    const [loc,gl]=locals(d.body);ps.forEach(p=>loc.add(p.n));
+    const fr={name,v:{},glob:gl,loc,call:`${name}(${A.map(repr).join(', ')})`};
+    ps.forEach((p,i)=>{fr.v[p.n]=i<A.length?A[i]:f.defs[i]});
+    const saved=cur;FR.push(fr);ch=[FR.length-1,ps.length?ps[0].n:null];cur=d.l;
+    rec(d.l,ps.length?`Gọi hàm ${fr.call}: máy nhảy vào thân hàm ${name}, tạo một khung bộ nhớ riêng. ${ps.map((p,i)=>`Tham số ${p.n} nhận đối số ${repr(fr.v[p.n])}`).join('; ')}.`:`Gọi hàm ${name}(): máy nhảy vào thân hàm ${name} (hàm không có tham số).`);
+    let r=null;
+    try{block(d.body)}catch(x){if(x&&x.ret){r=x.v}else{if(x instanceof PyErr&&!x.stack2){x.stack2=[]}if(x instanceof PyErr)x.stack2.push({name,line:cur});FR.pop();cur=saved;depth--;throw x}}
+    if(r===null&&!fr.retDone){fr.ret=null;fr.hasRet=1;rec(lastLine(d.body),`Hết thân hàm ${name}, không gặp lệnh return nên hàm trả về None (không có giá trị). Máy quay lại nơi gọi hàm.`,{ret:1})}
+    FR.pop();cur=saved;depth--;lastCall={name,v:r};return r}
+  function lastLine(b){const s=b[b.length-1];if(s.body){const o=s.orelse;return lastLine(o&&o.length?o:s.body)}return s.l}
+  function assignT(t,v){
+    if(t.k==='name'){setv(t.n,v);return}
+    if(t.k==='tuple'){const xs=iter(v);if(xs.length!==t.items.length)E('ValueError',xs.length<t.items.length?`not enough values to unpack (expected ${t.items.length}, got ${xs.length})`:`too many values to unpack (expected ${t.items.length})`);t.items.forEach((x,i)=>assignT(x,xs[i]));return}
+    if(t.k==='idx'){const a=ev(t.a),i=ev(t.i);if(typeof a==='string')E('TypeError',"'str' object does not support item assignment");if(a instanceof Tup)E('TypeError',"'tuple' object does not support item assignment");if(!Array.isArray(a))E('TypeError',`'${tn(a)}' object does not support item assignment`);a[idx(a,i,1)]=v;
+      if(t.a.k==='name'){const f=top();ch=(f!==G&&f.loc.has(t.a.n)&&!f.glob.has(t.a.n))?[FR.length-1,t.a.n]:[0,t.a.n]}return}
+    E('SyntaxError','cannot assign to expression')}
+  const vs=v=>repr(v);
+  const isCall=(e,n)=>e&&e.k==='call'&&e.f.k==='name'&&(!n||e.f.n===n);
+  const userCall=e=>isCall(e)&&(()=>{try{return look(e.f.n) instanceof Fn}catch(x){return false}})();
+  function exec(s){
+    cur=s.l;
+    if(o.bp!=null&&s.l===o.bp&&s.k!=='def'){rec(s.l,`⏸ Điểm dừng ở dòng ${s.l+1}: máy tạm dừng TRƯỚC khi chạy dòng này để em xem giá trị các biến.`,{bp:1});if(o.tr){rows.push(trv());steps[steps.length-1].rows=rows.length}}
+    switch(s.k){
+      case 'def':{const fn=new Fn(s);fn.defs=s.ps.map(p=>p.d?ev(p.d):undefined);setv(s.name,fn);rec(s.l,`Định nghĩa hàm ${s.name}(${s.ps.map(p=>p.n).join(', ')}). Máy chỉ ghi nhớ hàm, CHƯA chạy các lệnh trong thân hàm.`);return}
+      case 'expr':{lastInput=null;lastCall=null;const v=ev(s.e);
+        let m;if(isCall(s.e,'print')){const t=out.split('\n');m=`In ra màn hình: ${t[t.length-2]??''}`;if(s.e.kw.end)m=`In ra màn hình (không xuống dòng vì end=${repr(ev(s.e.kw.end))}).`}
+        else if(userCall(s.e))m=`Đã chạy xong lời gọi ${s.e.src}${v!==null?`, giá trị trả về ${vs(v)} không được dùng đến`:''}.`;
+        else if(s.e.k==='call'&&s.e.f.k==='attr')m=`Thực hiện ${s.e.src}${s.e.f.a.k==='name'&&Array.isArray(safe(s.e.f.a))?`: ${s.e.f.a.n} = ${vs(safe(s.e.f.a))}`:''}.`;
+        else m=`Tính ${s.e.src} = ${vs(v)}.`;
+        if(s.e.k==='call'&&s.e.f.k==='attr'&&s.e.f.a.k==='name'){const n=s.e.f.a.n,f=top();ch=(f!==G&&f.loc.has(n)&&!f.glob.has(n))?[FR.length-1,n]:[0,n]}
+        rec(s.l,m);return}
+      case 'assign':{lastInput=null;lastCall=null;const v=ev(s.v);assignT(s.tg,v);
+        const tg=s.tg.k==='tuple'?s.tg.items.map(t=>t.src||t.n).join(', '):(s.tg.src||s.tg.n);
+        let m;
+        if(lastInput!==null&&isCall(s.v,'input'))m=`Em nhập ${lastInput} rồi Enter. input() luôn trả về XÂU: ${tg} = ${vs(v)}.`;
+        else if(lastInput!==null&&s.v.k==='call'&&s.v.args[0]&&isCall(s.v.args[0],'input'))m=`Em nhập ${lastInput}; ${s.v.f.n}() đổi xâu ${qs(lastInput)} thành số: ${tg} = ${vs(v)}.`;
+        else if(userCall(s.v))m=`Hàm ${s.v.f.n} trả về ${vs(v)}; gán cho ${tg}.`;
+        else if(s.tg.k==='tuple'){m=`Gán đồng thời: ${s.tg.items.map(t=>`${t.src||t.n} = ${vs(ev(t))}`).join(', ')}.`}
+        else if(s.v.k==='lit'||s.v.k==='list'&&s.v.items.every(x=>x.k==='lit'))m=`Gán ${tg} = ${vs(v)}.`;
+        else m=`Tính ${s.v.src} được ${vs(v)}; gán cho ${tg}.`;
+        rec(s.l,m);return}
+      case 'aug':{const old=ev(s.tg),v=bin(s.op,old,ev(s.v));assignT(s.tg,v);rec(s.l,`${s.tg.src} ${s.op}= ${s.v.src}: ${vs(old)} ${s.op} ${s.v.k==='lit'?vs(ev(s.v)):s.v.src} = ${vs(v)}.`);return}
+      case 'if':{const t=truthy(ev(s.test));
+        rec(s.l,`Điều kiện ${s.test.src} → ${t?'True (đúng)':'False (sai)'}: ${t?'thực hiện các lệnh trong khối'+(s.elif?' elif':' if')+'.':s.orelse?(s.orelse[0]&&s.orelse[0].elif?'bỏ qua khối này, xét tiếp elif.':'bỏ qua khối này, chuyển sang khối else.'):'bỏ qua các lệnh trong khối.'}`);
+        if(t)block(s.body);else if(s.orelse)block(s.orelse);return}
+      case 'while':{let n=0;for(;;){const t=truthy(ev(s.test));rec(s.l,`Điều kiện lặp ${s.test.src} → ${t?'True: thực hiện thân vòng lặp'+(n?` (lần ${n+1})`:' (lần 1)')+'.':'False: thoát khỏi vòng lặp while.'}`);if(!t)break;n++;
+        try{block(s.body)}catch(x){if(x==='BRK')break;if(x==='CNT')continue;throw x}}return}
+      case 'for':{const it=ev(s.it),xs=iter(it).slice(),nm=s.tg.src||s.tg.n,isS=typeof it==='string';
+        if(!xs.length){rec(s.l,`${s.it.src} không có phần tử nào nên vòng lặp không chạy lần nào.`);return}
+        let i=0;for(const x of xs){assignT(s.tg,x);rec(s.l,`for ${nm} in ${s.it.src}: ${nm} nhận ${isS?'kí tự':it&&it.range?'giá trị':'phần tử'} ${vs(x)}${i===0?' (lần lặp đầu tiên)':` (lần lặp thứ ${i+1})`}.`);i++;
+          try{block(s.body)}catch(x){if(x==='BRK')break;if(x==='CNT')continue;throw x}}
+        rec(s.l,`Đã duyệt hết ${s.it.src}: thoát khỏi vòng lặp for.`);return}
+      case 'return':{const v=s.v?ev(s.v):null,f=top();f.ret=v;f.hasRet=1;f.retDone=1;
+        rec(s.l,`return ${s.v?s.v.src:''}: hàm ${f.name} kết thúc NGAY, trả về ${vs(v)} cho nơi gọi hàm. Khung bộ nhớ của hàm sẽ bị xoá.`,{ret:1});
+        throw {ret:1,v}}
+      case 'global':{s.ns.forEach(n=>top().glob.add(n));rec(s.l,`global ${s.ns.join(', ')}: từ đây, ${s.ns.join(', ')} trong hàm là biến của CHƯƠNG TRÌNH CHÍNH (biến toàn cục).`);return}
+      case 'pass':rec(s.l,'pass: lệnh rỗng, không làm gì.');return;
+      case 'break':rec(s.l,'break: thoát ngay khỏi vòng lặp.');throw 'BRK';
+      case 'continue':rec(s.l,'continue: bỏ qua phần còn lại, sang lần lặp tiếp theo.');throw 'CNT';
+      case 'del':{const t=s.tg;if(t.k==='idx'){const a=ev(t.a),i=idx(a,ev(t.i));if(!Array.isArray(a))E('TypeError',`'${tn(a)}' object doesn't support item deletion`);a.splice(i,1);if(t.a.k==='name')ch=[FR.length-1,t.a.n];rec(s.l,`Xoá phần tử ${t.src}.`)}else if(t.k==='name'){look(t.n);delete top().v[t.n];rec(s.l,`Xoá biến ${t.n}.`)}return}}}
+  function safe(e){try{return ev(e)}catch(x){return undefined}}
+  function block(b){for(const s of b)exec(s)}
+  let result='ok';
+  try{tree=parse(src)}catch(x){
+    if(!(x instanceof PyErr))throw x;
+    const L=lines[x.line]??'';const caret=' '.repeat(4+Math.max(0,(x.col??0)-(L.length-L.trimStart().length)))+'^';
+    const err=`  File "main.py", line ${x.line+1}\n    ${L.trim()}\n${caret}\n${x.t}: ${x.m}`;
+    steps.push({line:x.line,msg:`⚠ Lỗi cú pháp (${x.t}) ở dòng ${x.line+1}: ${EXPL[x.t]}. Python kiểm tra cú pháp TRƯỚC khi chạy nên chưa lệnh nào được thực hiện.`,fr:snap(),out:'',ch:null,err,rows:0,end:false});
+    steps.push({line:-1,msg:'Chương trình không chạy được vì lỗi cú pháp. Hãy sửa dòng bị báo lỗi rồi chạy lại.',fr:snap(),out:'',ch:null,err,rows:0,end:true});
+    return {steps,rows,result:'syntax',etype:x.t}}
+  let etype=null;
+  try{block(tree)}catch(x){
+    if(x instanceof Limit){result='limit';steps.push({line:-1,msg:'Chương trình chạy quá nhiều bước, máy dừng mô phỏng.',fr:snap(),out,ch:null,err:null,rows:rows.length,end:true});return {steps,rows,result}}
+    if(x==='BRK'||x==='CNT')throw x;
+    if(!(x instanceof PyErr))throw x;
+    result='error';etype=x.t;
+    // Traceback
+    const st=x.stack2||[];let tbs='Traceback (most recent call last):\n';
+    // dòng gọi ở chương trình chính = dòng của lệnh đang chạy ở mức ngoài cùng (cur sau khi các hàm đã thoát)
+    // đơn giản: chỉ hiện khung ngoài cùng và khung xảy ra lỗi
+    const showF=[{n:'<module>',l:cur}];if(st.length)showF.push({n:st[0].name,l:x.line});
+    for(const f of showF)tbs+=`  File "main.py", line ${f.l+1}, in ${f.n}\n    ${(lines[f.l]||'').trim()}\n`;
+    tbs+=`${x.t}: ${x.m}`;
+    const showLine=x.line;
+    steps.push({line:showLine,msg:`⚠ Lỗi ngoại lệ ${x.t} ở dòng ${showLine+1}: ${EXPL[x.t]||'lệnh không thực hiện được'}. Chương trình dừng ngay tại đây.`,out,ch:null,err:tbs,rows:rows.length,end:false,fr:x.snap||snap()});
+    steps.push({line:-1,msg:'Chương trình dừng giữa chừng vì lỗi ngoại lệ. Đọc thông báo lỗi (dòng cuối cho biết mã lỗi) để tìm và sửa.',fr:snap(),out,ch:null,err:tbs,rows:rows.length,end:true});
+    return {steps,rows,result,etype,out}}
+  steps.push({line:-1,msg:'Chương trình kết thúc.',fr:snap(),out,ch:null,err:null,rows:rows.length,end:true});
+  return {steps,rows,result,out}}
+return {run,repr,str,parse,F,Tup,tn,fF};
+})();
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hl(src){
+  const re=/('[^']*'|"[^"]*")|(#.*$)|\b(def|return|global|for|in|if|elif|else|while|not|and|or|True|False|None|del|break|continue|pass|is)\b|\b(range|print|len|append|int|float|str|input|find|split|join|abs|sum|max|min|round|type|list|sorted|upper|lower|title|isdigit|insert|pop|sort|replace|divmod)\b|\b(\d+\.?\d*)\b/g;
+  let o='',last=0,m;
+  while((m=re.exec(src))){o+=esc(src.slice(last,m.index));const t=esc(m[0]);
+    o+=m[1]?`<span class="st">${t}</span>`:m[2]?`<span class="cm">${t}</span>`:m[3]?`<span class="kw">${t}</span>`:m[4]?`<span class="fn">${t}</span>`:`<span class="nu">${t}</span>`;last=re.lastIndex}
+  return o+esc(src.slice(last));
+}
+const codeHTML=(lines,on=-1,o={})=>(typeof lines==='string'?lines.split('\n'):lines).map((l,i)=>`<span class="ln${i===on?' on':''}${i===o.bp?' bp':''}${o.err===i?' er':''}" data-n="${i+1}">${hl(l)||' '}</span>`).join('');
+const rp=PY.repr, NFC=s=>String(s).normalize('NFC');
+function cells(a,o={}){
+  if(!a.length)return '<span class="lempty">[] — danh sách rỗng</span>';
+  return a.map((x,i)=>{const t=rp(x);return `<div class="cell${t.length>3?' s':''}${o.chg===i?' chg':''}" data-i="${i}">${esc(t)}<small>${i}</small></div>`}).join('');
+}
+const BOT='<svg class="bot" viewBox="0 0 48 54" aria-hidden="true"><use href="#py"/></svg>';
+function placeBotIn(row){const b=row.querySelector('.bot'),c=row.querySelector('.cell.hi');if(!b)return;b.style.display=c?'':'none';if(c)b.style.left=(c.offsetLeft+c.offsetWidth/2-23)+'px'}
+
+/* ---------- Tabs ---------- */
+const TABS=$$('#tabs button');
+function show(id){
+  if(!TABS.some(b=>b.dataset.t===id))id=TABS[0].dataset.t;
+  TABS.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));
+  $$('main>section').forEach(s=>s.hidden=s.id!==id);
+}
+TABS.forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.t);show(b.dataset.t)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- Thẻ dự đoán: đọc mã, chọn đáp án, máy chạy thật để kiểm chứng ---------- */
+function predict(el,items,o={}){
+  el.innerHTML=items.map((x,i)=>`<div class="card pc" id="${el.id}-${i}"><p class="pq"><span class="qn">${i+1}</span>${x.q}</p><pre class="code">${codeHTML(x.code)}</pre>
+   <div class="ans">${x.o.map((t,j)=>`<button class="btn" data-j="${j}">${esc(t)}</button>`).join('')}</div><div class="pf"></div></div>`).join('');
+  items.forEach((x,i)=>{const box=$(`#${el.id}-${i}`);
+    box.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>{
+      const j=+b.dataset.j,ok=j===x.a;box.querySelectorAll('.ans button').forEach(c=>c.classList.remove('okb','nob'));b.classList.add(ok?'okb':'nob');
+      const r=PY.run(x.code,{inp:x.inp||[]}),last=r.steps[r.steps.length-1];
+      const er=r.steps.find(s=>s.err&&!s.end);
+      box.querySelector('pre.code').innerHTML=codeHTML(x.code,-1,{err:er?er.line:undefined});
+      box.querySelector('.pf').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Chính xác! ':'Chưa đúng. '}${x.e}</div>`+(ok||o.alwaysRun?`<p class="lbl" style="margin:10px 0 4px">Máy chạy thật cho kết quả:</p><div class="out${last.err?' e':''}">${esc((last.out||'').replace(/\n$/,'')+(last.err?((last.out?'\n':'')+last.err):''))}</div>`:'');
+      if(o.onAns)o.onAns(i,ok)})})
+}
+
+/* ---------- Mô phỏng: máy chạy chương trình Python từng bước ---------- */
+const LV={1:'Mức 1 · Nhận biết',2:'Mức 2 · Thông hiểu',3:'Mức 3 · Vận dụng',4:'Mức 4 · Vận dụng cao',0:'Thử thêm (ngoài SGK)'};
+let P=null,shown={},steps=[],cur=0,auto=null,RES=null;
+const codeOf=(p,n)=>typeof p.code==='function'?p.code(n):p.code;
+function build(){
+  const n=+$('#smN').value,src=codeOf(P,n);
+  RES=PY.run(src,{inp:P.inp?P.inp(n):[],bp:P.bp,tr:P.tr,trLine:P.trLine,note:P.note});steps=RES.steps;cur=0;render();
+}
+function frameHTML(f,i,s,last){
+  const isG=i===0,vs=Object.entries(f.v),fns=vs.filter(([k,x])=>x instanceof Object&&x.d),vv=vs.filter(([k,x])=>!(x instanceof Object&&x.d)&&!(x&&x.n&&x.constructor&&x.constructor.name==='Bi'));
+  const ch=s.ch&&s.ch[0]===i?s.ch[1]:null;
+  const lists=vv.filter(([k,x])=>Array.isArray(x)),sc=vv.filter(([k,x])=>!Array.isArray(x));
+  return `<div class="frm${isG?' g':' f'}${last&&!isG?' top':''}">
+   <div class="fh">${isG?'Chương trình chính <small>biến toàn cục</small>':`Hàm ${esc(f.call)} <small>biến cục bộ · chỉ tồn tại khi hàm đang chạy</small>`}</div>
+   <div class="vars">${sc.map(([k,x])=>`<div class="var${k===ch?' chg':''}"><b>${esc(k)}</b><span>${esc(rp(x))}</span></div>`).join('')||(lists.length?'':'<span class="mute">(chưa có biến nào)</span>')}</div>
+   ${lists.map(([k,a])=>`<p class="lname">${esc(k)} <span class="mute">len = ${a.length}</span></p><div class="lrow nob${k===ch?' chgl':''}">${cells(a)}</div>`).join('')}
+   ${isG&&fns.length?`<p class="fns">Hàm đã định nghĩa: ${fns.map(([k,x])=>`<code>${esc(k)}(${x.d.ps.map(p=>p.n).join(', ')})</code>`).join(' ')}</p>`:''}
+   ${f.hasRet?`<div class="ret">↩ trả về <b>${esc(rp(f.ret))}</b></div>`:''}</div>`;
+}
+function render(){
+  const s=steps[cur],n=+$('#smN').value;
+  $('#smCode').innerHTML=codeHTML(codeOf(P,n),s.line,{bp:P.bp,err:s.err&&!s.end?s.line:undefined});
+  const hide=P.hide&&!shown[P.id];$('#smCover').hidden=!hide;$('#smCode').hidden=hide;
+  const on=$('#smCode .ln.on');if(on&&!hide){const pre=$('#smCode');const t=on.offsetTop-pre.clientHeight/2;if(pre.scrollHeight>pre.clientHeight)pre.scrollTop=t}
+  $('#smMsg').textContent=s.msg;$('#smMsg').classList.toggle('em',!!s.err);$('#smMsg').classList.toggle('bpm',!!s.bp);
+  $('#smStep').textContent=`Bước ${cur+1}/${steps.length}`;
+  $('#frames').innerHTML=s.fr.map((f,i)=>frameHTML(f,i,s,i===s.fr.length-1)).join('');
+  const o=$('#out');o.textContent=(s.out||'').replace(/\n$/,'')+(s.err?((s.out?'\n':'')+s.err):'');o.classList.toggle('e',!!s.err);o.scrollTop=1e6;
+  const trc=$('#trCard');trc.hidden=!P.tr;
+  if(P.tr){const rows=RES.rows.slice(0,s.rows);
+    $('#trLbl').textContent=P.bp!=null?`Bảng theo dõi giá trị các biến mỗi lần dừng ở điểm dừng (dòng ${P.bp+1})`:P.trLine!=null?`Bảng theo dõi (ghi sau mỗi lần chạy dòng ${P.trLine+1})`:'Bảng theo dõi giá trị các biến';
+    $('#trace').innerHTML=`<thead><tr><th>#</th>${P.tr.map(t=>`<th>${esc(t[1])}</th>`).join('')}</tr></thead><tbody>`+
+     (rows.length?rows.map((r,j)=>`<tr class="${j===rows.length-1&&!s.end?'now':''}"><td>${j+1}</td>${P.tr.map(([k])=>`<td>${esc(r[k]??'')}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${P.tr.length+1}" style="text-align:center;color:var(--mute)">Chưa có dòng nào</td></tr>`)+'</tbody>';
+    const scr=$('#trace').parentElement,tr=$('#trace tr.now');if(tr)scr.scrollTop=tr.offsetTop-scr.clientHeight/2}
+  $('#smPrev').disabled=cur===0;$('#smNext').disabled=cur===steps.length-1;$('#smBp').hidden=P.bp==null;$('#smBp').disabled=cur===steps.length-1;
+  if(cur===steps.length-1)stopAuto();
+}
+function stopAuto(){clearInterval(auto);auto=null;$('#smAuto').textContent='▶ Tự chạy'}
+let go=d=>{cur=Math.max(0,Math.min(steps.length-1,cur+d));render()};
+function initSim(first){
+  $('#smNext').onclick=()=>go(1);$('#smPrev').onclick=()=>go(-1);
+  $('#smReset').onclick=()=>{stopAuto();cur=0;render()};
+  $('#smBp').onclick=()=>{let j=cur+1;while(j<steps.length-1&&!steps[j].bp)j++;go(j-cur)};
+  $('#smAuto').onclick=()=>{if(auto){stopAuto();return}if(cur===steps.length-1)cur=0;$('#smAuto').textContent='⏸ Tạm dừng';
+    auto=setInterval(()=>go(1),[0,1600,1100,750,450,150][+$('#smSp').value])};
+  $('#smSp').oninput=()=>{$('#smSpv').textContent=$('#smSp').value;if(auto){stopAuto();$('#smAuto').click()}};
+  $('#smN').oninput=()=>{const v=+$('#smN').value;$('#smNv').textContent=P.nv?P.nv(v):v;$('#smInp').innerHTML=inpTxt(v);stopAuto();build()};
+  $('#levels').innerHTML=[1,2,3,4,0].filter(l=>PROGS.some(p=>p.lv===l)).map(l=>`<div class="lv"><b class="l${l}">${LV[l]}</b><div class="progs">${PROGS.filter(p=>p.lv===l).map(p=>`<button data-p="${p.id}" aria-pressed="false">${esc(p.name)}<small>${esc(p.src)}</small></button>`).join('')}</div></div>`).join('');
+  $$('#levels button').forEach(b=>b.onclick=()=>pick(b.dataset.p));
+  $('#smShow').onclick=()=>{shown[P.id]=1;render()};
+  addEventListener('keydown',e=>{if($('#mo-phong').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(e.key==='ArrowRight'){go(1);e.preventDefault()}if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}});
+  pick(first||PROGS[0].id);
+}
+function inpTxt(n){if(!P.inp)return '';const a=P.inp(n);return a.length?`Dữ liệu em nhập (máy gõ sẵn): ${a.map(x=>`<code>${esc(x)}</code>`).join(' rồi ')}`:''}
+function pick(id,n){P=PROGS.find(p=>p.id===id)||P;const s=$('#smN');
+  $('#smNw').hidden=!P.nl;if(P.nl){s.min=P.min;s.max=P.max;s.value=n??P.n;$('#smNv').textContent=P.nv?P.nv(+s.value):s.value;$('#smNl').textContent=P.nl}
+  $('#smInp').innerHTML=inpTxt(+s.value);$('#smInp').hidden=!P.inp;
+  $('#smTask').style.borderColor=getComputedStyle(document.querySelector('.l'+P.lv)).backgroundColor;
+  $('#smTask').innerHTML=`<span class="tag l${P.lv}">${LV[P.lv]}</span><span class="src">${P.lv?'SGK Tin học 10 KNTT · ':''}${esc(P.src)}</span><p>${P.task}</p>`;
+  $$('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===P.id));stopAuto();build()}
+
+/* ---------- Khởi động: chuỗi câu hỏi của robot Py ---------- */
+function stepQuiz(id,Q,fin){
+  const R=$('#'+id);let i=0,log=[];
+  R.innerHTML=`<p class="lbl" style="margin:0" data-r="no"></p><p class="sit" data-r="q"></p><pre class="code" data-r="c" hidden></pre><div class="ans" data-r="a"></div><div class="msg" data-r="m" aria-live="polite">Chọn một đáp án.</div><div><p class="lbl">Các lệnh đã chạy</p><pre class="code log" data-r="log"></pre></div><div class="row"><button class="btn" data-r="re">Làm lại từ đầu</button></div>`;
+  const g=k=>R.querySelector(`[data-r=${k}]`);
+  function draw(){
+    const done=i>=Q.length,q=Q[i];
+    g('no').textContent=done?'Hoàn thành!':`Câu ${i+1}/${Q.length}`;
+    g('q').innerHTML=done?(fin||'Em đã trả lời hết các câu hỏi.'):q.q;
+    g('c').hidden=done||!q.code;if(!done&&q.code)g('c').innerHTML=codeHTML(q.code);
+    g('a').innerHTML=done?'':q.o.map(o=>`<button class="btn" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+    R.querySelectorAll('[data-r=a] button').forEach(b=>b.onclick=()=>pickA(b.dataset.o));
+    g('log').innerHTML=log.length?codeHTML(log,log.length-1):'<span class="ln" data-n=" ">  # (chưa có lệnh nào)</span>';g('log').scrollTop=1e6}
+  function pickA(o){const q=Q[i];
+    if(o!==q.a){g('m').innerHTML=`<span class="err">Chưa đúng.</span> ${q.h||'Thử lại nhé.'}`;return}
+    if(q.c)log.push(...[].concat(q.c));i++;g('m').innerHTML='Chính xác! '+q.m;draw()}
+  g('re').onclick=()=>{i=0;log=[];g('m').textContent='Chọn một đáp án.';draw()};draw()}
+
+
+/* ---------- 1. Khởi động ---------- */
+$('#kdC').innerHTML=codeHTML(['def f(a, b, c):','    return a + b + c','','print(f(1, 2, 3))']);
+stepQuiz('kdQ',[
+ {q:'Trong dòng <code>def f(a, b, c):</code>, các tên a, b, c được gọi là gì?',o:['Tham số','Đối số','Giá trị trả lại'],a:'Tham số',c:'def f(a, b, c):   # a, b, c là THAM SỐ',m:'a, b, c là các tham số: chúng được khai báo khi định nghĩa hàm và được dùng như biến trong thân hàm.',h:'Chúng nằm trong dòng định nghĩa hàm.'},
+ {q:'Trong lời gọi <code>f(1, 2, 3)</code>, các giá trị 1, 2, 3 được gọi là gì?',o:['Tham số','Đối số','Biến toàn cục'],a:'Đối số',c:'f(1, 2, 3)   # 1, 2, 3 là ĐỐI SỐ',m:'1, 2, 3 là các đối số: giá trị được truyền vào khi gọi hàm.',h:'Chúng nằm trong lời gọi hàm.'},
+ {q:'Khi gọi <code>f(1, 2, 3)</code>, tham số b nhận giá trị nào?',o:['1','2','3'],a:'2',c:'# a = 1, b = 2, c = 3',m:'Đối số được truyền lần lượt theo thứ tự: đối số thứ hai (2) truyền cho tham số thứ hai (b).',h:'Đếm vị trí từ trái sang phải.'},
+ {q:'Chương trình in ra số nào?',o:['123','6','1 2 3'],a:'6',c:'print(f(1, 2, 3))   # → 6',m:'Hàm trả lại a + b + c = 1 + 2 + 3 = 6 (Hoạt động 1, trang 131).',h:'Hàm trả lại tổng a + b + c.'},
+ {q:'Nếu gọi <code>f(1, 2)</code> (chỉ có hai đối số) thì sao?',o:['c tự nhận giá trị 0, kết quả 3','Máy báo lỗi TypeError','Kết quả là 12'],a:'Máy báo lỗi TypeError',c:'f(1, 2)   # TypeError: f() missing 1 required positional argument: \'c\'',m:'Số đối số phải bằng số tham số. Thiếu đối số cho c nên máy báo lỗi TypeError.',h:'Tham số c lấy giá trị từ đâu?'}
+],'<b>Tham số</b> khai báo trong dòng <code>def</code>; <b>đối số</b> là giá trị truyền vào khi gọi hàm. Số đối số phải bằng số tham số, truyền lần lượt theo thứ tự.');
+/* ---------- 2. Truyền đối số ---------- */
+const DS=[{c:'f(10, 3)'},{c:'f(3, 10)'},{c:'f(10)'},{c:'f(10, 3, 5)'},{c:'f(10, a)'},{c:'f(10, a)',pre:'a = 4'}];
+let dsI=0;
+$('#dsB').innerHTML=DS.map((d,j)=>`<button class="btn" data-j="${j}">${esc((d.pre?d.pre+'; ':'')+d.c)}</button>`).join('');
+$$('#dsB button').forEach(b=>b.onclick=()=>{dsI=+b.dataset.j;dsDraw()});
+function dsDraw(){
+  const d=DS[dsI],src=['def f(x, y):','    return x + 2 * y',''].concat(d.pre?[d.pre]:[]).concat([`print(${d.c})`]);
+  $$('#dsB button').forEach((b,j)=>b.setAttribute('aria-pressed',j===dsI));
+  const r=PY.run(src.join('\n')),last=r.steps[r.steps.length-1],er=r.steps.find(s=>s.err&&!s.end);
+  $('#dsC').innerHTML=codeHTML(src,-1,{err:er?er.line:undefined});
+  const args=d.c.slice(2,-1).split(', '),ps=['x','y'],vals=args.map(a=>a==='a'?(d.pre?'4':'?'):a);
+  const N=Math.max(args.length,2);
+  $('#dsMap').innerHTML=`<div class="cols"><div class="col lab"><b>Đối số</b><span></span><b>Tham số</b></div>${Array.from({length:N},(_,i)=>`<div class="col">${i<args.length?`<span class="chipv${i>=2?' extra':''}">${esc(args[i])}${args[i]==='a'?` <small>(${d.pre?'= 4':'chưa có!'})</small>`:''}</span>`:'<span class="chipv extra">?</span>'}<span class="arrow">${i<2&&i<args.length?'⬇':'✖'}</span>${i<2?`<span class="chipp${i>=args.length?' miss':''}">${ps[i]} = ${i<args.length?esc(vals[i]):'?'}</span>`:'<span class="chipp miss">(không có)</span>'}</div>`).join('')}</div>`;
+  $('#dsOut').textContent=(last.out||'').replace(/\n$/,'')+(last.err?((last.out?'\n':'')+last.err):'');$('#dsOut').classList.toggle('e',!!last.err);
+  const msgs=['x nhận 10, y nhận 3 nên f(10, 3) = 10 + 2 × 3 = <b>16</b>.',
+   'Đổi thứ tự đối số: x nhận 3, y nhận 10 nên f(3, 10) = 3 + 2 × 10 = <b>23</b>, khác f(10, 3). Thứ tự đối số rất quan trọng!',
+   'Chỉ có 1 đối số cho 2 tham số: y không nhận được giá trị nào nên máy báo lỗi <b>TypeError</b> (thiếu đối số).',
+   'Có 3 đối số nhưng hàm chỉ có 2 tham số: thừa đối số 5 nên máy báo lỗi <b>TypeError</b>. Hàm khai báo bao nhiêu tham số thì phải gọi với bấy nhiêu đối số (Câu hỏi 1, trang 132).',
+   'Biến a chưa được gán giá trị nên không có gì để truyền cho y: máy báo lỗi <b>NameError</b> (Câu hỏi 2, trang 132).',
+   'Lệnh a = 4 chạy trước nên khi gọi f(10, a), y nhận giá trị của a là 4: f(10, a) = 10 + 2 × 4 = <b>18</b>. Lời gọi không còn lỗi.'];
+  $('#dsMsg').innerHTML=msgs[dsI];
+}
+dsDraw();
+$('#gnC').innerHTML=codeHTML(['def hieu(a, b):        # a, b là tham số','    return a - b','','print(hieu(10, 3))     # 10, 3 là đối số → 7','x = 5','print(hieu(x + 1, x))  # đối số là biểu thức → 1']);
+
+const PROGS=[
+ {id:'hd1',lv:1,src:'Hoạt động 1 · trang 131',name:'f(1, 2, 3): truyền ba đối số',
+  task:'Hàm <code>f(a, b, c)</code> có ba tham số và trả lại tổng của chúng. Quan sát lần lượt đối số 1, 2, 3 được truyền cho tham số a, b, c như thế nào và giải thích kết quả.',
+  code:'def f(a, b, c):\n    return a + b + c\n\nprint(f(1, 2, 3))\nprint(f(10, 20, 30))'},
+ {id:'ch1',lv:1,src:'Câu hỏi 1, mục 1 · trang 132',name:'Hàm một tham số gọi với hai đối số?',
+  task:'Hàm <code>binh_phuong(x)</code> được khai báo với một tham số. Có thể gọi hàm này với hai đối số không? Chạy để kiểm chứng.',
+  code:'def binh_phuong(x):\n    return x * x\n\nprint(binh_phuong(3))\nprint(binh_phuong(3, 4))'},
+ {id:'ch2',lv:1,src:'Câu hỏi 2, mục 1 · trang 132',name:'f(10, a) có lỗi không?',nl:'Trường hợp',min:1,max:2,n:1,nv:n=>['a chưa có','a = 5'][n-1],
+  task:'Hàm <code>f(x, y)</code> trả lại x + 2y. Lời gọi <code>f(10, a)</code> có lỗi không? Kéo thanh trượt để so sánh khi biến a chưa có và khi a đã được gán giá trị.',
+  code:n=>n===1?'def f(x, y):\n    return x + 2 * y\n\nprint(f(10, a))':'def f(x, y):\n    return x + 2 * y\n\na = 5\nprint(f(10, a))'},
+ {id:'hd2',lv:2,src:'Hoạt động 2 · trang 132',name:'In các số nguyên tố không vượt quá n',nl:'Số n nhập vào',min:1,max:3,n:1,nv:n=>[10,7,13][n-1],inp:n=>[String([10,7,13][n-1])],
+  task:'Nhập số tự nhiên n, in ra các số nguyên tố nhỏ hơn hoặc bằng n. Hàm <code>prime(n)</code> được gọi lặp lại với đối số k = 1, 2, …, n. (SGK in nhầm <code>print(i, …)</code>, đúng là <code>print(k, …)</code>.) Chú ý: tham số n của hàm và biến n của chương trình chính là hai biến khác nhau.',
+  code:'def prime(n):\n    c = 0\n    k = 1\n    while k < n:\n        if n % k == 0:\n            c = c + 1\n        k = k + 1\n    if c == 1:\n        return True\n    else:\n        return False\n\nn = int(input("Nhập số tự nhiên n: "))\nfor k in range(1, n + 1):\n    if prime(k) == True:\n        print(k, end=" ")'},
+ {id:'ch133',lv:2,src:'Câu hỏi 1, mục 2 · trang 133',name:'Số nguyên tố trong đoạn từ m đến n',nl:'Dữ liệu thử số',min:1,max:3,n:1,nv:n=>['10 → 16','2 → 9','20 → 24'][n-1],inp:n=>[['10','16'],['2','9'],['20','24']][n-1],
+  task:'Sử dụng hàm <code>prime()</code>, viết chương trình nhập hai số m, n (1 &lt; m &lt; n) và in ra các số nguyên tố trong khoảng từ m đến n.',
+  code:'def prime(n):\n    c = 0\n    k = 1\n    while k < n:\n        if n % k == 0:\n            c = c + 1\n        k = k + 1\n    return c == 1\n\nm = int(input("Nhập m: "))\nn = int(input("Nhập n: "))\nfor k in range(m, n + 1):\n    if prime(k):\n        print(k, end=" ")'},
+ {id:'nv1',lv:2,src:'Thực hành, Nhiệm vụ 1 · trang 133–134',name:'Hàm f_sum(A, b): tổng có điều kiện',
+  task:'Viết hàm <code>f_sum(A, b)</code> tính tổng các số trong danh sách A: nếu b = 0 thì tính tổng tất cả các số; nếu b ≠ 0 thì chỉ tính tổng các số dương. Quan sát: cùng một hàm, đối số b khác nhau cho kết quả khác nhau.',
+  code:'def f_sum(A, b):\n    t = 0\n    for x in A:\n        if b == 0 or x > 0:\n            t = t + x\n    return t\n\nA = [3, -2, 5, -1, 4]\nprint(f_sum(A, 0))\nprint(f_sum(A, 1))'},
+ {id:'nv2',lv:2,src:'Thực hành, Nhiệm vụ 2 · trang 133–134',name:'Hàm f_dem(msg, sep): đếm số từ',
+  task:'Viết hàm <code>f_dem(msg, sep)</code> đếm số từ trong xâu msg, trong đó sep là kí tự dùng để tách các từ. Gợi ý: truyền tham số sep cho lệnh <code>split()</code>.',
+  code:'def f_dem(msg, sep):\n    A = msg.split(sep)\n    return len(A)\n\nprint(f_dem("Hà Nội,Huế,Đà Nẵng,Cần Thơ", ","))\nprint(f_dem("Hà Nội,Huế,Đà Nẵng,Cần Thơ", " "))'},
+ {id:'nv3',lv:3,src:'Thực hành, Nhiệm vụ 3 · trang 133–134',name:'Hàm merge_str(s1, s2): trộn hai xâu',hide:1,nl:'Dữ liệu thử số',min:1,max:2,n:1,nv:n=>['"1111", "0000"','"abc", "12345"'][n-1],
+  task:'Viết hàm <code>merge_str(s1, s2)</code> trộn hai xâu: lấy lần lượt từng kí tự của s1 rồi của s2; xâu nào dài hơn thì phần còn thừa được ghép vào cuối. Ví dụ <code>merge_str("1111", "0000")</code> = "10101010".',
+  code:n=>`def merge_str(s1, s2):\n    s = ""\n    m = min(len(s1), len(s2))\n    for i in range(m):\n        s = s + s1[i] + s2[i]\n    s = s + s1[m:] + s2[m:]\n    return s\n\nprint(merge_str(${['"1111", "0000"','"abc", "12345"'][n-1]}))`},
+ {id:'lt1',lv:3,src:'Luyện tập 1 · trang 135',name:'Hàm power(a, b, c) = (a + b) mũ c',hide:1,nl:'Dữ liệu thử số',min:1,max:3,n:1,nv:n=>['2 3 2','1 1 10','5 -2 3'][n-1],inp:n=>[['2 3 2','1 1 10','5 -2 3'][n-1]],
+  task:'Thiết lập hàm <code>power(a, b, c)</code> với a, b, c là các số nguyên; hàm trả lại giá trị (a + b)<sup>c</sup>. Trong Python, phép luỹ thừa viết là <code>**</code>.',
+  code:'def power(a, b, c):\n    return (a + b) ** c\n\nA = input("Nhập a, b, c: ").split()\na = int(A[0])\nb = int(A[1])\nc = int(A[2])\nprint(power(a, b, c))'},
+ {id:'lt2',lv:3,src:'Luyện tập 2 · trang 135',name:'Tính tổng hai số nhập trên một dòng',hide:1,nl:'Dữ liệu thử số',min:1,max:3,n:1,nv:n=>['12 30','7 8','100 25'][n-1],inp:n=>[['12 30','7 8','100 25'][n-1]],
+  task:'Viết chương trình nhập hai số tự nhiên trên một dòng, cách nhau bởi dấu cách, rồi in ra tổng của chúng. Viết hàm <code>tinhTong(A)</code> nhận danh sách các xâu số và trả lại tổng.',
+  code:'def tinhTong(A):\n    t = 0\n    for i in range(0, len(A)):\n        t = t + int(A[i])\n    return t\n\ns = input("Nhập hai số tự nhiên: ")\nA = s.split(" ")\nprint(tinhTong(A))'},
+ {id:'vd1',lv:4,src:'Vận dụng 1 · trang 135',name:'ƯCLN hai số nhập cách nhau dấu phẩy',hide:1,nl:'Dữ liệu thử số',min:1,max:3,n:1,nv:n=>['12,18','48,36','17,5'][n-1],inp:n=>[['12,18','48,36','17,5'][n-1]],tr:[['a','a'],['b','b'],['r','r']],
+  task:'Viết chương trình nhập hai số tự nhiên, cách nhau bởi dấu phẩy, rồi in ra ƯCLN của hai số. Gợi ý: thay dấu phẩy bằng dấu cách rồi tách xâu; hàm <code>UCLN(a, b)</code> dùng thuật toán Euclid.',
+  code:'def UCLN(a, b):\n    r = a % b\n    while r != 0:\n        a = b\n        b = r\n        r = a % b\n    return b\n\ns = input("Nhập hai số, cách nhau dấu phẩy: ")\ns = s.replace(",", " ")\nA = s.split(" ")\na = int(A[0])\nb = int(A[1])\nprint("ƯCLN của a và b là:", UCLN(a, b))'},
+ {id:'vd2',lv:4,src:'Vận dụng 2 · trang 135',name:'Hàm change(ho_ten, c): chữ hoa hay thường',hide:1,nl:'Dữ liệu thử số',min:1,max:2,n:1,nv:n=>['c = 0','c = 1'][n-1],inp:n=>['Nguyễn Văn An',String(n-1)],
+  task:'Viết hàm <code>change(ho_ten, c)</code>: nếu c = 0 thì trả lại họ tên viết IN HOA, ngược lại trả lại họ tên viết thường. Gợi ý: <code>s.upper()</code>, <code>s.lower()</code>.',
+  code:'def change(ho_ten, c):\n    if c == 0:\n        return ho_ten.upper()\n    else:\n        return ho_ten.lower()\n\ns = input("Nhập họ tên: ")\nc = int(input("Nhập số c: "))\nprint(change(s, c))'},
+ {id:'thu',lv:0,src:'Bài tập thêm, không có trong SGK',name:'Thứ tự đối số và đối số là biểu thức',
+  task:'Đổi thứ tự đối số có làm đổi kết quả không? Đối số có thể là một biểu thức: máy tính giá trị biểu thức TRƯỚC rồi mới truyền cho tham số.',
+  code:'def hieu(a, b):\n    return a - b\n\nprint(hieu(10, 3))\nprint(hieu(3, 10))\nx = 5\nprint(hieu(x * 2, x + 1))'}
+];
+initSim();
+
+
+/* ---------- Nhúng trong Cổng sẵn sàng ---------- */
+// Khi mở bên trong app Cổng sẵn sàng (khung iframe): báo chiều cao để khung tự vừa, và báo khi em chạy hết một ví dụ mô phỏng.
+const NHUNG=window.parent!==window;
+const bao=d=>{if(NHUNG)try{parent.postMessage(d,'*')}catch(e){}};
+if(NHUNG){document.documentElement.dataset.theme='light';document.documentElement.classList.add('nhung');
+  let h0=0;const caoMoi=()=>{const h=document.documentElement.scrollHeight;if(Math.abs(h-h0)>4){h0=h;bao({type:'css-cao',h})}};
+  new ResizeObserver(caoMoi).observe(document.body);addEventListener('load',caoMoi)}
+const goCu=go;go=d=>{goCu(d);if(steps[cur]&&steps[cur].end)bao({type:'css-sim',bai:27,id:P.id,n:+$('#smN').value})};
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
