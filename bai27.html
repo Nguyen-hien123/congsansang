@@ -184,6 +184,7 @@ ul.tick{padding-left:1.2em}ul.tick li{margin:6px 0}
 /* bài 26–32: hàm, khung bộ nhớ, lỗi */
 .mute{color:var(--mute);font-size:14px}
 .out{font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+.ans .btn{font-family:inherit}
 .frm{border:2px solid var(--blue);border-radius:14px;padding:10px 12px;background:var(--card);margin-bottom:12px;transition:box-shadow .3s}
 .frm .fh{font-weight:800;margin:-10px -12px 10px;padding:6px 12px;border-radius:11px 11px 0 0;background:var(--blue);color:#fff;font-size:15px}
 .frm .fh small{font-weight:500;opacity:.9;margin-left:6px}
@@ -776,7 +777,7 @@ function predict(el,items,o={}){
   items.forEach((x,i)=>{const box=$(`#${el.id}-${i}`);
     box.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>{
       const j=+b.dataset.j,ok=j===x.a;box.querySelectorAll('.ans button').forEach(c=>c.classList.remove('okb','nob'));b.classList.add(ok?'okb':'nob');
-      const r=PY.run(x.code,{inp:x.inp||[]}),last=r.steps[r.steps.length-1];
+      const r=PY.run([].concat(x.code).join('\n'),{inp:x.inp||[]}),last=r.steps[r.steps.length-1];
       const er=r.steps.find(s=>s.err&&!s.end);
       box.querySelector('pre.code').innerHTML=codeHTML(x.code,-1,{err:er?er.line:undefined});
       box.querySelector('.pf').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Chính xác! ':'Chưa đúng. '}${x.e}</div>`+(ok||o.alwaysRun?`<p class="lbl" style="margin:10px 0 4px">Máy chạy thật cho kết quả:</p><div class="out${last.err?' e':''}">${esc((last.out||'').replace(/\n$/,'')+(last.err?((last.out?'\n':'')+last.err):''))}</div>`:'');
