@@ -129,6 +129,9 @@ select{max-width:100%}
 .sn-en{background:#eff6ff;border-left:3px solid #3b82f6;padding:6px 10px;border-radius:8px;margin:6px 0;font-size:14px;color:#1e3a8a;font-weight:400}
 .sn-en ul{margin:4px 0 0;padding-left:18px}
 .loa{border:0;background:none;cursor:pointer;font-size:15px;padding:0 3px;vertical-align:middle}
+.ta-chon{margin-top:10px;border:1px solid var(--vien);border-radius:12px;padding:8px 10px;background:#f8fafc}.ta-chon>summary{cursor:pointer;font-weight:700}
+.ta-cd{margin-top:8px}.ta-cdt{display:flex;gap:8px;align-items:center;font-weight:800}.ta-bai{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 12px;margin:4px 0 0 26px}.ta-bai label{display:flex;gap:6px;align-items:flex-start;font-size:14px;padding:2px 0;cursor:pointer}
+.ta-chon input[type=checkbox]{width:18px;height:18px;flex:none;margin:1px 0 0}
 .tu-bang{width:100%;border-collapse:collapse;font-size:14px}.tu-bang td{border-top:1px solid var(--vien);padding:6px 4px;vertical-align:top}
 .tu-bang .ipa{color:#64748b;font-family:"Segoe UI",Arial,sans-serif}.tu-bang .vd,.vd{color:#475569;font-style:italic}
 .np-hop{background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
@@ -13740,22 +13743,30 @@ function ganNghe(a){
 const KHOA_ON = KHOA + "_onTA";
 const docOn = () => { try { return JSON.parse(localStorage.getItem(KHOA_ON) || "{}") || {}; } catch (e) { return {}; } };
 const ghiOn = o => { try { localStorage.setItem(KHOA_ON, JSON.stringify(o)); } catch (e) {} };
+const KHOA_TAB = KHOA + "_taBai";
+const docTaB = () => { try { const v = JSON.parse(localStorage.getItem(KHOA_TAB)); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
 const tatCaTu = () => D.bai.filter(b => snB(b.id)).flatMap(b => snB(b.id).tu.map(t => ({ t, id: b.id, cd: b.cd })));
 MAN.gvTA = (a) => {
   a = a || {}; const che = a.che || "tu", cd = a.cd || 0, q = (a.q || "").trim().toLowerCase(), on = docOn();
   const loc = x => (!cd || x.cd === cd) && (!q || (x.t[0] + " " + x.t[3]).toLowerCase().includes(q));
   const cds = [...new Set(D.bai.map(b => b.cd))];
   const tab = (k, t) => `<button class="nut nho ${che === k ? "" : "phu"}" data-che="${k}">${t}</button>`;
+  // Thẻ Từ vựng: chọn theo chủ đề và từng bài (nhớ trên máy). Chủ đề chọn một phần thì ô ở trạng thái “−”.
+  const dsSN = D.bai.filter(b => snB(b.id)), chonB = new Set(che === "tu" ? (docTaB() || dsSN.map(b => b.id)) : []);
+  const veChon = () => `<details class="ta-chon" id="taChon" ${a.moChon === false ? "" : "open"}><summary>📚 Chọn chủ đề và từng bài <span class="chip">${dsSN.filter(b => chonB.has(b.id)).length}/${dsSN.length} bài</span></summary>
+    <div class="hang" style="gap:6px;margin:8px 0 0"><button type="button" class="nut nho phu" data-tatat="1">☑ Chọn tất cả</button><button type="button" class="nut nho phu" data-tatat="0">☐ Bỏ chọn tất cả</button></div>
+    ${cds.map(c => { const bs = dsSN.filter(b => b.cd === c), n = bs.filter(b => chonB.has(b.id)).length; return bs.length ? `<div class="ta-cd"><label class="ta-cdt"><input type="checkbox" id="taCd${c}" data-tacd="${c}" ${n === bs.length ? "checked" : ""} ${n && n < bs.length ? 'data-mot="1" aria-checked="mixed"' : ""}> Chủ đề ${c} <span class="mo nho-chu" style="font-weight:400">(${n}/${bs.length} bài)</span></label>
+      <div class="ta-bai">${bs.map(b => `<label><input type="checkbox" id="taB${b.id}" data-tab="${b.id}" ${chonB.has(b.id) ? "checked" : ""}><span>Bài ${b.id}. ${esc(b.ten)}</span></label>`).join("")}</div></div>` : ""; }).join("")}</details>`;
   let s = dau("📘 Tiếng Anh trong Tin học 10", "Sổ từ vựng · ngữ pháp · phát âm · luyện nghe — để cô tự ôn") +
     `<div class="the"><div class="hang" style="gap:6px;flex-wrap:wrap">${tab("tu", "📒 Từ vựng")}${tab("np", "📐 Ngữ pháp")}${tab("on", "🃏 Ôn thẻ")}${tab("nghe", "🎧 Luyện nghe")}</div>
-    <div class="hang" style="gap:6px;flex-wrap:wrap;margin-top:8px"><select id="taCd"><option value="0">Tất cả chủ đề</option>${cds.map(c => `<option value="${c}" ${c === cd ? "selected" : ""}>Chủ đề ${c}</option>`).join("")}</select>
+    <div class="hang" style="gap:6px;flex-wrap:wrap;margin-top:8px">${che === "tu" ? "" : `<select id="taCd"><option value="0">Tất cả chủ đề</option>${cds.map(c => `<option value="${c}" ${c === cd ? "selected" : ""}>Chủ đề ${c}</option>`).join("")}</select>`}
     ${che === "tu" ? `<input id="taQ" placeholder="Tìm từ tiếng Anh hoặc nghĩa…" value="${esc(a.q || "")}" style="flex:1;min-width:160px">` : ""}
-    <select id="taGiong" title="Giọng đọc"><option value="en-GB" ${giongTA() === "en-GB" ? "selected" : ""}>Giọng Anh (UK)</option><option value="en-US" ${giongTA() === "en-US" ? "selected" : ""}>Giọng Mỹ (US)</option></select></div>
+    <select id="taGiong" title="Giọng đọc"><option value="en-GB" ${giongTA() === "en-GB" ? "selected" : ""}>Giọng Anh (UK)</option><option value="en-US" ${giongTA() === "en-US" ? "selected" : ""}>Giọng Mỹ (US)</option></select></div>${che === "tu" ? veChon() : ""}
     <p class="mo nho-chu" style="margin:6px 0 0">🔊 nghe đọc · 🐢 đọc chậm. Phiên âm kiểu Anh (như từ điển Cambridge). Học sinh chỉ thấy chữ khi bấm EN ▾, không có loa và phần ngữ pháp. <b>✅ Bản nháp — cô duyệt trước khi dùng.</b></p></div>`;
   let x = null;
   if (che === "tu") {
-    const ds = tatCaTu().filter(loc);
-    s += `<div class="the"><b>${ds.length} từ</b>${D.bai.filter(b => snB(b.id) && (!cd || b.cd === cd)).map(b => { const r = ds.filter(z => z.id === b.id); return r.length ? `<p class="nh" style="margin:12px 0 4px">Bài ${b.id}. ${esc(b.ten)} <span class="mo">— ${esc(snB(b.id).ten)}</span></p><table class="tu-bang">${r.map(z => dongTu(z.t)).join("")}</table>` : ""; }).join("")}</div>`;
+    const ds = tatCaTu().filter(z => chonB.has(z.id) && (!q || (z.t[0] + " " + z.t[3]).toLowerCase().includes(q)));
+    s += `<div class="the"><b>${ds.length} từ</b>${chonB.size ? "" : '<p class="mo">Chưa chọn bài nào — cô tích chọn chủ đề hoặc bài ở ô 📚 phía trên nhé.</p>'}${dsSN.filter(b => chonB.has(b.id)).map(b => { const r = ds.filter(z => z.id === b.id); return r.length ? `<p class="nh" style="margin:12px 0 4px">Bài ${b.id}. ${esc(b.ten)} <span class="mo">— ${esc(snB(b.id).ten)}</span></p><table class="tu-bang">${r.map(z => dongTu(z.t)).join("")}</table>` : ""; }).join("")}</div>`;
   } else if (che === "np") {
     s += `<div class="the">${D.bai.filter(b => snB(b.id) && (!cd || b.cd === cd)).map(b => snB(b.id).np.map(n => hopNP(n, b.id)).join("")).join("")}</div>`;
   } else if (che === "nghe") {
@@ -13772,7 +13783,15 @@ MAN.gvTA = (a) => {
   if (x) { $("#theOn").onclick = () => $("#matSau").classList.toggle("an"); $("#onChua").onclick = () => MAN.gvTA(a); $("#onBiet").onclick = () => { on[x.t[0]] = 1; ghiOn(on); MAN.gvTA(a); }; }
   if ($("#onLai")) $("#onLai").onclick = () => { ghiOn({}); MAN.gvTA(a); };
   app.querySelectorAll("[data-che]").forEach(n => n.onclick = () => MAN.gvTA({ ...a, che: n.dataset.che }));
-  $("#taCd").onchange = () => MAN.gvTA({ ...a, cd: +$("#taCd").value, bai: 0, cap: 0, toc: 0 });
+  if (che === "tu") {
+    app.querySelectorAll("[data-mot]").forEach(n => n.indeterminate = true);
+    const luu = (foc) => { try { localStorage.setItem(KHOA_TAB, JSON.stringify(dsSN.filter(b => chonB.has(b.id)).map(b => b.id))); } catch (e) {} MAN.gvTA(a); const f = foc && document.getElementById(foc); if (f) f.focus({ preventScroll: true }); };
+    $("#taChon").ontoggle = () => { a.moChon = $("#taChon").open; };
+    app.querySelectorAll("[data-tacd]").forEach(n => n.onchange = () => { dsSN.filter(b => b.cd === +n.dataset.tacd).forEach(b => n.checked ? chonB.add(b.id) : chonB.delete(b.id)); luu(n.id); });
+    app.querySelectorAll("[data-tab]").forEach(n => n.onchange = () => { n.checked ? chonB.add(+n.dataset.tab) : chonB.delete(+n.dataset.tab); luu(n.id); });
+    app.querySelectorAll("[data-tatat]").forEach(n => n.onclick = () => { dsSN.forEach(b => n.dataset.tatat === "1" ? chonB.add(b.id) : chonB.delete(b.id)); luu(); });
+  }
+  if ($("#taCd")) $("#taCd").onchange = () => MAN.gvTA({ ...a, cd: +$("#taCd").value, bai: 0, cap: 0, toc: 0 });
   $("#taGiong").onchange = () => { try { localStorage.setItem(GIONG_TA, $("#taGiong").value); } catch (e) {} docEN("Hello! This is my voice."); };
   if ($("#taQ")) { let t; $("#taQ").oninput = () => { clearTimeout(t); t = setTimeout(() => { MAN.gvTA({ ...a, q: $("#taQ").value }); const o = $("#taQ"); o.focus(); o.setSelectionRange(o.value.length, o.value.length); }, 350); }; }
 };
