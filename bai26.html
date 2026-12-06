@@ -386,7 +386,7 @@ class Bi{constructor(n){this.n=n}}           // hàm có sẵn
 class Cls{constructor(n){this.n=n}}          // kết quả type()
 class PyErr{constructor(t,m,line){this.t=t;this.m=m;this.line=line}}
 class Limit{}
-const fF=v=>!isFinite(v)?(v>0?'inf':v<0?'-inf':'nan'):Number.isInteger(v)&&Math.abs(v)<1e16?v.toFixed(1):String(v).replace(/e([+-])(\d)$/,'e$10$2');
+const fF=v=>{if(Object.is(v,-0))return '-0.0';if(!isFinite(v))return v>0?'inf':v<0?'-inf':'nan';const a=Math.abs(v);if(a!==0&&(a<1e-4||a>=1e16))return v.toExponential().replace(/e([+-])(\d)$/,'e$10$2');return Number.isInteger(v)?v.toFixed(1):String(v)};
 const qs=s=>{const q=s.includes("'")&&!s.includes('"')?'"':"'";return q+s.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/\t/g,'\\t').split(q).join('\\'+q)+q};
 function repr(x){
   if(x===null||x===undefined)return 'None';if(x===true)return 'True';if(x===false)return 'False';
@@ -674,7 +674,7 @@ function run(src,o={}){
     rec(d.l,ps.length?`Gọi hàm ${fr.call}: máy nhảy vào thân hàm ${name}, tạo một khung bộ nhớ riêng. ${ps.map((p,i)=>`Tham số ${p.n} nhận đối số ${repr(fr.v[p.n])}`).join('; ')}.`:`Gọi hàm ${name}(): máy nhảy vào thân hàm ${name} (hàm không có tham số).`);
     let r=null;
     try{block(d.body)}catch(x){if(x&&x.ret){r=x.v}else{if(x instanceof PyErr&&!x.stack2){x.stack2=[]}if(x instanceof PyErr)x.stack2.push({name,line:cur});FR.pop();cur=saved;depth--;throw x}}
-    if(r===null&&!fr.retDone){fr.ret=null;fr.hasRet=1;rec(lastLine(d.body),`Hết thân hàm ${name}, không gặp lệnh return nên hàm trả về None (không có giá trị). Máy quay lại nơi gọi hàm.`,{ret:1})}
+    if(r===null&&!fr.retDone){fr.ret=null;fr.hasRet=1;rec(d.l,`Hết thân hàm ${name}, không gặp lệnh return nên hàm trả về None (không có giá trị). Máy quay lại nơi gọi hàm.`,{ret:1})}
     FR.pop();cur=saved;depth--;lastCall={name,v:r};return r}
   function lastLine(b){const s=b[b.length-1];if(s.body){const o=s.orelse;return lastLine(o&&o.length?o:s.body)}return s.l}
   function assignT(t,v){
