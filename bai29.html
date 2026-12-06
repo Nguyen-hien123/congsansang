@@ -185,6 +185,7 @@ ul.tick{padding-left:1.2em}ul.tick li{margin:6px 0}
 .mute{color:var(--mute);font-size:14px}
 .out{font-family:Consolas,"Cascadia Mono","Courier New",monospace}
 .ans .btn{font-family:inherit}
+#smNw{grid-template-columns:7.5em minmax(6em,1fr) auto}#smNv{white-space:nowrap;font-size:16px;min-width:2.5em}
 .frm{border:2px solid var(--blue);border-radius:14px;padding:10px 12px;background:var(--card);margin-bottom:12px;transition:box-shadow .3s}
 .frm .fh{font-weight:800;margin:-10px -12px 10px;padding:6px 12px;border-radius:11px 11px 0 0;background:var(--blue);color:#fff;font-size:15px}
 .frm .fh small{font-weight:500;opacity:.9;margin-left:6px}
@@ -656,9 +657,10 @@ function run(src,o={}){
   const vs=v=>repr(v);
   const isCall=(e,n)=>e&&e.k==='call'&&e.f.k==='name'&&(!n||e.f.n===n);
   const userCall=e=>isCall(e)&&(()=>{try{return look(e.f.n) instanceof Fn}catch(x){return false}})();
+  function bpHit(s){if(o.bp!=null&&s.l===o.bp&&s.k!=='def'){rec(s.l,`⏸ Điểm dừng ở dòng ${s.l+1}: máy tạm dừng TRƯỚC khi chạy dòng này để em xem giá trị các biến.`,{bp:1});if(o.tr){rows.push(trv());steps[steps.length-1].rows=rows.length}}}
   function exec(s){
     cur=s.l;
-    if(o.bp!=null&&s.l===o.bp&&s.k!=='def'){rec(s.l,`⏸ Điểm dừng ở dòng ${s.l+1}: máy tạm dừng TRƯỚC khi chạy dòng này để em xem giá trị các biến.`,{bp:1});if(o.tr){rows.push(trv());steps[steps.length-1].rows=rows.length}}
+    if(s.k!=='while'&&s.k!=='for')bpHit(s);
     switch(s.k){
       case 'def':{const fn=new Fn(s);fn.defs=s.ps.map(p=>p.d?ev(p.d):undefined);setv(s.name,fn);rec(s.l,`Định nghĩa hàm ${s.name}(${s.ps.map(p=>p.n).join(', ')}). Máy chỉ ghi nhớ hàm, CHƯA chạy các lệnh trong thân hàm.`);return}
       case 'expr':{lastInput=null;lastCall=null;const v=ev(s.e);
@@ -682,13 +684,13 @@ function run(src,o={}){
       case 'if':{const t=truthy(ev(s.test));
         rec(s.l,`Điều kiện ${s.test.src} → ${t?'True (đúng)':'False (sai)'}: ${t?'thực hiện các lệnh trong khối'+(s.elif?' elif':' if')+'.':s.orelse?(s.orelse[0]&&s.orelse[0].elif?'bỏ qua khối này, xét tiếp elif.':'bỏ qua khối này, chuyển sang khối else.'):'bỏ qua các lệnh trong khối.'}`);
         if(t)block(s.body);else if(s.orelse)block(s.orelse);return}
-      case 'while':{let n=0;for(;;){const t=truthy(ev(s.test));rec(s.l,`Điều kiện lặp ${s.test.src} → ${t?'True: thực hiện thân vòng lặp'+(n?` (lần ${n+1})`:' (lần 1)')+'.':'False: thoát khỏi vòng lặp while.'}`);if(!t)break;n++;
+      case 'while':{let n=0;for(;;){bpHit(s);const t=truthy(ev(s.test));rec(s.l,`Điều kiện lặp ${s.test.src} → ${t?'True: thực hiện thân vòng lặp'+(n?` (lần ${n+1})`:' (lần 1)')+'.':'False: thoát khỏi vòng lặp while.'}`);if(!t)break;n++;
         try{block(s.body)}catch(x){if(x==='BRK')break;if(x==='CNT')continue;throw x}}return}
-      case 'for':{const it=ev(s.it),xs=iter(it).slice(),nm=s.tg.src||s.tg.n,isS=typeof it==='string';
+      case 'for':{bpHit(s);const it=ev(s.it),xs=iter(it).slice(),nm=s.tg.src||s.tg.n,isS=typeof it==='string';
         if(!xs.length){rec(s.l,`${s.it.src} không có phần tử nào nên vòng lặp không chạy lần nào.`);return}
-        let i=0;for(const x of xs){assignT(s.tg,x);rec(s.l,`for ${nm} in ${s.it.src}: ${nm} nhận ${isS?'kí tự':it&&it.range?'giá trị':'phần tử'} ${vs(x)}${i===0?' (lần lặp đầu tiên)':` (lần lặp thứ ${i+1})`}.`);i++;
+        let i=0;for(const x of xs){if(i)bpHit(s);assignT(s.tg,x);rec(s.l,`for ${nm} in ${s.it.src}: ${nm} nhận ${isS?'kí tự':it&&it.range?'giá trị':'phần tử'} ${vs(x)}${i===0?' (lần lặp đầu tiên)':` (lần lặp thứ ${i+1})`}.`);i++;
           try{block(s.body)}catch(x){if(x==='BRK')break;if(x==='CNT')continue;throw x}}
-        rec(s.l,`Đã duyệt hết ${s.it.src}: thoát khỏi vòng lặp for.`);return}
+        bpHit(s);rec(s.l,`Đã duyệt hết ${s.it.src}: thoát khỏi vòng lặp for.`);return}
       case 'return':{const v=s.v?ev(s.v):null,f=top();f.ret=v;f.hasRet=1;f.retDone=1;
         rec(s.l,`return ${s.v?s.v.src:''}: hàm ${f.name} kết thúc NGAY, trả về ${vs(v)} cho nơi gọi hàm. Khung bộ nhớ của hàm sẽ bị xoá.`,{ret:1});
         throw {ret:1,v}}
