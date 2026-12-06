@@ -821,7 +821,7 @@ function frameHTML(f,i,s,last){
 }
 function render(){
   const s=steps[cur],n=+$('#smN').value;
-  $('#smCode').innerHTML=codeHTML(codeOf(P,n),s.line,{bp:P.bp,err:s.err&&!s.end?s.line:undefined});
+  $('#smCode').innerHTML=codeHTML(codeOf(P,n),s.line,{bp:P.bp,err:s.err?(s.end&&cur>0?steps[cur-1].line:s.line):undefined});
   const hide=P.hide&&!shown[P.id];$('#smCover').hidden=!hide;$('#smCode').hidden=hide;
   const on=$('#smCode .ln.on');if(on&&!hide){const pre=$('#smCode');const t=on.offsetTop-pre.clientHeight/2;if(pre.scrollHeight>pre.clientHeight)pre.scrollTop=t}
   $('#smMsg').textContent=s.msg;$('#smMsg').classList.toggle('em',!!s.err);$('#smMsg').classList.toggle('bpm',!!s.bp);
