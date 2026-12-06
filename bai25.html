@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 25 - Một số lệnh làm việc với xâu kí tự</title>
+<style>
+/* VOICE: vui, rõ ràng, như một trạm thí nghiệm cho học sinh lớp 10 tự học.
+   IDEA: xâu là hàng ô kí tự đánh số từ 0; robot Py dò xâu con (find, in), split cắt xâu thành các ô danh sách, join nối các ô lại thành xâu.
+   PICTURE: hàng ô vàng mỗi ô một kí tự (dấu cách hiện ␣) kèm chỉ số; bảng biến, màn hình kết quả chạy đồng bộ với dòng lệnh đang sáng.
+   COLOUR and TYPE: xanh Python #2f6aa6 chủ đạo, vàng Python #ffd43b hỗ trợ, cam đỏ #ff5a36 nhấn; phông hệ thống (chạy offline).
+   LAYOUT: thanh thẻ trên cùng, mỗi thẻ một hoạt động; mô phỏng 2 cột trên màn rộng, xếp chồng trên điện thoại. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7fb,#0e1622);--card:light-dark(#ffffff,#16212f);--ink:light-dark(#14202e,#e7eef7);--mute:light-dark(#5a6878,#9fb0c3);
+--blue:light-dark(#2f6aa6,#5f9be0);--blue2:light-dark(#dfeaf7,#1d3350);--yel:#ffd43b;--yel2:light-dark(#fff4c4,#3d3413);--acc:light-dark(#e8492a,#ff7a5c);
+--ok:light-dark(#1f8a4c,#4fd08a);--okbg:light-dark(#e3f6ea,#123524);--bad:light-dark(#c0392b,#ff8a7a);--badbg:light-dark(#fde7e4,#3a1915);
+--line:light-dark(#d5dfeb,#2a3a4f);--code:#132033;--codeink:#e6edf6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+code,.mono,pre{font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+header{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 0}
+.hd{max-width:1180px;margin:0 auto;display:flex;gap:16px;align-items:center}
+.hd svg{flex:none;width:58px;height:58px}
+h1{margin:0;font-size:clamp(24px,4vw,36px);line-height:1.1;text-wrap:balance}
+.sub{margin:2px 0 0;opacity:.9;font-size:15px}
+nav{max-width:1180px;margin:14px auto 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+nav button{flex:none;border:0;background:transparent;color:#fff;padding:10px 16px;min-height:44px;border-radius:12px 12px 0 0;font-weight:600;opacity:.85}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1180px;margin:0 auto;padding:22px max(4vw,14px) 48px}
+section[hidden]{display:none}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--blue);background:var(--card);color:var(--blue);border-radius:12px;padding:8px 16px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.y{background:var(--yel);border-color:#d9a900;color:#1d1a0c}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{display:inline-block;background:var(--blue2);border-radius:99px;padding:4px 12px;margin:3px;font-size:14px}
+pre.code{background:var(--code);color:var(--codeink);border-radius:12px;padding:12px 0;margin:0;font-size:16px;overflow-x:auto;line-height:1.7}
+pre.code .ln{display:block;padding:0 14px 0 40px;position:relative;white-space:pre}
+pre.code .ln::before{content:attr(data-n);position:absolute;left:8px;width:22px;text-align:right;color:#6d7f96;font-size:13px;top:1px}
+pre.code .ln.on{background:#2b4a75;box-shadow:inset 4px 0 0 var(--yel)}
+.kw{color:#ff9fd0}.fn{color:#7cd4ff}.nu{color:#ffd43b}.st{color:#a8e88c}.cm{color:#8a9bb0}
+.big{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1}
+label.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:6px 0}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.val{font-weight:800;text-align:right;font-family:Consolas,monospace;font-size:18px}
+/* khởi động */
+.vs .big{color:var(--blue)}
+.vs pre.code{max-height:260px;overflow:auto}
+/* range */
+.seg{display:inline-flex;border:2px solid var(--blue);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--card);padding:8px 14px;min-height:44px;font-family:Consolas,monospace;font-weight:700;color:var(--blue)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.expr{font-family:Consolas,monospace;font-size:clamp(20px,3.4vw,30px);font-weight:700;margin:8px 0 2px;overflow-wrap:anywhere}
+.expr .r{color:var(--blue)}
+.lst{font-family:Consolas,monospace;font-size:17px;background:var(--yel2);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
+.fig{position:relative;min-height:170px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.err{color:var(--bad);font-weight:600}
+.fb{border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:500}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}
+.target{font-family:Consolas,monospace;font-size:20px;font-weight:700;color:var(--acc)}
+/* mô phỏng */
+.levels{display:grid;gap:10px;margin-bottom:16px}
+.lv{display:grid;grid-template-columns:11em minmax(0,1fr);gap:8px;align-items:start}
+.lv>b{font-size:15px;padding:8px 12px;border-radius:10px;color:#fff}
+.l1{background:#1f8a4c}.l2{background:#2f6aa6}.l3{background:#d9730d}.l4{background:#c0392b}.l0{background:#5a6878}
+.progs{display:flex;flex-wrap:wrap;gap:8px}
+.progs button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;min-height:44px;font-weight:600;text-align:left;line-height:1.3}
+.progs button small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.task{border-left:5px solid var(--blue);padding:2px 0 2px 12px}
+.task .tag{display:inline-block;color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;margin:0 6px 4px 0}
+.task .src{font-size:14px;color:var(--mute);font-weight:600}
+.task p{margin:4px 0 0;font-weight:500}
+.cw{position:relative}
+.cover{border-radius:12px;background:rgba(19,32,51,.94);color:#e6edf6;display:grid;place-content:center;gap:10px;text-align:center;padding:14px}
+@media(max-width:640px){.lv{grid-template-columns:minmax(0,1fr)}}
+.progs button[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
+.sim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+.train{position:relative;padding:62px 4px 22px;display:flex;flex-wrap:wrap;gap:84px 6px;align-items:flex-end}
+.wag{width:52px;height:46px;border-radius:9px 9px 6px 6px;background:var(--yel);border:2px solid #d9a900;color:#1d1a0c;display:grid;place-items:center;font:800 18px Consolas,monospace;position:relative;transition:opacity .3s,transform .3s}
+.wag small{position:absolute;bottom:-20px;font:13px Consolas,monospace;color:var(--mute)}
+.wag.past{opacity:.38}.wag.cur{transform:translateY(-4px);box-shadow:0 0 0 4px var(--acc)}
+.sta{width:46px;height:46px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font-size:13px;color:var(--mute);text-align:center;line-height:1.1}
+.train .bot{position:absolute;width:48px;height:54px;transition:left .45s cubic-bezier(.3,1.5,.5,1),top .45s;pointer-events:none}
+.vars{display:flex;flex-wrap:wrap;gap:10px}
+.var{border:2px solid var(--blue);border-radius:12px;min-width:84px;text-align:center;overflow:hidden;background:var(--card)}
+.var b{display:block;background:var(--blue);color:#fff;font:700 15px Consolas,monospace;padding:2px 8px}
+.var span{display:block;font:800 22px Consolas,monospace;padding:4px 10px}
+.var.chg{animation:pop .6s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.15);background:var(--yel2)}100%{transform:scale(1)}}
+.msg{background:var(--yel2);border-left:5px solid #d9a900;border-radius:10px;padding:10px 14px;font-weight:500;min-height:3.2em}
+.out{background:#0b121c;color:#b9f6ca;border-radius:12px;padding:10px 14px;font:16px/1.5 Consolas,monospace;min-height:80px;max-height:200px;overflow:auto;white-space:pre}
+.out:empty::before{content:"(chưa có gì được in ra)";color:#5d7186}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:right;font-family:Consolas,monospace}
+th{background:var(--blue2);font-family:inherit}
+tr.now td{background:var(--yel2);font-weight:800}
+.scroll{overflow-x:auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.stack>*+*{margin-top:12px}
+.lbl{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 4px}
+/* quiz */
+.q{margin-bottom:14px}
+.q .opts{display:grid;gap:8px;margin-top:10px}
+.q .opts button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;min-height:44px}
+.q .opts button.ok{border-color:var(--ok);background:var(--okbg)}
+.q .opts button.no{border-color:var(--bad);background:var(--badbg)}
+.q input[type=text]{border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;font-size:16px;width:12em;background:var(--card)}
+.qn{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;margin-right:8px}
+.score{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar{flex:1 1 200px;height:14px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+/* ghi nhớ */
+.anat{font:700 clamp(18px,3.5vw,28px) Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px 2px;align-items:flex-start}
+.anat span{display:flex;flex-direction:column;align-items:center;padding:4px 6px;border-radius:8px}
+.anat em{font:600 13px/1.25 "Segoe UI",Arial,sans-serif;font-style:normal;color:var(--mute);text-align:center;max-width:11em;margin-top:4px}
+.a1{background:#ffe1ef}.a2{background:var(--blue2)}.a3{background:var(--yel2)}.a4{background:#e3f6ea}
+:root[data-theme=dark] .a1{background:#4a2236}:root[data-theme=dark] .a4{background:#123524}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .a1{background:#4a2236}:root:not([data-theme=light]) .a4{background:#123524}}
+ul.tick{padding-left:1.2em}ul.tick li{margin:6px 0}
+@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}label.sl{grid-template-columns:5.5em minmax(0,1fr) 2.6em}.hd svg{width:44px;height:44px}.wag{width:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* khởi động */
+.sort{display:grid;gap:10px}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.job.ok{border-color:var(--ok);background:var(--okbg)}.job.no{border-color:var(--bad);background:var(--badbg)}
+.job .row{gap:6px}.job .btn{min-height:40px;padding:6px 12px;font-size:15px}
+.cmp2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cmp2 pre.code{max-height:250px;overflow:auto}
+.cnt2{font-weight:700;margin:6px 0 0}
+/* hàng ô danh sách */
+.lrow{position:relative;display:flex;flex-wrap:wrap;gap:22px 6px;padding:58px 2px 24px;align-items:flex-end;min-height:132px}
+.cell{min-width:56px;min-height:46px;border-radius:9px;background:var(--yel);border:2px solid #d9a900;color:#1d1a0c;display:grid;place-items:center;font:800 17px Consolas,monospace;position:relative;padding:2px 3px;text-align:center;overflow-wrap:anywhere;line-height:1.1;transition:transform .3s,box-shadow .3s}
+.cell.s{font-size:14px}
+.cell small{position:absolute;bottom:-21px;left:0;right:0;font:700 13px Consolas,monospace;color:var(--mute)}
+.cell.hi{transform:translateY(-4px);box-shadow:0 0 0 4px var(--acc)}
+.cell.chg{animation:pop .6s}
+.cell.ghost{background:transparent;border:2px dashed var(--bad);color:var(--bad)}
+.lname{font:800 18px Consolas,monospace;color:var(--blue);margin:0}
+.lempty{color:var(--mute);font-style:italic;align-self:center}
+.lrow .bot{position:absolute;top:0;width:46px;height:52px;transition:left .45s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.oprow{display:flex;flex-wrap:wrap;gap:8px}
+#dsOps .btn{font-family:Consolas,monospace}
+.num{border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:6.5em;background:var(--card);font-size:16px}
+.log{max-height:230px;overflow:auto}
+.errbox{background:var(--badbg);color:var(--bad);border-radius:12px;padding:10px 14px;font-weight:700;font-family:Consolas,monospace}
+.out.e{color:#ffb4a6}
+.tgt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:700 18px Consolas,monospace;color:var(--acc)}
+.mt{font-size:15px}
+.mt td,.mt th{text-align:left;font-family:inherit}.mt td code{white-space:nowrap}
+#trace td{white-space:nowrap}td.t{color:var(--ok);font-weight:700}td.f{color:var(--bad);font-weight:700}
+@media(max-width:640px){.cmp2{grid-template-columns:minmax(0,1fr)}.job{grid-template-columns:minmax(0,1fr)}.cell{min-width:48px}}
+/* bài 24: xâu kí tự */
+.cell.ch{min-width:40px;font-size:19px}
+.cell.sp{color:#9a7b00;font-weight:600}
+.cell.okc{background:#bfeccf;border-color:var(--ok)}
+.cell.badc{background:#ffd2ca;border-color:var(--bad)}
+.ans{display:flex;flex-wrap:wrap;gap:8px}.ans .btn{font-family:Consolas,monospace}
+.txt.w{width:min(22em,100%)}
+.res{font:800 clamp(20px,3.4vw,28px) Consolas,monospace;margin:4px 0 0;overflow-wrap:anywhere}
+.res .t{color:var(--ok)}.res .f,.res .e{color:var(--bad)}
+.vk{display:grid;gap:8px}
+.vk .job code{font-size:17px}
+@media(max-width:640px){.cell.ch{min-width:34px}}
+.sit{font-size:18px;font-weight:600;margin:0}
+.txt{border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:8em;background:var(--card);font:16px Consolas,monospace}
+.lrow.nob{padding-top:14px;min-height:0}
+.nhung header{padding-top:6px}.nhung .hd{display:none}.nhung nav{margin-top:0}.nhung main{padding-top:16px;padding-bottom:24px}
+/* bài 25: lệnh với xâu */
+.cell.dim{opacity:.35}
+.seg2{display:flex;flex-wrap:wrap;gap:6px}.seg2 .btn{font-family:Consolas,monospace;min-height:40px;padding:6px 12px}
+.seg2 .btn[aria-pressed=true]{background:var(--blue);color:#fff}
+.res small{font:600 15px "Segoe UI",Arial,sans-serif;color:var(--mute)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="py" viewBox="0 0 48 54">
+  <ellipse cx="24" cy="51" rx="14" ry="3" fill="#000" opacity=".18"/>
+  <line x1="24" y1="2" x2="24" y2="9" stroke="#2f6aa6" stroke-width="3"/><circle cx="24" cy="3" r="3" fill="#ff5a36"/>
+  <rect x="6" y="9" width="36" height="26" rx="10" fill="#ffd43b" stroke="#c99a00" stroke-width="2"/>
+  <rect x="11" y="14" width="26" height="15" rx="7" fill="#132033"/>
+  <circle cx="18" cy="21" r="3.2" fill="#7cd4ff"/><circle cx="30" cy="21" r="3.2" fill="#7cd4ff"/>
+  <path d="M19 26q5 3 10 0" stroke="#7cd4ff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <rect x="12" y="35" width="24" height="12" rx="5" fill="#2f6aa6"/><rect x="14" y="38" width="20" height="3" rx="1.5" fill="#fff" opacity=".35"/>
+ </symbol>
+</svg>
+<header>
+ <div class="hd">
+  <svg viewBox="0 0 48 54" aria-hidden="true"><use href="#py"/></svg>
+  <div><h1>Bài 25. Một số lệnh làm việc với xâu kí tự</h1>
+  <p class="sub">Tin học 10 · Chủ đề 5: Giải quyết vấn đề với sự trợ giúp của máy tính</p></div>
+ </div>
+ <nav role="tablist" id="tabs">
+  <button role="tab" data-t="khoi-dong">1. Khởi động</button>
+  <button role="tab" data-t="lenh">2. Lệnh với xâu</button>
+  <button role="tab" data-t="mo-phong">3. Mô phỏng lệnh xâu</button>
+    <button role="tab" data-t="ghi-nho">4. Ghi nhớ</button>
+ </nav>
+</header>
+<main>
+
+<section id="khoi-dong" role="tabpanel">
+ <h2>Robot Py đi tìm “Trường Sơn”</h2>
+ <p class="lead">Bài toán tìm kiếm xâu con trong một xâu là một trong những bài toán hay gặp của tin học. Cho xâu <code>c = "Trường Sơn"</code> và xâu <code>m = "Bước chân trên dải Trường Sơn"</code>. Xâu c có là xâu con của xâu m không? Nếu có thì c nằm ở vị trí nào? (Khởi động, SGK trang 123). Hãy trả lời từng câu hỏi của robot Py.</p>
+ <div class="card stack">
+  <pre class="code" id="kdInit"></pre>
+  <div><p class="lname">m <span style="font:600 15px 'Segoe UI',Arial,sans-serif;color:var(--mute)" id="kdLen"></span></p><div class="lrow" id="kdL"></div></div>
+  <p class="lbl" id="kdNo" style="margin:0"></p>
+  <p class="sit" id="kdQ"></p>
+  <div class="ans" id="kdA"></div>
+  <div class="msg" id="kdMsg" aria-live="polite">Chọn một đáp án.</div>
+  <div><p class="lbl">Các lệnh đã chạy</p><pre class="code log" id="kdLog"></pre></div>
+  <div class="row"><button class="btn" id="kdReset">Làm lại từ đầu</button></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Điều cần nhớ</h3>
+  <p style="margin:0"><code>c in m</code> chỉ cho biết <b>có hay không</b> (True/False). Muốn biết <b>vị trí</b> thì dùng <code>m.find(c)</code>: kết quả là chỉ số đầu tiên tìm thấy, hoặc <b>−1</b> nếu không có. Chuyển sang thẻ <b>2. Lệnh với xâu</b> để tự tay thử thêm <code>split()</code> và <code>join()</code>.</p>
+ </div>
+</section>
+
+<section id="lenh" role="tabpanel" hidden>
+ <h2>Khám phá các lệnh làm việc với xâu</h2>
+ <p class="lead">Gõ xâu của em hoặc chọn nhanh ví dụ trong SGK, rồi quan sát kết quả của từng lệnh thay đổi ngay trên hàng ô kí tự.</p>
+ <div class="card stack">
+  <h3>Tìm xâu con: <code>in</code> và <code>find()</code> (Hoạt động 1, trang 123)</h3>
+  <div class="row"><span style="font-weight:600">Xâu mẹ s</span><input class="txt w" type="text" id="fS" aria-label="xâu mẹ s" spellcheck="false"><span style="font-weight:600">Xâu con</span><input class="txt" type="text" id="fT" aria-label="xâu con cần tìm" spellcheck="false"></div>
+  <div class="row"><span style="font-weight:600">Chọn nhanh:</span><div class="oprow" id="fPre"></div></div>
+  <pre class="code" id="fCode"></pre>
+  <div><p class="lname">s <span style="font:600 15px 'Segoe UI',Arial,sans-serif;color:var(--mute)" id="fLen"></span></p><div class="lrow" id="fL"></div></div>
+  <label class="sl"><span>start</span><input type="range" id="fSt" min="0" max="10" value="0"><span class="val" id="fStv">0</span></label>
+  <p class="res" id="fRes"></p>
+  <div class="msg" id="fMsg" aria-live="polite"></div>
+ </div>
+ <div class="card stack" style="margin-top:16px">
+  <h3>Tách và nối: <code>split()</code> và <code>join()</code> (Hoạt động 1 mục 2, trang 124)</h3>
+  <div class="row"><span style="font-weight:600">Xâu s</span><input class="txt w" type="text" id="jS" aria-label="xâu s" spellcheck="false"></div>
+  <div class="row"><span style="font-weight:600">Chọn nhanh:</span><div class="oprow" id="jPre"></div></div>
+  <div class="row"><span style="font-weight:600">Tách:</span><div class="seg2" id="jSp"></div></div>
+  <div class="row"><span style="font-weight:600">Nối:</span><div class="seg2" id="jJn"></div></div>
+  <pre class="code" id="jCode"></pre>
+  <div><p class="lname">s</p><div class="lrow nob" id="jL1"></div></div>
+  <div><p class="lname">A <span style="font:600 15px 'Segoe UI',Arial,sans-serif;color:var(--mute)" id="jLen"></span></p><div class="lrow nob" id="jL2"></div></div>
+  <div><p class="lname">kq</p><div class="lrow nob" id="jL3"></div></div>
+  <div class="msg" id="jMsg" aria-live="polite"></div>
+ </div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card stack">
+   <h3><code>in</code> hay <code>find()</code>?</h3>
+   <div class="scroll"><table class="mt">
+    <thead><tr><th></th><th><code>c in m</code></th><th><code>m.find(c)</code></th></tr></thead>
+    <tbody>
+     <tr><td>Trả lời câu hỏi</td><td>c <b>có</b> trong m không?</td><td>c nằm <b>ở đâu</b> trong m?</td></tr>
+     <tr><td>Khi tìm thấy</td><td><code>True</code></td><td>chỉ số đầu tiên, ví dụ <code>19</code></td></tr>
+     <tr><td>Khi không thấy</td><td><code>False</code></td><td><code>-1</code> (không báo lỗi)</td></tr>
+     <tr><td>Tìm từ giữa xâu</td><td>không được</td><td><code>m.find(c, start)</code></td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="card stack">
+   <h3><code>split()</code> khác <code>split(" ")</code> thế nào?</h3>
+   <p style="margin:0"><code>s.split()</code> (không có tham số) tách theo <b>các dấu cách</b>, bỏ qua dấu cách thừa ở đầu, cuối và giữa các từ. Còn <code>s.split(" ")</code> cắt tại <b>từng</b> dấu cách, nên có thể sinh ra các xâu rỗng <code>''</code>:</p>
+   <pre class="code" id="spCmp"></pre>
+  </div>
+ </div>
+</section>
+
+<section id="mo-phong" role="tabpanel" hidden>
+ <h2>Xem máy tính chạy các lệnh với xâu từng bước</h2>
+ <p class="lead">Các ví dụ lấy theo SGK Tin học 10 (Kết nối tri thức), xếp từ dễ đến khó theo 4 mức. Học lần lượt từ Mức 1. Với mỗi ví dụ: đọc yêu cầu, <b>tự dự đoán kết quả</b>, rồi bấm <b>Bước tiếp</b> (hoặc phím →) để xem máy chạy. Robot Py đứng trên kí tự hoặc phần tử đang được xét.</p>
+ <div class="levels" id="levels"></div>
+ <div class="sim">
+  <div class="stack">
+   <div class="card stack">
+    <div class="task" id="smTask"></div>
+    <label class="sl" id="smNw"><span id="smNl">Số kí tự</span><input type="range" id="smN" min="1" max="8" value="5"><span class="val" id="smNv">5</span></label>
+    <div class="cw"><pre class="code" id="smCode"></pre><div class="cover" id="smCover" hidden><b>Em hãy tự viết chương trình vào vở hoặc vào Python trước.</b><span>Sau đó bấm nút dưới đây để xem chương trình mẫu và đối chiếu.</span><div><button class="btn y" id="smShow">Xem chương trình mẫu</button></div></div></div>
+    <div class="ctrl">
+     <button class="btn" id="smReset" title="Chạy lại từ đầu">⟲ Đầu</button>
+     <button class="btn" id="smPrev">◀ Lùi</button>
+     <button class="btn pri" id="smNext">Bước tiếp ▶</button>
+     <button class="btn y" id="smAuto">▶ Tự chạy</button>
+    </div>
+    <label class="sl"><span>Tốc độ</span><input type="range" id="smSp" min="1" max="5" value="3"><span class="val" id="smSpv">3</span></label>
+    <p class="lbl" id="smStep" style="margin:0"></p>
+   </div>
+   <div class="msg" id="smMsg" aria-live="polite"></div>
+  </div>
+  <div class="stack">
+   <div class="card"><p class="lbl">Xâu và danh sách trong bộ nhớ</p><div id="lists"></div></div>
+   <div class="card"><p class="lbl">Các biến khác</p><div class="vars" id="vars"></div></div>
+   <div><p class="lbl">Màn hình kết quả</p><div class="out" id="out"></div></div>
+   <div class="card"><p class="lbl" id="trLbl">Bảng theo dõi</p><div class="scroll" style="max-height:340px;overflow:auto"><table id="trace"></table></div></div>
+  </div>
+ </div>
+</section>
+<section id="ghi-nho" role="tabpanel" hidden>
+ <h2>Kiến thức trọng tâm</h2>
+ <p class="lead">Ghi lại vào vở những điều dưới đây.</p>
+ <div class="card">
+  <h3>Tìm vị trí xâu con</h3>
+  <div class="anat" style="margin:10px 0 4px">
+   <span class="a2">s<em>xâu mẹ</em></span><span>.find(</span><span class="a3">sub<em>xâu con cần tìm</em></span><span>,&nbsp;</span><span class="a1">start<em>tìm từ chỉ số này (có thể bỏ, khi đó tìm từ 0)</em></span><span>)</span><span>&nbsp;→&nbsp;</span><span class="a4">19<em>chỉ số đầu tiên tìm thấy; −1 nếu không có</em></span>
+  </div>
+  <pre class="code" id="gnC" style="margin-top:10px"></pre>
+  <div class="lrow" id="gnL" style="padding-top:20px"></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Tách xâu và nối danh sách</h3>
+  <pre class="code" id="gnC2"></pre>
+  <div class="lrow nob" id="gnL2"></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Các lệnh thường dùng với xâu</h3>
+  <div class="scroll"><table class="mt">
+   <thead><tr><th>Lệnh</th><th>Ý nghĩa</th></tr></thead>
+   <tbody>
+    <tr><td><code>s1 in s2</code></td><td>True nếu s1 là xâu con của s2, ngược lại False.</td></tr>
+    <tr><td><code>s.find(sub)</code></td><td>Vị trí (chỉ số) đầu tiên sub xuất hiện trong s; không có thì trả về <b>−1</b>.</td></tr>
+    <tr><td><code>s.find(sub, start)</code></td><td>Như trên nhưng bắt đầu tìm từ chỉ số start.</td></tr>
+    <tr><td><code>s.split()</code></td><td>Tách s thành <b>danh sách các từ</b> (theo dấu cách, bỏ qua dấu cách thừa).</td></tr>
+    <tr><td><code>s.split(",")</code></td><td>Tách s tại mỗi dấu phẩy (hoặc kí tự phân cách khác đặt trong ngoặc).</td></tr>
+    <tr><td><code>" ".join(A)</code></td><td>Nối các xâu trong danh sách A thành một xâu, xen giữa là xâu đứng trước <code>.join</code>.</td></tr>
+   </tbody></table></div>
+ </div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card"><h3>Ghi nhớ</h3><ul class="tick">
+   <li><code>in</code> trả lời “có không?”, <code>find()</code> trả lời “ở đâu?”.</li>
+   <li><code>find()</code> chỉ cho vị trí <b>đầu tiên</b>; muốn tìm tiếp thì tìm lại từ <code>vị trí + 1</code>.</li>
+   <li><code>split()</code> biến <b>xâu → danh sách</b>; <code>join()</code> biến <b>danh sách → xâu</b>.</li>
+   <li>Nhập nhiều số trên một dòng: <code>A = input().split()</code> rồi đổi từng phần tử bằng <code>int()</code> hoặc <code>float()</code>.</li>
+  </ul></div>
+  <div class="card"><h3>Lỗi hay gặp</h3><ul class="tick">
+   <li>Tưởng <code>find()</code> báo lỗi khi không thấy: thực ra nó trả về <code>-1</code>.</li>
+   <li>Quên đổi kiểu: <code>"2" + "3"</code> là <code>"23"</code>; phải dùng <code>int("2") + int("3")</code>.</li>
+   <li>Viết <code>A.join(" ")</code>: sai thứ tự. Đúng là <code>" ".join(A)</code>.</li>
+   <li><code>join()</code> chỉ nối được các <b>xâu</b>: <code>" ".join([1, 2])</code> báo lỗi TypeError.</li>
+   <li>Dùng <code>split(" ")</code> khi có dấu cách thừa sẽ sinh ra xâu rỗng <code>''</code>.</li>
+  </ul></div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hl(src){
+  const re=/('[^']*'|"[^"]*")|(#.*$)|\b(for|in|if|else|not|and|or|while|True|False|del)\b|\b(range|print|len|append|int|float|str|input|find|split|join)\b|\b(\d+)\b/g;
+  let o='',last=0,m;
+  while((m=re.exec(src))){o+=esc(src.slice(last,m.index));const t=esc(m[0]);
+    o+=m[1]?`<span class="st">${t}</span>`:m[2]?`<span class="cm">${t}</span>`:m[3]?`<span class="kw">${t}</span>`:m[4]?`<span class="fn">${t}</span>`:`<span class="nu">${t}</span>`;last=re.lastIndex}
+  return o+esc(src.slice(last));
+}
+const codeHTML=(lines,on=-1)=>lines.map((l,i)=>`<span class="ln${i===on?' on':''}" data-n="${i+1}">${hl(l)||' '}</span>`).join('');
+// Giá trị Python: rp = cách Python viết giá trị khi in danh sách (repr), ps = cách print in ra, py = cách viết trong mã lệnh.
+// Số thực Python (float) in ra luôn có phần thập phân, ví dụ 10.0
+class F{constructor(v){this.v=v}}
+const fF=v=>Number.isInteger(v)?v.toFixed(1):String(v);
+const rp=x=>x instanceof F?fF(x.v):Array.isArray(x)?'['+x.map(rp).join(', ')+']':typeof x==='string'?`'${x}'`:x===true?'True':x===false?'False':String(x);
+const ps=x=>typeof x==='string'?x:rp(x);
+const py=x=>typeof x==='string'?`"${x}"`:Array.isArray(x)?'['+x.map(py).join(', ')+']':rp(x);
+const NFC=s=>String(s).normalize('NFC');
+const inR=(r,i)=>r!=null&&(Array.isArray(r)?i>=r[0]&&i<r[1]:i===r);
+// Hàng ô của danh sách (mỗi ô một phần tử, viết như trong mã lệnh).
+function cells(a,o={}){
+  if(!a.length)return '<span class="lempty">[] — danh sách rỗng, chưa có phần tử nào</span>';
+  return a.map((x,i)=>{const t=py(x);return `<div class="cell${t.length>3?' s':''}${inR(o.hi,i)?' hi':''}${inR(o.chg,i)?' chg':''}${inR(o.ok,i)?' okc':''}" data-i="${i}">${esc(t)}<small>${i}</small></div>`}).join('');
+}
+// Hàng ô của xâu (mỗi ô một kí tự; dấu cách hiện là ␣).
+function chars(s,o={}){
+  s=[...s];
+  if(!s.length)return '<span class="lempty">"" — xâu rỗng, chưa có kí tự nào</span>';
+  return s.map((c,i)=>`<div class="cell ch${c===' '?' sp':''}${inR(o.hi,i)?' hi':''}${inR(o.ok,i)?' okc':''}${inR(o.bad,i)?' badc':''}${inR(o.chg,i)?' chg':''}${inR(o.dim,i)?' dim':''}" data-i="${i}" title="${c===' '?'dấu cách':esc(c)}">${c===' '?'␣':esc(c)}<small>${i}</small></div>`).join('');
+}
+function placeBotIn(row){
+  const b=row.querySelector('.bot'),c=row.querySelector('.cell.hi');if(!b)return;
+  b.style.display=c?'':'none';if(c)b.style.left=(c.offsetLeft+c.offsetWidth/2-23)+'px';
+}
+const BOT='<svg class="bot" viewBox="0 0 48 54" aria-hidden="true"><use href="#py"/></svg>';
+const lenOf=s=>[...s].length, at=(s,i)=>[...s][i];
+
+/* ---------- Tabs ---------- */
+const TABS=$$('#tabs button');
+function show(id){
+  if(!TABS.some(b=>b.dataset.t===id))id='khoi-dong';
+  TABS.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));
+  $$('main>section').forEach(s=>s.hidden=s.id!==id);
+  requestAnimationFrame(()=>$$('.lrow').forEach(placeBotIn));
+}
+TABS.forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.t);show(b.dataset.t)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+/* ---------- 1. Khởi động: tìm "Trường Sơn" ---------- */
+const KM='Bước chân trên dải Trường Sơn',KC='Trường Sơn';
+const KQ=[
+ {q:'Xâu c có là xâu con của xâu m không? Tức là c in m cho kết quả gì?',o:['True','False','Lỗi'],a:'True',c:'print(c in m)   # → True',m:'c in m → True: 10 kí tự "Trường Sơn" đứng liền nhau, đúng thứ tự ở cuối xâu m (các ô xanh).',hi:[19,29]},
+ {q:'c bắt đầu ở chỉ số nào của m? Tức là m.find(c) bằng bao nhiêu?',o:['18','19','20','21'],a:'19',c:'print(m.find(c))   # → 19',m:'m.find(c) = 19: chữ "T" đầu tiên của c nằm ở ô có chỉ số 19 (đếm từ 0, đếm cả dấu cách).',hi:[19,29]},
+ {q:'m.find("Hà Nội") cho kết quả gì?',o:['0','-1','29','Lỗi'],a:'-1',c:'print(m.find("Hà Nội"))   # → -1',m:'Không tìm thấy thì find() trả về −1, không báo lỗi. Vì chỉ số luôn ≥ 0 nên −1 có nghĩa là “không có”.'},
+ {q:'m.find("r") cho kết quả gì?',o:['11','20','2','-1'],a:'11',c:'print(m.find("r"))   # → 11',m:'Chữ "r" có ở hai chỗ (chỉ số 11 trong “trên” và 20 trong “Trường”), nhưng find() chỉ trả về vị trí ĐẦU TIÊN: 11.',hi:11},
+ {q:'Còn m.find("r", 12) thì sao?',o:['11','12','20','-1'],a:'20',c:'print(m.find("r", 12))   # → 20',m:'Tham số thứ hai 12 là vị trí BẮT ĐẦU tìm: bỏ qua các ô 0–11 (mờ đi), gặp chữ "r" của “Trường” ở chỉ số 20.',hi:20,dim:[0,12]}
+];
+let kdI,kdLog,kdHi,kdDim;
+function kdInit(){kdI=0;kdLog=[];kdHi=null;kdDim=null;$('#kdMsg').textContent='Chọn một đáp án.';kdDraw()}
+function kdDraw(){
+  $('#kdInit').innerHTML=codeHTML([`m = ${py(KM)}`,`c = ${py(KC)}`]);
+  $('#kdLen').textContent=`len(m) = ${lenOf(KM)}`;
+  $('#kdL').innerHTML=chars(KM,{hi:kdHi,ok:Array.isArray(kdHi)?kdHi:null,dim:kdDim})+BOT;requestAnimationFrame(()=>placeBotIn($('#kdL')));
+  const done=kdI>=KQ.length;
+  $('#kdNo').textContent=done?'Hoàn thành!':`Câu ${kdI+1}/${KQ.length}`;
+  $('#kdQ').textContent=done?'Em đã biết cách kiểm tra xâu con và tìm vị trí của xâu con.':KQ[kdI].q;
+  $('#kdA').innerHTML=done?'':KQ[kdI].o.map(o=>`<button class="btn" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+  $$('#kdA button').forEach(b=>b.onclick=()=>kdPick(b.dataset.o));
+  $('#kdLog').innerHTML=kdLog.length?codeHTML(kdLog,kdLog.length-1):'<span class="ln" data-n=" ">  # (chưa có lệnh nào)</span>';$('#kdLog').scrollTop=1e6;
+}
+function kdPick(o){
+  const q=KQ[kdI];
+  if(o!==q.a){$('#kdMsg').innerHTML=`<span class="err">Chưa đúng.</span> Gợi ý: đếm chỉ số từ 0, đếm cả dấu cách (ô ␣). Nếu không tìm thấy, find() trả về −1. Thử lại nhé.`;return}
+  kdLog.push(q.c);kdHi=q.hi??null;kdDim=q.dim??null;kdI++;
+  $('#kdMsg').innerHTML='Chính xác! '+esc(q.m)+(kdI>=KQ.length?' <b>Trả lời Khởi động: c là xâu con của m, bắt đầu ở vị trí (chỉ số) 19.</b>':'');
+  kdDraw();
+}
+$('#kdReset').onclick=kdInit;kdInit();
+
+/* ---------- 2. Lệnh với xâu ---------- */
+// Python s.find(t, start) trên mảng kí tự (đếm theo kí tự Unicode).
+function findAt(s,t,st=0){const S=[...s],T=[...t];for(let j=st;j+T.length<=S.length;j++){if(T.every((c,k)=>S[j+k]===c))return j}return -1}
+// Python s.split() / s.split(sep): trả về [các phần, vị trí bắt đầu của từng phần].
+function splitPy(s,sep){
+  const S=[...s],A=[],P=[];
+  if(sep==null){let i=0;while(i<S.length){while(i<S.length&&/\s/.test(S[i]))i++;if(i>=S.length)break;const b=i;while(i<S.length&&!/\s/.test(S[i]))i++;A.push(S.slice(b,i).join(''));P.push(b)}return[A,P]}
+  const T=[...sep];let b=0;for(let j=0;j+T.length<=S.length;){if(T.every((c,k)=>S[j+k]===c)){A.push(S.slice(b,j).join(''));P.push(b);j+=T.length;b=j}else j++}
+  A.push(S.slice(b).join(''));P.push(b);return[A,P]}
+const FP=[{n:'Khởi động',s:KM,t:KC,st:0},{n:'Câu hỏi 1 · tr.124',s:'001100',t:'010',st:0},{n:'Câu hỏi 2 · tr.124',s:'abcdabcd',t:'ab',st:4},{n:'Không tìm thấy',s:KM,t:'Hà Nội',st:0}];
+$('#fPre').innerHTML=FP.map((p,j)=>`<button class="btn" data-j="${j}">${esc(p.n)}</button>`).join('');
+$$('#fPre button').forEach(b=>b.onclick=()=>{const p=FP[+b.dataset.j];$('#fS').value=p.s;$('#fT').value=p.t;$('#fSt').value=p.st;fDraw()});
+function fDraw(){
+  const s=NFC($('#fS').value),t=NFC($('#fT').value),n=lenOf(s),m=lenOf(t),sl=$('#fSt');sl.max=n;const st=Math.min(+sl.value,n);sl.value=st;$('#fStv').textContent=st;
+  const p=findAt(s,t,st),inn=findAt(s,t,0)>=0;
+  $('#fCode').innerHTML=codeHTML([`s = ${py(s)}`,`print(${py(t)} in s)`,`print(s.find(${py(t)}${st?`, ${st}`:''}))`]);
+  $('#fLen').textContent=`len(s) = ${n}`;
+  $('#fL').innerHTML=chars(s,{dim:st?[0,st]:null,hi:p>=0?(m?[p,p+m]:p):null,ok:p>=0&&m?[p,p+m]:null})+BOT;requestAnimationFrame(()=>placeBotIn($('#fL')));
+  $('#fRes').innerHTML=`${esc(py(t))} in s → <span class="${inn?'t':'f'}">${inn?'True':'False'}</span><br>s.find(${esc(py(t))}${st?`, ${st}`:''}) → <span class="${p>=0?'t':'f'}">${p}</span>`;
+  $('#fMsg').innerHTML=(st?`Bắt đầu tìm từ chỉ số ${st}: các ô 0 … ${st-1} bị bỏ qua (mờ đi). `:'')+
+   (p>=0?`${esc(py(t))} xuất hiện đầu tiên ở chỉ số <b>${p}</b> (các ô xanh).`:
+    inn?`<b>Không thấy từ chỉ số ${st} trở đi</b> nên find() trả về −1, dù ${esc(py(t))} vẫn có trong s (ở trước vị trí start).`:
+    `Trong s không có chỗ nào chứa ${esc(py(t))} (các kí tự liền nhau, đúng thứ tự), nên <code>in</code> cho False và find() trả về −1.`)+' Kéo thanh <b>start</b> để đổi vị trí bắt đầu tìm.';
+}
+$('#fS').oninput=fDraw;$('#fT').oninput=fDraw;$('#fSt').oninput=fDraw;
+$('#fS').value=KM;$('#fT').value=KC;fDraw();
+// split / join
+const SPS=[[null,'split()'],[' ','split(" ")'],[',','split(",")'],['-','split("-")']],JNS=[' ','','-',', '];
+const JP=[{n:'Câu hỏi · tr.125',s:'gà,vịt,chó,lợn,ngựa,cá',sp:2,jn:0},{n:'Nhiều dấu cách',s:'  Tin   học  10 ',sp:0,jn:0},{n:'Họ tên',s:'Nguyễn Văn An',sp:0,jn:2},{n:'Ngày tháng',s:'20-11-2026',sp:3,jn:3}];
+let jSp=2,jJn=0;
+$('#jPre').innerHTML=JP.map((p,j)=>`<button class="btn" data-j="${j}">${esc(p.n)}</button>`).join('');
+$$('#jPre button').forEach(b=>b.onclick=()=>{const p=JP[+b.dataset.j];$('#jS').value=p.s;jSp=p.sp;jJn=p.jn;jDraw()});
+$('#jSp').innerHTML=SPS.map((x,j)=>`<button class="btn" data-j="${j}">s.${esc(x[1])}</button>`).join('');
+$('#jJn').innerHTML=JNS.map((x,j)=>`<button class="btn" data-j="${j}">${esc(py(x))}.join(A)</button>`).join('');
+$$('#jSp button').forEach(b=>b.onclick=()=>{jSp=+b.dataset.j;jDraw()});
+$$('#jJn button').forEach(b=>b.onclick=()=>{jJn=+b.dataset.j;jDraw()});
+function jDraw(){
+  const s=NFC($('#jS').value),[A]=splitPy(s,SPS[jSp][0]),sep=JNS[jJn],kq=A.join(sep);
+  $$('#jSp button').forEach((b,j)=>b.setAttribute('aria-pressed',j===jSp));$$('#jJn button').forEach((b,j)=>b.setAttribute('aria-pressed',j===jJn));
+  $('#jCode').innerHTML=codeHTML([`s = ${py(s)}`,`A = s.${SPS[jSp][1]}`,`kq = ${py(sep)}.join(A)`,'print(A)','print(kq)']);
+  $('#jL1').innerHTML=chars(s);$('#jL2').innerHTML=cells(A);$('#jL3').innerHTML=chars(kq);$('#jLen').textContent=`len(A) = ${A.length}`;
+  const em=A.filter(x=>x==='').length;
+  $('#jMsg').innerHTML=`<b>split</b> cắt xâu s thành danh sách A gồm ${A.length} xâu${em?`, trong đó có <span class="err">${em} xâu rỗng ''</span> do các kí tự phân cách đứng sát nhau hoặc ở đầu/cuối xâu. Thử chọn s.split() để bỏ chúng`:''}. <b>join</b> nối các phần tử của A thành xâu kq, xen giữa mỗi hai phần tử là ${sep?`xâu ${esc(py(sep))}`:'xâu rỗng "" (dính liền nhau)'}.`;
+}
+$('#jS').oninput=jDraw;$('#jS').value=JP[0].s;jDraw();
+$('#spCmp').innerHTML=codeHTML(['s = "  Tin   học  10 "','print(s.split())','# → [\'Tin\', \'học\', \'10\']','print(s.split(" "))','# → [\'\', \'\', \'Tin\', \'\', \'\', \'học\', \'\', \'10\', \'\']']);
+
+/* ---------- 3. Mô phỏng ---------- */
+const LV={1:'Mức 1 · Nhận biết',2:'Mức 2 · Thông hiểu',3:'Mức 3 · Vận dụng',4:'Mức 4 · Vận dụng cao',0:'Thử thêm (ngoài SGK)'};
+const SPX=['Hà Nội là thủ đô','  Tin   học  10 ','Python'],JNX=[' ','-',''];
+const LT1=['2 3.5 4 10','5 7 -2','1.5 2.25 0.25'],LT2=['Nguyễn Văn An','Trần Thị Thu Hà','Lê   Minh  Khoa'],VD1=['12 18','48 36','17 5'];
+const HS=['Nguyễn Thu Hương','Trần Văn An','Lê Hương Giang','Phạm Minh Hà','Đỗ Mai Hương','Vũ Hoàng Nam'];
+const PROGS=[
+ {id:'kd',lv:1,src:'Khởi động · trang 123',name:'c có là xâu con của m? Ở vị trí nào?',tr:[['j','Thử từ chỉ số'],['t','Đoạn của m'],['k','Khớp?']],
+  task:'Cho c = "Trường Sơn", m = "Bước chân trên dải Trường Sơn". c có là xâu con của m không? Nếu có, c nằm ở vị trí nào trong m? Dự đoán trước rồi chạy để kiểm chứng.',
+  code:()=>[`m = ${py(KM)}`,`c = ${py(KC)}`,'print(c in m)','print(m.find(c))'],
+  run(R){R.set('m',KM);R.step(0,'Tạo xâu m có 29 kí tự (tính cả dấu cách).');R.set('c',KC);R.step(1,'Tạo xâu c có 10 kí tự.');
+   const r=R.sub(2,KC,'m',KM);R.print(r);R.step(2,'c in m → True: c là xâu con của m.',{hi:{m:[19,29]},ok:{m:[19,29]}});
+   R.print(19);R.step(3,'m.find(c) dò giống hệt như trên nhưng trả về VỊ TRÍ tìm thấy đầu tiên: 19.',{hi:{m:[19,29]},ok:{m:[19,29]}})}},
+ {id:'ch1',lv:1,src:'Câu hỏi 1, mục 1 · trang 124',name:'"010" in "001100" đúng hay sai?',tr:[['j','Thử từ chỉ số'],['t','Đoạn của s'],['k','Khớp?']],
+  task:'Biểu thức lôgic "010" in "001100" là đúng hay sai? Máy đặt xâu "010" lần lượt dưới từng vị trí của xâu "001100" để so sánh.',
+  code:()=>['s = "001100"','print("010" in s)'],
+  run(R){R.set('s','001100');R.step(0,'Đặt xâu "001100" vào biến s để dễ quan sát.');R.set('xâu cần tìm','010');R.step(1,'Xâu cần tìm "010" có 3 kí tự.');
+   const r=R.sub(1,'010','s','001100');R.print(r);R.step(1,'"010" in "001100" → False: biểu thức SAI vì không có 3 kí tự 0, 1, 0 nào đứng liền nhau trong "001100".')}},
+ {id:'ch2',lv:1,src:'Câu hỏi 2, mục 1 · trang 124',name:'find() tìm từ vị trí start',nl:'start',min:0,max:8,n:4,tr:[['j','Thử từ chỉ số'],['t','Đoạn của s'],['k','Khớp?']],
+  task:'Lệnh s.find("ab", start) trả lại giá trị gì? Máy bắt đầu dò từ chỉ số start, bỏ qua các kí tự đứng trước. Kéo thanh trượt để đổi start (SGK hỏi với start = 4).',
+  code:n=>['s = "abcdabcd"',`print(s.find("ab", ${n}))`],
+  run(R,n){R.set('s','abcdabcd');R.step(0,'Tạo xâu s có 8 kí tự: "ab" xuất hiện ở chỉ số 0 và 4.');
+   const k=R.find(1,'ab','s','abcdabcd',n);R.print(k);R.step(1,k>=0?`s.find("ab", ${n}) = ${k}.`:`s.find("ab", ${n}) = −1: từ chỉ số ${n} trở đi không còn "ab".`,{hi:{s:k>=0?[k,k+2]:undefined},ok:{s:k>=0?[k,k+2]:undefined},dim:{s:n?[0,n]:undefined}})}},
+ {id:'spl',lv:2,src:'Hoạt động 1, mục 2 · trang 124',name:'split(): tách xâu thành danh sách',nl:'Xâu thử số',min:1,max:3,n:1,tr:[['k','Chỉ số trong A'],['w','Phần tách được']],
+  task:'Lệnh s.split() tách xâu s thành danh sách các từ (các đoạn ngăn cách bởi dấu cách). Danh sách A có bao nhiêu phần tử? Kéo thanh trượt để thử xâu có dấu cách thừa.',
+  code:n=>[`s = ${py(SPX[n-1])}`,'A = s.split()','print(A)','print(len(A))'],
+  run(R,n){const s=SPX[n-1];R.set('s',s);R.step(0,`Tạo xâu s có ${lenOf(s)} kí tự.`);const A=R.split(1,'s',s,null,'A');R.print(A);R.step(2,`In danh sách ${rp(A)}.`);R.print(A.length);R.step(3,`len(A) = ${A.length}.`)}},
+ {id:'join',lv:2,src:'Hoạt động 1, mục 2 · trang 124',name:'join(): nối danh sách thành xâu',nl:'Xâu nối số',min:1,max:3,n:1,tr:[['k','i'],['x','A[i]'],['kq','s']],
+  task:'Lệnh "xâu nối".join(A) nối các xâu trong danh sách A thành một xâu, xen giữa mỗi hai phần tử là "xâu nối". Kéo thanh trượt để đổi xâu nối: " ", "-" và xâu rỗng "".',
+  code:n=>['A = ["Tin", "học", "10"]',`s = ${py(JNX[n-1])}.join(A)`,'print(s)'],
+  run(R,n){const A=['Tin','học','10'];R.set('A',A);R.step(0,'Danh sách A gồm 3 xâu.');const s=R.join(1,JNX[n-1],'A',A,'s');R.print(s);R.step(2,`In ${s}.`)}},
+ {id:'ch3',lv:2,src:'Câu hỏi, mục 2 · trang 125',name:'Thay dấu phẩy bằng dấu cách',tr:[['k','Bước'],['w','Phần tử'],['kq','s2']],
+  task:'Cho xâu "gà,vịt,chó,lợn,ngựa,cá". Trình bày cách xoá các dấu "," và thay bằng dấu " " trong xâu này. Ý tưởng: tách theo dấu phẩy, rồi nối lại bằng dấu cách.',
+  code:()=>['s = "gà,vịt,chó,lợn,ngựa,cá"','A = s.split(",")','s2 = " ".join(A)','print(s2)'],
+  run(R){const s='gà,vịt,chó,lợn,ngựa,cá';R.set('s',s);R.step(0,'Tạo xâu s.');const A=R.split(1,'s',s,',','A',{row:k=>({k:'tách',w:py(A0[k])})});const k=R.join(2,' ','A',A,'s2',{row:(i,kq)=>({k:'nối',w:py(A[i]),kq:py(kq)})});R.print(k);R.step(3,`In ${k}: các dấu phẩy đã được thay bằng dấu cách.`)}},
+ {id:'lt1',lv:3,src:'Luyện tập 1 · trang 126',name:'Tổng các số nhập trên một dòng',hide:1,nl:'Dữ liệu thử số',min:1,max:3,n:1,box:['x'],tr:[['x','x'],['f','float(x)'],['t','t']],
+  task:'Viết chương trình nhập nhiều số (số nguyên hoặc số thực) từ bàn phím, các số cách nhau bởi dấu cách. Sau đó in ra màn hình tổng các số đã nhập. (Dữ liệu nhập do máy gõ sẵn; kéo thanh trượt để đổi.)',
+  code:()=>['s = input("Nhập các số: ")','A = s.split()','t = 0','for x in A:','    t = t + float(x)','print("Tổng:", t)'],
+  run(R,n){const s=LT1[n-1];R.out=`Nhập các số: ${s}\n`;R.set('s',s);R.step(0,`Em gõ ${s} rồi Enter: s là một XÂU, chưa phải các số.`);
+   const A=R.split(1,'s',s,null,'A',{row:()=>null});let t=0;R.set('t',t);R.step(2,'t = 0.');
+   R.forX(3,'A',A,'x',(x,i)=>{t+=+x;R.set('t',new F(t));R.row({x:py(x),f:fF(+x),t:fF(t)});R.step(4,`float(${py(x)}) = ${fF(+x)} là số; cộng vào t: t = ${fF(t)}.`,{hi:{A:i}})});
+   R.print(`Tổng: ${fF(t)}`);R.step(5,`In tổng ${fF(t)}.`)}},
+ {id:'lt2',lv:3,src:'Luyện tập 2 · trang 126',name:'Tách tên và họ đệm',hide:1,nl:'Họ tên thử số',min:1,max:3,n:1,box:['ten'],tr:[['k','i'],['x','A[i]'],['kq','hodem']],
+  task:'Viết chương trình nhập họ tên đầy đủ của người dùng, sau đó in thông báo tên và họ đệm của người đó. Gợi ý: tên là từ CUỐI CÙNG. (Dữ liệu nhập do máy gõ sẵn; kéo thanh trượt để đổi.)',
+  code:()=>['s = input("Nhập họ tên: ")','A = s.split()','ten = A[len(A) - 1]','del A[len(A) - 1]','hodem = " ".join(A)','print("Tên:", ten)','print("Họ đệm:", hodem)'],
+  run(R,n){const s=LT2[n-1];R.out=`Nhập họ tên: ${s}\n`;R.set('s',s);R.step(0,`Em gõ "${s}".`);
+   const A=R.split(1,'s',s,null,'A',{row:()=>null}),L=A.length,ten=A[L-1];R.set('ten',ten);R.step(2,`len(A) − 1 = ${L-1}: phần tử cuối A[${L-1}] = ${py(ten)} là tên.`,{hi:{A:L-1}});
+   A.pop();R.set('A',A);R.step(3,`Xoá phần tử cuối khỏi A, còn lại họ và tên đệm: ${rp(A)}.`);
+   const h=R.join(4,' ','A',A,'hodem');R.print(`Tên: ${ten}`);R.step(5,'In tên.');R.print(`Họ đệm: ${h}`);R.step(6,'In họ đệm.')}},
+ {id:'vd1',lv:3,src:'Vận dụng 1 · trang 126',name:'ƯCLN của hai số nhập trên một dòng',hide:1,nl:'Dữ liệu thử số',min:1,max:3,n:1,tr:[['a','a'],['b','b'],['r','r = a % b']],
+  task:'Viết chương trình nhập hai số tự nhiên từ bàn phím, cách nhau bởi dấu cách, và đưa ra kết quả ƯCLN của hai số này (dùng thuật toán Euclid: thay (a, b) bằng (b, a % b) cho đến khi b = 0).',
+  code:()=>['s = input("Nhập hai số: ")','A = s.split()','a = int(A[0])','b = int(A[1])','while b != 0:','    r = a % b','    a = b','    b = r','print("ƯCLN:", a)'],
+  run(R,n){const s=VD1[n-1];R.out=`Nhập hai số: ${s}\n`;R.set('s',s);R.step(0,`Em gõ "${s}".`);const A=R.split(1,'s',s,null,'A',{row:()=>null});
+   let a=+A[0],b=+A[1];R.set('a',a);R.step(2,`A[0] = ${py(A[0])} là xâu; int() đổi thành số ${a}.`,{hi:{A:0}});R.set('b',b);R.step(3,`b = int(${py(A[1])}) = ${b}.`,{hi:{A:1}});
+   while(b!==0){R.step(4,`b != 0? ${b} != 0 → ĐÚNG, thực hiện thân lặp.`);const r=a%b;R.set('r',r);R.row({a,b,r});R.step(5,`r = ${a} % ${b} = ${r}.`);a=b;R.set('a',a);R.step(6,`a = b = ${a}.`);b=r;R.set('b',b);R.step(7,`b = r = ${b}.`)}
+   R.step(4,'b != 0? 0 != 0 → SAI, thoát vòng lặp.');R.print(`ƯCLN: ${a}`);R.step(8,`ƯCLN là a = ${a}.`)}},
+ {id:'vd2',lv:4,src:'Vận dụng 2 · trang 126',name:'Đếm số bạn có cùng tên',hide:1,nl:'Số học sinh',min:1,max:6,n:5,box:['ten'],tr:[['ht','ht'],['cuoi','B[len(B) - 1]'],['k','== ten?'],['d','dem']],
+  task:'Viết chương trình nhập số tự nhiên n rồi nhập n họ tên học sinh. Sau đó yêu cầu nhập một tên và thông báo số bạn có cùng tên đó trong lớp. (Họ tên và tên cần đếm “Hương” do máy nhập sẵn. Chú ý: so sánh với TỪ CUỐI nên “Lê Hương Giang” không được đếm.)',
+  code:()=>['n = int(input("Số học sinh: "))','A = []','for i in range(n):','    A.append(input("Họ tên: "))','ten = input("Tên cần đếm: ")','dem = 0','for ht in A:','    B = ht.split()','    if B[len(B) - 1] == ten:','        dem = dem + 1','print("Số bạn có tên này:", dem)'],
+  run(R,n){R.out=`Số học sinh: ${n}\n`;R.set('n',n);R.step(0,`Em nhập ${n}: n = ${n}.`);const a=[];R.set('A',a);R.step(1,'A = [] là danh sách rỗng.');
+   R.forI(2,0,n,`range(${n})`,i=>{a.push(HS[i]);R.out+=`Họ tên: ${HS[i]}\n`;R.set('A',a);R.step(3,`Nhập "${HS[i]}" và thêm vào cuối A.`,{hi:{A:i},chg:{A:i}})});
+   R.out+='Tên cần đếm: Hương\n';R.set('ten','Hương');R.step(4,'Em nhập tên cần đếm: Hương.');let d=0;R.set('dem',d);R.step(5,'dem = 0.');
+   R.forX(6,'A',a,'ht',(t,i)=>{const B=R.split(7,'ht',t,null,'B',{row:()=>null,quick:1}),c=B[B.length-1],k=c==='Hương';
+     R.step(8,`Từ cuối B[${B.length-1}] = ${py(c)} ${k?'==':'!='} "Hương" → ${k?'ĐÚNG':'SAI'}.`,{hi:{B:B.length-1},ok:{B:k?[B.length-1,B.length]:undefined},bad:{B:k?undefined:[B.length-1,B.length]}});
+     if(k){d++;R.set('dem',d);R.step(9,`dem tăng lên ${d}.`)}R.row({ht:t,cuoi:py(c),k,d})});
+   R.print(`Số bạn có tên này: ${d}`);R.step(10,`Có ${d} bạn tên Hương.`)}},
+ {id:'chuan',lv:0,src:'Bài tập thêm, không có trong SGK',name:'Chuẩn hoá dấu cách',tr:[['k','i'],['x','A[i]'],['kq','kq']],
+  task:'Xâu s có nhiều dấu cách thừa ở đầu, cuối và giữa các từ. Dùng split() rồi join() để được xâu chỉ có MỘT dấu cách giữa hai từ.',
+  code:()=>['s = "  Tin   học    10  "','A = s.split()','kq = " ".join(A)','print(len(s), len(kq))','print(kq)'],
+  run(R){const s='  Tin   học    10  ';R.set('s',s);R.step(0,`Xâu s có ${lenOf(s)} kí tự, nhiều dấu cách thừa.`);const A=R.split(1,'s',s,null,'A',{row:()=>null});const k=R.join(2,' ','A',A,'kq');
+   R.print(`${lenOf(s)} ${lenOf(k)}`);R.step(3,`Độ dài giảm từ ${lenOf(s)} xuống ${lenOf(k)}.`);R.print(k);R.step(4,`In ${k}.`)}},
+ {id:'dem',lv:0,src:'Bài tập thêm, không có trong SGK',name:'Đếm số lần xuất hiện bằng find()',tr:[['k','k'],['d','dem']],
+  task:'find() chỉ cho vị trí ĐẦU TIÊN. Muốn đếm tất cả các lần "ab" xuất hiện trong s, ta tìm lại nhiều lần, mỗi lần bắt đầu từ ngay sau vị trí vừa tìm thấy (k + 1), cho đến khi find() trả về −1.',
+  code:()=>['s = "ababcabca"','k = s.find("ab")','dem = 0','while k != -1:','    dem = dem + 1','    k = s.find("ab", k + 1)','print(dem)'],
+  run(R){const s='ababcabca';R.set('s',s);R.step(0,'Tạo xâu s.');let k=R.find(1,'ab','s',s,0,{row:()=>null});R.set('k',k);R.step(1,`k = ${k}.`,{hi:{s:[k,k+2]},ok:{s:[k,k+2]}});let d=0;R.set('dem',d);R.step(2,'dem = 0.');
+   while(k!==-1){R.step(3,`k != -1? ${k} != -1 → ĐÚNG.`);d++;R.set('dem',d);R.row({k,d});R.step(4,`dem = ${d}.`,{hi:{s:[k,k+2]},ok:{s:[k,k+2]}});const st=k+1;k=R.find(5,'ab','s',s,st,{row:()=>null});R.set('k',k);R.step(5,k>=0?`Tìm lại từ chỉ số ${st}: k = ${k}.`:`Tìm lại từ chỉ số ${st}: không còn "ab" nên k = −1.`,{hi:{s:k>=0?[k,k+2]:undefined},ok:{s:k>=0?[k,k+2]:undefined},dim:{s:[0,st]}})}
+   R.step(3,'k != -1? −1 != −1 → SAI, thoát vòng lặp.');R.print(d);R.step(6,`"ab" xuất hiện ${d} lần.`)}}
+];
+let A0=[];
+let P=PROGS[0],shown={},steps=[],cur=0,auto=null,HIK=new Set();
+class Stop{}
+function build(){
+  const n=+$('#smN').value;steps=[];
+  const cp=v=>Object.fromEntries(Object.entries(v).map(([k,x])=>[k,Array.isArray(x)?x.slice():x]));
+  const R={v:{},out:'',rows:[],ch:null,err:null,
+   set(k,x){this.v[k]=Array.isArray(x)?x.slice():x;this.ch=k},
+   print(x,end='\n'){this.out+=(Array.isArray(x)?rp(x):ps(x))+end},
+   row(o){if(o)this.rows.push({...o})},
+   step(line,msg,o={}){steps.push({line,msg,v:cp(this.v),out:this.out,rows:this.rows.map(r=>({...r})),ch:this.ch,hi:o.hi||{},ok:o.ok||{},bad:o.bad||{},chg:o.chg||{},dim:o.dim||{},err:this.err});this.ch=null},
+   error(line,msg,txt,o){this.err=txt;this.step(line,'⚠ '+msg,o);throw new Stop()},
+   forI(line,a,b,txt,body){
+     for(let i=a;i<b;i++){this.set('i',i);this.step(line,`${txt}: i nhận giá trị ${i}${i===a?' (lần lặp đầu tiên)':''}.`);body(i)}
+     this.step(line,a>=b?`${txt} không có giá trị nào: không lặp lần nào.`:`${txt} đã hết giá trị: thoát khỏi vòng lặp.`)},
+   forX(line,name,a,vn,body){
+     const xs=typeof a==='string'?[...a]:a,kt=typeof a==='string';
+     xs.forEach((x,i)=>{this.set(vn,x);this.step(line,`for ${vn} in ${name}: ${vn} nhận ${kt?'kí tự':'phần tử'} ${name}[${i}] = ${py(x)}${i===0?' (lần lặp đầu tiên)':''}.`,{hi:{[name]:i}});body(x,i)});
+     this.step(line,`Đã duyệt hết các ${kt?'kí tự':'phần tử'} của ${name}: thoát khỏi vòng lặp.`)},
+   // Dò xâu con t trong xâu s từ chỉ số st (cách máy tính chạy "t in s" và s.find(t, st)).
+   scan(line,t,name,s,st,o={}){
+     const T=[...t],S=[...s],m=T.length,dim=st?[0,st]:undefined;
+     for(let j=st;j+m<=S.length;j++){let k=0;while(k<m&&S[j+k]===T[k])k++;const seg=S.slice(j,j+m).join(''),ok=k===m;
+       this.row(o.row?o.row(j,seg,ok):{j,t:py(seg),k:ok});
+       this.step(line,ok?`Bắt đầu từ chỉ số ${j}: ${m} kí tự ${py(seg)} khớp hoàn toàn với ${py(t)} → tìm thấy, dừng dò.`:`Bắt đầu từ chỉ số ${j}: ${py(seg)} khác ${py(t)} (lệch ở kí tự thứ ${k+1}) → dịch sang phải một ô.`,{hi:{[name]:[j,j+m]},ok:{[name]:k?[j,j+k]:undefined},bad:{[name]:ok?undefined:[j+k,j+k+1]},dim:{[name]:dim}});
+       if(ok)return j}
+     this.step(line,`Đã thử hết các vị trí${st?` từ chỉ số ${st}`:''} mà không có chỗ nào khớp${o.find?' → find() trả về −1':' → False'}.`,{dim:{[name]:dim}});return -1},
+   sub(line,t,name,s,o){return this.scan(line,t,name,s,0,o)>=0},
+   find(line,t,name,s,st=0,o={}){return this.scan(line,t,name,s,st,{...o,find:1})},
+   // s.split(sep): máy dò từ trái sang phải, mỗi khi gặp kí tự phân cách thì cắt ra một phần và thêm vào cuối danh sách.
+   split(line,name,s,sep,ln,o={}){
+     const [A,P0]=splitPy(s,sep),B=[];A0=A;
+     if(!A.length){this.set(ln,B);this.step(line,`${name} không có từ nào: ${ln} = [] (danh sách rỗng).`);return B}
+     if(o.quick){this.set(ln,A);this.step(line,`${ln} = ${name}.split() = ${rp(A)}.`);return A.slice()}
+     A.forEach((w,k)=>{B.push(w);this.set(ln,B);const p=P0[k],L=lenOf(w);
+       this.row(o.row?o.row(k):{k,w:py(w)});
+       this.step(line,o.quick?`${ln} = ${name}.split() = ${rp(A)}.`:w===''?`Hai kí tự phân cách đứng sát nhau (hoặc ở đầu/cuối xâu) → cắt ra xâu rỗng '' làm ${ln}[${k}].`:`Cắt được ${py(w)}${sep==null?'':` (đến trước dấu ${py(sep)})`} → thêm vào cuối ${ln}: ${ln}[${k}] = ${py(w)}.`,
+        {hi:{[name]:L?[p,p+L]:(p<lenOf(s)?p:undefined),[ln]:k},ok:{[name]:L?[p,p+L]:undefined},chg:{[ln]:k}});
+});
+     return B},
+   // sep.join(A): ghép lần lượt từng phần tử, xen giữa là xâu sep.
+   join(line,sep,ln,A,rn,o={}){
+     let kq='';if(!A.length){this.set(rn,kq);this.step(line,`${ln} rỗng nên kết quả là xâu rỗng "".`);return kq}
+     A.forEach((x,i)=>{const a=lenOf(kq)+(i?lenOf(sep):0);if(i)kq+=sep;kq+=x;this.set(rn,kq);this.row(o.row?o.row(i,kq):{k:i,x:py(x),kq:py(kq)});
+       this.step(line,i?`Ghép xâu nối ${py(sep)} rồi ghép ${ln}[${i}] = ${py(x)}: ${rn} = ${py(kq)}.`:`Bắt đầu bằng phần tử đầu tiên ${ln}[0] = ${py(x)}.`,{hi:{[ln]:i},chg:{[rn]:[i?a-lenOf(sep):0,lenOf(kq)]}})});
+     return kq}};
+  try{P.run(R,n)}catch(e){if(!(e instanceof Stop))throw e}
+  steps.push({line:-1,msg:R.err?(P.errEnd||'Chương trình dừng giữa chừng vì lỗi.'):'Chương trình kết thúc.',v:cp(R.v),out:R.out,rows:R.rows,ch:null,hi:{},ok:{},bad:{},chg:{},dim:{},err:R.err,end:1});
+  HIK=new Set(steps.flatMap(t=>Object.keys(t.hi).filter(k=>t.hi[k]!=null)));
+  cur=0;render();
+}
+function render(){
+  const s=steps[cur],n=+$('#smN').value,box=P.box||[];
+  $('#smCode').innerHTML=codeHTML(P.code(n),s.line);$('#smCover').hidden=!(P.hide&&!shown[P.id]);$('#smCode').hidden=!$('#smCover').hidden;
+  $('#smMsg').textContent=s.msg;
+  $('#smStep').textContent=`Bước ${cur+1}/${steps.length}`;
+  const isRow=([k,x])=>Array.isArray(x)||(typeof x==='string'&&!box.includes(k));
+  const ls=Object.entries(s.v).filter(isRow),sc=Object.entries(s.v).filter(e=>!isRow(e));
+  const sub=t=>`<span style="font:600 15px 'Segoe UI',Arial,sans-serif;color:var(--mute)">${t}</span>`;
+  $('#lists').innerHTML=ls.map(([k,a])=>{const o={hi:s.hi[k],ok:s.ok[k],bad:s.bad[k],dim:s.dim[k],chg:s.ch===k?s.chg[k]:undefined},str=typeof a==='string',nm=/^\w+$/.test(k);
+    return `<p class="lname">${esc(k)} ${sub(nm?`len(${esc(k)}) = ${str?lenOf(a):a.length}`:'')}</p><div class="lrow${HIK.has(k)?'':' nob'}">${str?chars(a,o):cells(a,o)}${BOT}</div>`}).join('')||'<span style="color:var(--mute)">(chưa có xâu nào)</span>';
+  $$('#lists .lrow').forEach(placeBotIn);
+  $('#vars').innerHTML=sc.map(([k,x])=>`<div class="var${k===s.ch?' chg':''}"><b>${esc(k)}</b><span>${esc(py(x))}</span></div>`).join('')||'<span style="color:var(--mute)">(chưa có biến nào)</span>';
+  const o=$('#out');o.textContent=s.out.replace(/\n$/,'')+(s.err?(s.out?'\n':'')+s.err:'');o.classList.toggle('e',!!s.err);o.scrollTop=1e6;
+  $('#trace').innerHTML=`<thead><tr>${P.tr.map(t=>`<th>${esc(t[1])}</th>`).join('')}</tr></thead><tbody>`+
+   (s.rows.length?s.rows.map((r,j)=>`<tr class="${j===s.rows.length-1&&!s.end?'now':''}">${P.tr.map(([k])=>{const x=r[k];return typeof x==='boolean'?`<td class="${x?'t':'f'}">${x?'True':'False'}</td>`:`<td>${esc(x??'')}</td>`}).join('')}</tr>`).join(''):`<tr><td colspan="${P.tr.length}" style="text-align:center;color:var(--mute)">Chưa có dòng nào</td></tr>`)+'</tbody>';
+  const scr=$('#trace').parentElement,tr=$('#trace tr.now');if(tr)scr.scrollTop=tr.offsetTop-scr.clientHeight/2;
+  $('#smPrev').disabled=cur===0;$('#smNext').disabled=cur===steps.length-1;
+  if(cur===steps.length-1)stopAuto();
+}
+function stopAuto(){clearInterval(auto);auto=null;$('#smAuto').textContent='▶ Tự chạy'}
+let go=d=>{cur=Math.max(0,Math.min(steps.length-1,cur+d));render()};
+$('#smNext').onclick=()=>go(1);$('#smPrev').onclick=()=>go(-1);
+$('#smReset').onclick=()=>{stopAuto();cur=0;render()};
+$('#smAuto').onclick=()=>{if(auto){stopAuto();return}if(cur===steps.length-1)cur=0;$('#smAuto').textContent='⏸ Tạm dừng';
+  auto=setInterval(()=>go(1),[0,1600,1100,750,450,150][+$('#smSp').value])};
+$('#smSp').oninput=()=>{$('#smSpv').textContent=$('#smSp').value;if(auto){stopAuto();$('#smAuto').click()}};
+$('#smN').oninput=()=>{$('#smNv').textContent=$('#smN').value;stopAuto();build()};
+function pick(id,n){P=PROGS.find(p=>p.id===id)||P;const s=$('#smN');
+  $('#smNw').hidden=!P.nl;if(P.nl){s.min=P.min;s.max=P.max;s.value=n??P.n;$('#smNv').textContent=s.value;$('#smNl').textContent=P.nl}
+  $('#smTask').style.borderColor=getComputedStyle(document.querySelector('.l'+P.lv)).backgroundColor;
+  $('#smTask').innerHTML=`<span class="tag l${P.lv}">${LV[P.lv]}</span><span class="src">${P.lv?'SGK Tin học 10 KNTT · ':''}${esc(P.src)}</span><p>${esc(P.task)}</p>`;
+  $$('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===P.id));stopAuto();build()}
+$('#levels').innerHTML=[1,2,3,4,0].map(l=>`<div class="lv"><b class="l${l}">${LV[l]}</b><div class="progs">${PROGS.filter(p=>p.lv===l).map(p=>`<button data-p="${p.id}" aria-pressed="false">${esc(p.name)}<small>${esc(p.src)}</small></button>`).join('')}</div></div>`).join('');
+$$('#levels button').forEach(b=>b.onclick=()=>pick(b.dataset.p));
+$('#smShow').onclick=()=>{shown[P.id]=1;render()};
+addEventListener('keydown',e=>{if($('#mo-phong').hidden||/INPUT|SELECT/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'){go(1);e.preventDefault()}if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}});
+new ResizeObserver(()=>$$('.lrow').forEach(placeBotIn)).observe($('main'));
+pick('kd');
+$('#gnC').innerHTML=codeHTML([`m = ${py(KM)}`,'print(m.find("Trường Sơn"))   # → 19','print(m.find("r", 12))        # → 20','print(m.find("Hà Nội"))       # → -1']);
+$('#gnL').innerHTML=chars(KM,{hi:[19,29],ok:[19,29]})+BOT;
+$('#gnC2').innerHTML=codeHTML(['A = "gà,vịt,chó".split(",")   # → [\'gà\', \'vịt\', \'chó\']','s = " ".join(A)               # → gà vịt chó','B = input().split()           # nhập "3 5 7" → [\'3\', \'5\', \'7\']']);
+$('#gnL2').innerHTML=cells(['gà','vịt','chó']);
+/* ---------- Nhúng trong Cổng sẵn sàng ---------- */
+// Khi mở bên trong app Cổng sẵn sàng (khung iframe): báo chiều cao để khung tự vừa, và báo khi em chạy hết một ví dụ mô phỏng.
+const NHUNG=window.parent!==window;
+const bao=d=>{if(NHUNG)try{parent.postMessage(d,'*')}catch(e){}};
+if(NHUNG){document.documentElement.dataset.theme='light';document.documentElement.classList.add('nhung');
+  let h0=0;const caoMoi=()=>{const h=document.documentElement.scrollHeight;if(Math.abs(h-h0)>4){h0=h;bao({type:'css-cao',h})}};
+  new ResizeObserver(caoMoi).observe(document.body);addEventListener('load',caoMoi)}
+const goCu=go;go=d=>{goCu(d);if(steps[cur]&&steps[cur].end)bao({type:'css-sim',bai:25,id:P.id,n:+$('#smN').value})};
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
