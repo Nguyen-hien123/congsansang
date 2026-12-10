@@ -13919,7 +13919,7 @@ function theSoDiem(){
   const c = SDW() && SDW().cauHinh();
   if (!c) return `<div class="the nho-chu" id="sdThe">📒 Trò chơi chưa ghi được điểm vào Sổ điểm Google. Việc nối làm <b>một lần trên máy tính</b>, sau đó mọi máy cô đăng nhập giáo viên đều tự nối. <a href="tro-choi/noi-so-diem.html" target="_blank" rel="noopener">Hướng dẫn nối Sổ điểm</a></div>`;
   return `<div class="the" id="sdThe"><b>📒 Sổ điểm Google</b> <span class="chip xanh">Đã nối</span>
-    <div class="hang" style="gap:6px;margin-top:8px"><button type="button" class="nut nho" id="sdXP">⭐ Đưa điểm tích luỹ Cổng sẵn sàng vào Sổ điểm</button><a class="nut nho phu" href="${SO_DIEM_BANG}" target="_blank" rel="noopener" style="text-decoration:none">📊 Mở Sổ điểm tích luỹ</a></div>
+    <div class="hang" style="gap:6px;margin-top:8px"><button type="button" class="nut nho" id="sdXP">⭐ Đưa điểm tích luỹ Cổng sẵn sàng vào Sổ điểm</button><a class="nut nho phu" href="${SO_DIEM_BANG}" target="_blank" rel="noopener" style="text-decoration:none">📊 Mở Sổ điểm tích luỹ</a><a class="nut nho phu" href="tro-choi/noi-so-diem.html" target="_blank" rel="noopener" style="text-decoration:none">🔧 Hướng dẫn nối Sổ điểm (cập nhật Apps Script)</a></div>
     <p class="mo nho-chu" style="margin:6px 0 0">Nút ⭐ ghi điểm tích luỹ từng em (khớp theo cột Mã HS, chưa có cột này thì theo số thứ tự trong danh sách lớp) vào trang “${NGUON_CSS}”. Bấm <b>Tổng điểm</b> trong Sổ điểm tích luỹ để gộp trò chơi, Cổng sẵn sàng và Beeclass.</p>
     <p class="nho-chu" id="sdTT" style="margin:6px 0 0"></p></div>`;
 }
