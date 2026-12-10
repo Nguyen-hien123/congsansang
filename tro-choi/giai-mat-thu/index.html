@@ -430,11 +430,11 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
     $("qhsP").onclick = function () { nIn.value = (+nIn.value || 1) + 1; nIn.onchange(); };
     function drawList() {
       var Lst = $("qhsList"), cl = called(key), lg = gm === "ledger" ? ledger(key) : {};
-      var head = gm === "app" ? "Tích chọn các bạn cùng nhóm (bạn vừa quay trúng đã được tích sẵn), rồi bấm “Chọn nhóm này trả lời”. Cả nhóm cùng được cộng điểm khi trả lời đúng."
-        : gm === "ledger" ? "Tích chọn các bạn cùng nhóm (bạn vừa quay trúng đã được tích sẵn), rồi bấm “Cộng điểm cho nhóm”. Điểm này được ghi vào Sổ điểm tích lũy khi kết thúc ván."
+      var head = gm === "app" ? "Tích chọn các bạn cùng nhóm (bạn vừa quay trúng đã được tích sẵn), rồi bấm “⭐ Chọn làm Đồng đội tốt”. Nhóm hiện trên màn hình; trả lời đúng thì cả nhóm cùng được cộng điểm."
+        : gm === "ledger" ? "Tích chọn các bạn cùng nhóm (bạn vừa quay trúng đã được tích sẵn), rồi bấm “⭐ Chọn làm Đồng đội tốt”. Nhóm hiện trên màn hình; cô bấm “Trả lời đúng” là cả nhóm được cộng điểm, ghi vào Sổ điểm tích lũy khi kết thúc ván."
         : "Danh sách lớp theo thứ tự đã nạp.";
-      var act = gm === "app" ? '<button class="qhs-go" id="qhsGrp">Chọn nhóm này trả lời</button>'
-        : gm === "ledger" ? '<span class="qhs-g"><b>Điểm</b><span class="qhs-num"><input id="qhsPts" type="number" step="1" aria-label="Điểm cộng cho nhóm"></span></span><button class="qhs-go" id="qhsAdd">Cộng điểm cho nhóm</button>' : "";
+      var act = gm === "app" ? '<button class="qhs-go" id="qhsGrp">⭐ Chọn làm Đồng đội tốt</button>'
+        : gm === "ledger" ? '<span class="qhs-g"><b>Điểm mỗi lần đúng</b><span class="qhs-num"><input id="qhsPts" type="number" step="1" aria-label="Điểm mỗi lần trả lời đúng"></span></span><button class="qhs-go" id="qhsGrp">⭐ Chọn làm Đồng đội tốt</button>' : "";
       var lgNames = Object.keys(lg).filter(function (n) { return lg[n]; });
       Lst.innerHTML = '<p class="qhs-lh">' + esc(head) + '</p><div class="qhs-lt"><button id="qhsAllOff">Bỏ chọn hết</button><span id="qhsCnt"></span><span class="qhs-sp"></span>' + act + '</div><p class="qhs-msg2" id="qhsMsg" role="status"></p>' +
         '<ol class="qhs-ol">' + all.map(function (n, i) {
@@ -450,19 +450,17 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
         if (!ticked.length) { $("qhsMsg").textContent = "Cô tích chọn ít nhất một bạn nhé."; return; }
         var lead = last.filter(function (n) { return ticked.indexOf(n) >= 0; })[0] || ticked[0];
         var g = [lead].concat(ticked.filter(function (n) { return n !== lead; }));
-        try { o.onGroup(g); } catch (e) {} close();
-      };
-      if ($("qhsAdd")) $("qhsAdd").onclick = function () {
-        if (!ticked.length) { $("qhsMsg").textContent = "Cô tích chọn ít nhất một bạn nhé."; return; }
-        $("qhsPts").onchange(); var L = ledger(key), p = C.pts, g = ticked.slice();
-        g.forEach(function (n) { L[n] = (L[n] || 0) + p; }); setLedger(key, L);
+        if ($("qhsPts")) $("qhsPts").onchange();
+        setTeam({ key: key, names: g, got: 0 });
+        if (o.onGroup) try { o.onGroup(g); } catch (e) {}
         if (snd()) { beep(523, 0, 0.12); beep(784, 0.12, 0.2); }
-        ticked = []; drawList(); $("qhsMsg").textContent = "Đã cộng " + (p > 0 ? "+" : "") + p + " cho " + g.length + " bạn: " + g.join(", ") + ". Điểm ghi vào sổ khi kết thúc ván.";
+        close();
       };
       if ($("qhsClr")) $("qhsClr").onclick = function () { setLedger(key, null); drawList(); $("qhsMsg").textContent = "Đã xoá điểm thảo luận nhóm chưa ghi sổ."; };
       cnt();
     }
     if ($("qhsL")) $("qhsL").onclick = function () { listOn = !listOn; if (listOn) { ticked = all.filter(function (n) { return last.indexOf(n) >= 0; }); drawList(); } sync(); };
+    if (o.startList && $("qhsL") && all.length) { var tm = getTeam(); listOn = true; ticked = tm && tm.key === key ? all.filter(function (n) { return tm.names.indexOf(n) >= 0; }) : []; last = tm && tm.key === key ? tm.names.slice(0, 1) : []; drawList(); }
     $("qhsR").onclick = function () { setCalled(key, []); last = []; showRes(); clampN(); sync(); stage(); };
     $("qhsX").onclick = close; $("qhsGo").onclick = go;
     veil.addEventListener("click", function (e) { if (e.target === veil && !busy) close(); });
@@ -472,11 +470,64 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
   }
   function close() {
     if (!cur) return; var c = cur; cur = null;
-    document.removeEventListener("keydown", c.key); c.veil.remove();
+    document.removeEventListener("keydown", c.key); c.veil.remove(); renderTeam();
     if (c.onClose) try { c.onClose(); } catch (e) {}
   }
+  /* ---------- khung "Đồng đội tốt" nổi trên màn hình ---------- */
+  var TO = null, tEl = null, lastKey = null;
+  function getTeam() { var t = load().team; return t && t.key && t.names && t.names.length ? t : null; }
+  function setTeam(t) { var d = load(); if (t) d.team = t; else delete d.team; store(d); renderTeam(); }
+  function topts() { try { return TO ? TO() || {} : {}; } catch (e) { return {}; } }
+  var TCSS = '#qhs-team{position:fixed;z-index:2147482000;right:16px;bottom:16px;width:min(330px,calc(100vw - 24px));background:#fffaf0;color:#1d1a14;border:3px solid #ffc83d;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.35);font-family:"Be Vietnam Pro",system-ui,sans-serif;color-scheme:light}' +
+    '#qhs-team .qt-hd{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#ffc83d;border-radius:14px 14px 0 0;cursor:move;touch-action:none;user-select:none}' +
+    '#qhs-team .qt-hd b{flex:1;font:800 1.2rem "Baloo 2",system-ui,sans-serif}#qhs-team button{font:600 .95rem "Be Vietnam Pro",system-ui,sans-serif;border:2px solid #1d1a14;border-radius:10px;background:#fff;color:#1d1a14;min-height:40px;padding:0 10px;cursor:pointer;margin:0;box-shadow:none}' +
+    '#qhs-team .qt-hd button{min-height:32px;min-width:32px;padding:0 6px;background:#fffaf0}#qhs-team .qt-bd{padding:10px;display:flex;flex-direction:column;gap:8px}#qhs-team.min .qt-bd{display:none}' +
+    '#qhs-team ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px;max-height:40vh;overflow:auto}#qhs-team li{background:#fff;border:2px solid #e3d6b8;border-radius:999px;padding:3px 12px;font-weight:700;font-size:1.05rem}#qhs-team li.lead{border-color:#ff4f8b;background:#ffe3ee}' +
+    '#qhs-team .qt-ok{background:#2fbf71;border-color:#2fbf71;color:#fff;font-size:1.1rem;min-height:48px}#qhs-team .qt-row{display:flex;gap:6px}#qhs-team .qt-row button{flex:1}#qhs-team .qt-msg{margin:0;font-size:.9rem;color:#0f7b55;font-weight:700;min-height:1.1em}#qhs-team .qt-note{margin:0;font-size:.85rem;color:#5c5240}' +
+    '#qhs-team button:focus-visible{outline:3px solid #4cc3e6;outline-offset:2px}@keyframes qtPulse{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}#qhs-team.pulse{animation:qtPulse .5s}';
+  function renderTeam() {
+    var t = getTeam(), o = topts(), k = o.key;
+    if (!TO || !t || t.key !== k || (o.teamValid && !o.teamValid())) { if (tEl) { tEl.remove(); tEl = null; } return; }
+    if (!document.getElementById("qhs-team-css")) { var st = document.createElement("style"); st.id = "qhs-team-css"; st.textContent = TCSS; document.head.appendChild(st); }
+    var host = document.fullscreenElement || document.body;
+    if (!tEl) {
+      tEl = document.createElement("div"); tEl.id = "qhs-team"; tEl.setAttribute("role", "region"); tEl.setAttribute("aria-label", "Đồng đội tốt");
+      var pos = load().teamPos; if (pos) { tEl.style.left = pos.x + "px"; tEl.style.top = pos.y + "px"; tEl.style.right = "auto"; tEl.style.bottom = "auto"; }
+      if (load().teamMin) tEl.classList.add("min");
+    }
+    if (tEl.parentNode !== host) host.appendChild(tEl);
+    var led = !!o.ledger && !o.onGroup, p = cfg().pts;
+    tEl.innerHTML = '<div class="qt-hd"><b>⭐ Đồng đội tốt</b><span>' + t.names.length + ' bạn</span><button data-a="min" aria-label="Thu nhỏ / mở rộng">' + (tEl.classList.contains("min") ? "▢" : "–") + '</button></div>' +
+      '<div class="qt-bd"><ol>' + t.names.map(function (n, i) { return '<li' + (i ? "" : ' class="lead"') + ">" + esc(n) + "</li>"; }).join("") + "</ol>" +
+      (led ? '<button class="qt-ok" data-a="ok">✓ Trả lời đúng: cả nhóm +' + p + "</button>" : '<p class="qt-note">Trả lời đúng thì cả nhóm cùng được cộng điểm.</p>') +
+      '<p class="qt-msg" role="status">' + (led && t.got ? "Mỗi bạn đã được +" + t.got + " (ghi vào sổ khi kết thúc ván)" : "") + "</p>" +
+      '<div class="qt-row"><button data-a="doi">Đổi nhóm</button><button data-a="xoa">Xoá nhóm</button></div></div>';
+    tEl.querySelector('[data-a="min"]').onclick = function () { tEl.classList.toggle("min"); var d = load(); d.teamMin = tEl.classList.contains("min"); store(d); renderTeam(); };
+    var ok = tEl.querySelector('[data-a="ok"]');
+    if (ok) ok.onclick = function () {
+      var T = getTeam(); if (!T) return; var pts = cfg().pts, L = ledger(T.key);
+      T.names.forEach(function (n) { L[n] = (L[n] || 0) + pts; }); setLedger(T.key, L);
+      T.got = (T.got || 0) + pts; var d = load(); d.team = T; store(d);
+      var snd = o.sound === undefined ? true : typeof o.sound === "function" ? o.sound() !== false : o.sound !== false;
+      if (snd) { beep(523, 0, 0.12); beep(659, 0.1, 0.12); beep(784, 0.2, 0.25); }
+      renderTeam(); tEl.classList.remove("pulse"); void tEl.offsetWidth; tEl.classList.add("pulse");
+    };
+    tEl.querySelector('[data-a="doi"]').onclick = function () { var x = topts(); x.startList = true; open(x); };
+    tEl.querySelector('[data-a="xoa"]').onclick = function () { var x = topts(); setTeam(null); if (x.onTeamClear) try { x.onTeamClear(); } catch (e) {} };
+    var hd = tEl.querySelector(".qt-hd");
+    hd.onpointerdown = function (e) {
+      if (e.target.closest("button")) return;
+      var r = tEl.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; hd.setPointerCapture(e.pointerId);
+      hd.onpointermove = function (ev) { var x = Math.max(0, Math.min(innerWidth - 60, ev.clientX - dx)), y = Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy)); tEl.style.left = x + "px"; tEl.style.top = y + "px"; tEl.style.right = "auto"; tEl.style.bottom = "auto"; };
+      hd.onpointerup = function () { hd.onpointermove = null; var r2 = tEl.getBoundingClientRect(), d = load(); d.teamPos = { x: Math.round(r2.left), y: Math.round(r2.top) }; store(d); };
+    };
+  }
+  function setup(getOpts) {
+    TO = getOpts; renderTeam();
+    if (!setup.on) { setup.on = 1; setInterval(function () { var o = topts(), k = o.key + "|" + (o.teamValid ? !!o.teamValid() : 1); if (k !== lastKey) { lastKey = k; renderTeam(); } }, 1000); document.addEventListener("fullscreenchange", renderTeam); }
+  }
   window.QuayHS = {
-    ANH: ANH, open: open, close: close, hookSo: hookSo, ledger: ledger,
+    ANH: ANH, open: open, close: close, hookSo: hookSo, ledger: ledger, setup: setup, team: getTeam, setTeam: setTeam,
     reset: function (key) { setCalled(key || "chung", []); },
     called: called,
     remaining: function (key, names) { var c = called(key); return uniq(names || []).filter(function (n) { return c.indexOf(n) < 0; }); }
@@ -1959,7 +2010,9 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 
 try{QuayHS.hookSo(so,'giai-mat-thu')}catch(_){}
 /* Nút quay chọn học sinh (QuayHS) */
-document.getElementById('bQuayHS').onclick=()=>QuayHS.open({names:(S.cls&&S.classes&&S.classes[S.cls])||[],key:'giai-mat-thu:'+(S.cls||''),sound:()=>!!(S.sound),ledger:!!so,emptyMsg:'Chưa có danh sách học sinh của lớp. Cô chọn lớp hoặc nạp danh sách (Excel / Google Trang tính) trong Cài đặt trước nhé.'});
+const qhsOpts=()=>({names:(S.cls&&S.classes&&S.classes[S.cls])||[],key:'giai-mat-thu:'+(S.cls||''),sound:()=>!!(S.sound),ledger:!!so,emptyMsg:'Chưa có danh sách học sinh của lớp. Cô chọn lớp hoặc nạp danh sách (Excel / Google Trang tính) trong Cài đặt trước nhé.'});
+try{QuayHS.setup(qhsOpts)}catch(_){}
+document.getElementById('bQuayHS').onclick=()=>QuayHS.open(qhsOpts());
 
 /* Thời gian chơi chung (DongHo) */
 DongHo.init({key:'giai-mat-thu',teams:()=>{try{return teams()}catch(e){return []}},label:'đội',sound:()=>!!S.sound,onEnd:()=>{const b=document.querySelector('#bEnd');if(b)b.click()},onChange:()=>{try{render()}catch(e){}}});
