@@ -131,6 +131,12 @@ select{max-width:100%}
 .loa{border:0;background:none;cursor:pointer;font-size:15px;padding:0 3px;vertical-align:middle}
 .ta-chon{margin-top:10px;border:1px solid var(--vien);border-radius:12px;padding:8px 10px;background:#f8fafc}.ta-chon>summary{cursor:pointer;font-weight:700}
 .ta-cd{margin-top:8px}.ta-cdt{display:flex;gap:8px;align-items:center;font-weight:800}.ta-bai{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 12px;margin:4px 0 0 26px}.ta-bai label{display:flex;gap:6px;align-items:flex-start;font-size:14px;padding:2px 0;cursor:pointer}
+.tc-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:12px}
+.tc-the{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--vien);border-radius:var(--r);background:var(--the);overflow:hidden;cursor:pointer;box-shadow:0 2px 10px #0f172a0a;font:inherit;color:inherit}
+.tc-the:hover{border-color:var(--n);transform:translateY(-1px)}
+.tc-anh{display:block;position:relative;aspect-ratio:16/9;background-size:cover;background-position:center}
+.tc-anh b{position:absolute;left:8px;bottom:8px;background:#0f766eee;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px}
+.tc-chu{display:block;padding:10px 12px 12px}.tc-chu strong{display:block;font-size:17px}.tc-chu small{display:block;color:var(--mo);margin-top:2px;line-height:1.35}
 .ta-chon input[type=checkbox]{width:18px;height:18px;flex:none;margin:1px 0 0}
 .tu-bang{width:100%;border-collapse:collapse;font-size:14px}.tu-bang td{border-top:1px solid var(--vien);padding:6px 4px;vertical-align:top}
 .tu-bang .ipa{color:#64748b;font-family:"Segoe UI",Arial,sans-serif}.tu-bang .vd,.vd{color:#475569;font-style:italic}
@@ -242,6 +248,7 @@ header.dau{flex-wrap:wrap}.dd-hang{flex-basis:100%;display:flex;gap:6px;align-it
   <button data-v="gvXepHang"><b>🏆</b>Xếp hạng</button>
   <button data-v="gv"><b>📊</b>Phân tích</button>
   <button data-v="gvTA"><b>📘</b>Tiếng Anh</button>
+  <button data-v="gvTroChoi"><b>🎲</b>Trò chơi</button>
 </div></nav>
 <div class="toast" id="toast"></div>
 <script>0,
@@ -13796,6 +13803,82 @@ MAN.gvTA = (a) => {
   if ($("#taQ")) { let t; $("#taQ").oninput = () => { clearTimeout(t); t = setTimeout(() => { MAN.gvTA({ ...a, q: $("#taQ").value }); const o = $("#taQ"); o.focus(); o.setSelectionRange(o.value.length, o.value.length); }, 350); }; }
 };
 
+
+// ───── Góc trò chơi lớp học (thẻ GV): chọn bài + số câu từ ngân hàng đề → mở trò chơi đã nạp sẵn câu hỏi.
+// Trò chơi nằm ở tro-choi/<mã>/; câu hỏi chuyển qua localStorage "css-trochoi-nap" (xem tro-choi/nap-cau-hoi.js).
+const TRO_CHOI = [
+  { ma: "leo-dinh-tri-thuc", ten: "Leo đỉnh tri thức", mo: "Vượt 15 câu hỏi, có quyền trợ giúp, cả lớp cùng chơi.", kieu: "tn", goiY: 15 },
+  { ma: "o-cua-bi-mat", ten: "Ô cửa bí mật", mo: "Mở ô cửa: câu hỏi, quà hay bom bất ngờ.", kieu: "tn", goiY: 12 },
+  { ma: "lat-manh-ghep", ten: "Lật mảnh ghép", mo: "Lật từng mảnh để lộ bức tranh và đoán từ khoá.", kieu: "tn", goiY: 12 },
+  { ma: "cuoc-dua-ki-thu", ten: "Cuộc đua kì thú", mo: "Các đội đua trên bàn cờ, trả lời đúng để tiến lên.", kieu: "tn", goiY: 20 },
+  { ma: "giai-mat-thu", ten: "Giải mật thư", mo: "Các đội qua từng trạm, giải mã thông điệp bí mật.", kieu: "tn", goiY: 6 },
+  { ma: "bo-gio-dap-an", ten: "Bỏ giỏ đáp án", mo: "Dùng tay trước camera, thả đáp án đúng vào giỏ.", kieu: "tn", goiY: 10 },
+  { ma: "ghep-noi", ten: "Ghép nối", mo: "Nối câu hỏi với đáp án đúng nhanh nhất.", kieu: "cap", goiY: 12 },
+  { ma: "vuot-chuong-ngai-vat", ten: "Vượt chướng ngại vật", mo: "Trả lời hàng ngang, tìm ra từ khoá. Cô tự soạn từ khoá trong Cài đặt.", kieu: "" },
+  { ma: "duoi-hinh-bat-chu", ten: "Đuổi hình bắt chữ", mo: "Nhìn hình, đoán chữ. Cô tự đưa hình trong Cài đặt.", kieu: "" },
+];
+const KHOA_TC = KHOA + "_trochoi", MUC_TC = [["NB", "Biết"], ["TH", "Hiểu"], ["VD", "Vận dụng"], ["VDC", "Vận dụng cao"]];
+const docTC = () => { let c = null; try { c = JSON.parse(localStorage.getItem(KHOA_TC) || "null"); } catch (e) {} c = c || {}; return { bai: Array.isArray(c.bai) ? c.bai : [], so: c.so || 10, muc: c.muc || ["NB", "TH", "VD", "VDC"], ma: c.ma !== false, de: null }; };
+const ghiTC = c => { try { localStorage.setItem(KHOA_TC, JSON.stringify({ bai: c.bai, so: c.so, muc: c.muc, ma: c.ma })); } catch (e) {} };
+// Lấy ngẫu nhiên số câu từ các bài đã chọn, chia đều giữa các bài, xếp từ dễ đến khó.
+function rutCauTC(c){
+  const thuTu = { NB: 0, TH: 1, VD: 2, VDC: 3 }, nhom = c.bai.map(id => D.bai.find(b => b.id === id)).filter(Boolean)
+    .map(b => tron(b.cau.filter(q => c.muc.includes(q.m) && (c.ma || !q.c)).map(q => ({ b, q }))));
+  const ra = []; let i = 0;
+  while (ra.length < c.so && nhom.some(n => n.length)) { const n = nhom[i++ % nhom.length]; if (n.length) ra.push(n.shift()); }
+  return ra.sort((x, y) => thuTu[x.q.m] - thuTu[y.q.m]);
+}
+const laCapTC = x => !x.q.c && x.q.o[0].length <= 60;   // Ghép nối: bỏ câu có đoạn mã và đáp án quá dài
+const maMotDong = s => String(s).split("\n").map(l => l.replace(/^( +)/, m => "·".repeat(m.length))).join(" ⏎ ");
+const cauMotDong = q => q.q.replace(/\s+/g, " ").trim() + (q.c ? "  【" + maMotDong(q.c) + "】" : "");
+function vanBanTC(de, kieu){
+  if (kieu === "cap") return de.filter(laCapTC).map(x => cauMotDong(x.q).replace(/\|/g, "/") + " | " + x.q.o[0].replace(/\|/g, "/")).join("\n");
+  return de.map((x, i) => { const o = tron(x.q.o.map((t, j) => ({ t, d: !j }))); return `Câu ${i + 1}: ${cauMotDong(x.q)}\n` + o.map((p, k) => "ABCD"[k] + ". " + String(p.t).replace(/\s+/g, " ")).join("\n") + "\nĐáp án: " + "ABCD"[o.findIndex(p => p.d)]; }).join("\n\n");
+}
+let tcHT = null;   // bộ câu đang chọn (giữ khi vẽ lại thẻ)
+MAN.gvTroChoi = () => {
+  const c = tcHT || (tcHT = docTC()), cds = [...new Set(D.bai.map(b => b.cd))], chon = new Set(c.bai);
+  if (!c.de && c.bai.length) c.de = rutCauTC(c);
+  const de = c.de || [], tenBai = c.bai.length > 3 ? c.bai.length + " bài" : c.bai.map(id => "Bài " + id).join(", ");
+  app.innerHTML = dau("🎲 Góc trò chơi lớp học", "Chọn bài và số câu từ ngân hàng đề, bấm trò chơi là câu hỏi được nạp sẵn") + `
+  <div class="the">
+    <details class="ta-chon" id="tcChon" ${c.bai.length ? "" : "open"}><summary>📚 Bài đang học <span class="chip">${c.bai.length ? esc(tenBai) : "chưa chọn"}</span></summary>
+      <div class="hang" style="gap:6px;margin:8px 0 0"><button type="button" class="nut nho phu" id="tcBo">☐ Bỏ chọn tất cả</button></div>
+      ${cds.map(cd => { const bs = D.bai.filter(b => b.cd === cd); return `<div class="ta-cd"><div class="ta-cdt">${esc(bs[0].cdTen || "Chủ đề " + cd)}</div><div class="ta-bai">${bs.map(b => `<label><input type="checkbox" data-tcb="${b.id}" ${chon.has(b.id) ? "checked" : ""}><span>Bài ${b.id}. ${esc(b.ten)} <span class="mo">(${b.cau.length} câu)</span></span></label>`).join("")}</div></div>`; }).join("")}
+    </details>
+    <div class="hang" style="margin-top:12px;gap:8px 16px">
+      <label class="hang" style="gap:6px"><b>Số câu</b> <input type="number" id="tcSo" min="1" max="60" value="${c.so}" style="width:80px"></label>
+      ${MUC_TC.map(([m, t]) => `<label class="hang" style="gap:4px"><input type="checkbox" data-tcm="${m}" ${c.muc.includes(m) ? "checked" : ""} style="width:auto">${t}</label>`).join("")}
+      <label class="hang" style="gap:4px"><input type="checkbox" id="tcMa" ${c.ma ? "checked" : ""} style="width:auto">Có câu chứa đoạn mã</label>
+    </div>
+    <p class="mo nho-chu" style="margin:10px 0 0">${c.bai.length ? `Đã lấy <b>${de.length}</b> câu ngẫu nhiên từ ${esc(tenBai)}${de.length < c.so ? ` (ngân hàng chỉ có ${de.length} câu phù hợp)` : ""}, xếp từ dễ đến khó.` : "Cô tích chọn bài đang học ở trên."}</p>
+    <div class="hang" style="gap:6px;margin-top:8px">
+      <button type="button" class="nut nho phu" id="tcDoi" ${de.length ? "" : "disabled"}>🔀 Lấy bộ câu khác</button>
+      <button type="button" class="nut nho phu" id="tcChep" ${de.length ? "" : "disabled"}>📋 Sao chép câu hỏi</button>
+    </div>
+    ${de.length ? `<details style="margin-top:8px"><summary class="nho-chu" style="cursor:pointer;font-weight:700">👀 Xem trước ${de.length} câu</summary><ol class="nho-chu" style="margin:6px 0 0;padding-left:22px">${de.map(x => `<li style="margin:4px 0">${esc(x.q.q)}${x.q.c ? `<pre class="mono" style="margin:2px 0;white-space:pre-wrap">${esc(x.q.c)}</pre>` : ""} <span class="chip">${esc(x.q.m)}</span> <span class="mo">→ ${esc(x.q.o[0])} · Bài ${x.b.id}</span></li>`).join("")}</ol></details>` : ""}
+  </div>
+  <div class="tc-luoi">${TRO_CHOI.map(g => `<button type="button" class="tc-the" data-tcg="${g.ma}"><span class="tc-anh" style="background-image:url('tro-choi/anh/nen-${g.ma}.jpg')">${g.kieu ? (de.length ? `<b>✅ ${g.kieu === "cap" ? de.filter(laCapTC).length + " cặp" : de.length + " câu"}</b>` : "") : `<b>Cô tự soạn</b>`}</span><span class="tc-chu"><strong>${esc(g.ten)}</strong><small>${esc(g.mo)}${g.goiY ? ` Gợi ý: khoảng ${g.goiY} câu.` : ""}</small></span></button>`).join("")}</div>
+  <p class="mo nho-chu">Trò chơi mở ở thẻ mới của trình duyệt. Danh sách lớp nạp từ Excel trong Cài đặt của từng trò chơi.</p>`;
+  const ve = (laiDe) => { if (laiDe) c.de = null; ghiTC(c); const mo = $("#tcChon") && $("#tcChon").open; MAN.gvTroChoi(); if (mo && $("#tcChon")) $("#tcChon").open = true; };
+  app.querySelectorAll("[data-tcb]").forEach(n => n.onchange = () => { const id = +n.dataset.tcb; c.bai = n.checked ? [...c.bai, id].sort((x, y) => x - y) : c.bai.filter(x => x !== id); ve(true); });
+  $("#tcBo").onclick = () => { c.bai = []; ve(true); };
+  $("#tcSo").onchange = () => { c.so = Math.max(1, Math.min(60, +$("#tcSo").value || 10)); ve(true); };
+  app.querySelectorAll("[data-tcm]").forEach(n => n.onchange = () => { c.muc = MUC_TC.map(x => x[0]).filter(m => m === n.dataset.tcm ? n.checked : c.muc.includes(m)); ve(true); });
+  $("#tcMa").onchange = () => { c.ma = $("#tcMa").checked; ve(true); };
+  $("#tcDoi").onclick = () => ve(true);
+  $("#tcChep").onclick = () => { const t = vanBanTC(de, "tn"); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => bao("📋 Đã sao chép " + de.length + " câu, cô dán vào trò chơi hoặc Word.")).catch(() => bao("Không sao chép được trên máy này.")); };
+  app.querySelectorAll("[data-tcg]").forEach(n => n.onclick = () => {
+    const g = TRO_CHOI.find(x => x.ma === n.dataset.tcg);
+    if (g.kieu && !de.length) { bao("Cô chọn bài đang học trước nhé."); if ($("#tcChon")) $("#tcChon").open = true; return; }
+    if (g.kieu) {
+      const text = vanBanTC(de, g.kieu), so = g.kieu === "cap" ? text.split("\n").filter(Boolean).length : de.length;
+      if (!so) { bao("Các câu đã chọn có đáp án quá dài để ghép nối, cô chọn trò chơi khác nhé."); return; }
+      try { localStorage.setItem("css-trochoi-nap", JSON.stringify({ game: g.ma, text, so, don: g.kieu === "cap" ? "cặp" : "câu hỏi", nguon: tenBai, ts: Date.now() })); } catch (e) {}
+    }
+    window.open("tro-choi/" + g.ma + "/", "_blank");
+  });
+};
 
 function danhDau(b, nvId){ const x = bh(b.id); if (x.nv[nvId]) return; x.nv[nvId] = 1; ghi(); bao("✅ Hoàn thành nhiệm vụ!"); veNV(b); }
 function veNV(b){
