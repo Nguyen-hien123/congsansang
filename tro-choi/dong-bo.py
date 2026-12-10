@@ -2,7 +2,7 @@
 
 Cách dùng:  python3 tro-choi/dong-bo.py <thư mục chứa các tệp <mã-trò-chơi>.html>
 Mỗi tệp được chép thành tro-choi/<mã>/index.html, có thêm thẻ nạp câu hỏi từ thẻ "Trò chơi"
-và thẻ nối Sổ điểm Google (so-diem-web.js), thẻ điểm danh (diem-danh.js, khoá lưu <mã>-v1); Leo đỉnh tri thức có thêm thẻ quét đáp án (quet-the/).
+và thẻ nối Sổ điểm Google (so-diem-web.js), thẻ điểm danh (diem-danh.js, khoá lưu <mã>-v1); Leo đỉnh tri thức có thêm thẻ quét đáp án (quet-the/) và cách chơi Cả lớp, qua app (ca-lop-app.js).
 Ảnh nền (bg.jpg / nen.jpg) nằm sẵn trong từng thư mục, không cần chép lại.
 """
 import pathlib
@@ -24,6 +24,7 @@ NAP = {
 }
 DAU = "<!-- NAP-CAU-HOI -->"
 QUET_THE = {"leo-dinh-tri-thuc"}  # trò chơi có thẻ quét đáp án (tro-choi/quet-the/)
+CA_LOP_APP = {"leo-dinh-tri-thuc"}  # trò chơi có cách chơi "Cả lớp, qua app" (tro-choi/ca-lop-app.js)
 
 
 def chen(html: str, ma: str) -> str:
@@ -37,6 +38,8 @@ def chen(html: str, ma: str) -> str:
     the += f'<script src="../diem-danh.js" data-tro-choi data-key="{ma}-v1"></script>\n'
     if ma in QUET_THE:  # nhận đáp án từ điện thoại quét thẻ (chế độ Cả lớp, cô chấm)
         the += '<script src="../quet-the/kenh.js"></script><script src="../quet-the/may-chieu.js"></script>\n'
+    if ma in CA_LOP_APP:  # cách chơi "Cả lớp, qua app": học sinh chơi trên app của mình, cô xem bảng xếp hạng
+        the += '<script src="../ca-lop-app.js"></script>\n'
     if cfg is not None:
         key, truong, mau, xoa = cfg
         the += (f'<script src="../nap-cau-hoi.js" data-game="{ma}" data-key="{key}" '
