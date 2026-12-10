@@ -470,8 +470,10 @@ QuayHS.ANH.ca=["data:image/webp;base64,UklGRp48AABXRUJQVlA4WAoAAAAQAAAA2QAAnwAAQ
   <aside>
     <ol class="ladder" id="ladder"></ol>
     <div class="panel">
-      <p class="lab">Bảng vinh danh</p>
+      <p class="lab" id="lbT">Bảng vinh danh</p>
       <ol class="lb" id="lb"></ol>
+      <button class="sun" id="bXls" style="width:100%;margin-top:10px" hidden>Xuất Excel điểm lớp</button>
+      <p class="note" id="xlsMsg"></p>
     </div>
     <div class="panel">
       <button class="ghost" id="bNew" style="width:100%">Lượt chơi mới</button><button class="ghost" id="bQuayHS" style="width:100%;margin-top:8px">🎲 Quay chọn học sinh</button>
@@ -1010,7 +1012,7 @@ const usable=t=>parseQ(t).filter(q=>q.opts.length===4&&q.k>=0);
 let S;
 let so=null;try{so=SoDiem.create({game:'Leo đỉnh tri thức'})}catch(_){}
 const fresh=()=>({name:'Leo đỉnh tri thức',qText:SAMPLE_Q,sampleQ:true,steps:15,order:'seq',limit:30,ll:{ff:true,aud:true,call:true},sound:true,cursor:0,hist:[],
-  phase:'intro',player:'',qs:[],i:0,sel:-1,hide:[],used:{},tl:30,res:null,mode:'one',roster:{},lop:'',played:{},cls:null,rank:null,gf:null});
+  phase:'intro',player:'',qs:[],i:0,sel:-1,hide:[],used:{},tl:30,res:null,mode:'one',roster:{},lop:'',played:{},cls:null,rank:null,gf:null,boards:{}});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}
 const N=()=>S.qs.length||Math.min(S.steps,Math.max(usable(S.qText).length,1));
 const safes=n=>n>=6?[Math.round(n/3)-1,Math.round(2*n/3)-1]:[];
@@ -1056,8 +1058,9 @@ function render(){
     const r=S.rank||[];
     st.innerHTML=`<div class="qcard intro"><p class="qtext">Bảng xếp hạng lớp ${esc(S.cls.lop)}</p><p>${S.cls.done} câu · ${r.filter(x=>x.ok).length} bạn có điểm${S.cls.note?' · '+esc(S.cls.note):''}</p>
       <ol class="rk">${r.map(x=>`<li class="${x.rank<=3&&x.pts?'r'+x.rank:''}"><b>${x.rank}</b><span>${esc(x.ten)}</span><span class="c">${x.lop&&S.cls.multi?esc(x.lop)+' · ':''}${x.ok} câu đúng</span><span class="p">${fmt(x.pts)}</span></li>`).join('')}</ol>
-      <div class="acts"><button id="bCopy">Sao chép kết quả</button><button class="go" id="bAgain">Lượt chơi mới</button></div><p class="small" id="cpm"></p></div>`;
+      <div class="acts"><button id="bCopy">Sao chép kết quả</button><button id="bXls2">Xuất Excel</button><button class="go" id="bAgain">Lượt chơi mới</button></div><p class="small" id="cpm"></p></div>`;
     $('#bAgain').onclick=()=>{S.phase='intro';S.cls=null;S.rank=null;render()};
+    $('#bXls2').onclick=()=>exportXlsx(S.cls.multi&&S.gf?S.gf.classes.filter(l=>S.boards[l]):[S.cls.lop]);
     $('#bCopy').onclick=async()=>{const t='Hạng\tHọ và tên\tSố câu đúng\tĐiểm\n'+r.map(x=>[x.rank,x.ten,x.ok,x.pts].join('\t')).join('\n');try{await navigator.clipboard.writeText(t);$('#cpm').textContent='Đã sao chép, cô dán vào Excel được ngay.'}catch(_){$('#cpm').textContent='Không sao chép được trên máy này.'}};
   }else{
     const q=S.qs[S.i],ph=S.phase,ll=S.ll;
@@ -1080,8 +1083,18 @@ function render(){
     on('#bLock',lock);on('#bStop',askStop);on('#bNext',next);on('#bAgain',()=>{S.phase='intro';S.player='';render()});
     drawClock();
   }
+  const live=['cask','cmark'].includes(S.phase)&&S.cls,bl=live?null:boardLop();
+  if(live||bl){
+    const list=live?S.cls.names.map(t=>({ten:t,ok:S.cls.ok[t]||0,pts:S.cls.sc[t]||0})):S.boards[bl].rows;
+    const srt=list.slice().sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.ten.localeCompare(b.ten,'vi'));
+    $('#lbT').textContent='Điểm lớp '+(live?S.cls.lop:bl)+(live?' (đang chơi)':'');
+    $('#lb').innerHTML=srt.map((r,i)=>`<li><span>${i+1}. ${esc(r.ten)}</span><span>${fmt(r.pts)}</span></li>`).join('');
+    $('#lb').style.maxHeight='320px';
+    const bx=$('#bXls');bx.hidden=!!live;bx.onclick=()=>exportXlsx(S.phase==='cend'&&S.cls&&S.cls.multi&&S.gf?S.gf.classes.filter(l=>S.boards[l]):[bl]);
+  }else{
+  $('#lbT').textContent='Bảng vinh danh';$('#bXls').hidden=true;
   const rows=S.hist.slice().sort((a,b)=>b.pts-a.pts).slice(0,30);
-  $('#lb').innerHTML=rows.length?rows.map(r=>`<li><span>${esc(r.p)}</span><span>${fmt(r.pts)}</span></li>`).join(''):'<li><span>Chưa có lượt chơi</span><span></span></li>';
+  $('#lb').innerHTML=rows.length?rows.map(r=>`<li><span>${esc(r.p)}</span><span>${fmt(r.pts)}</span></li>`).join(''):'<li><span>Chưa có lượt chơi</span><span></span></li>';}
   $('#sample').textContent=[S.sampleQ&&'Đang dùng bộ câu hỏi mẫu.',S.roster['4A']&&S.roster['4A'][0]==='Nguyễn An'&&S.roster['4A'][11]==='Đinh Thảo'&&'Lớp 4A là danh sách mẫu.'].filter(Boolean).join(' ')+(S.sampleQ?' Vào Cài đặt để thay bằng của cô.':'');
   $('#bSound').textContent='Âm thanh: '+(S.sound?'bật':'tắt');
   save();
@@ -1149,6 +1162,8 @@ async function endForm(){
   res.forEach((x,i)=>{x.rank=i&&x.pts===res[i-1].pts&&x.ok===res[i-1].ok?res[i-1].rank:i+1});
   const all=S.gf.classes.flatMap(l=>(S.roster[l]||[]).map(t=>l+'|'+t)),got=new Set(res.map(x=>x.lop+'|'+x.ten)),miss=all.filter(k=>!got.has(k)).length;
   S.cls.note=res.length+' bài nộp'+(miss?', '+miss+' bạn chưa nộp':'');
+  S.gf.classes.forEach(l=>{const got={};res.filter(x=>x.lop===l).forEach(x=>got[x.ten]=x);
+    saveBoard(l,S.gf.keys.length,(S.roster[l]||[]).map(t=>got[t]?{ten:t,ok:got[t].ok,pts:got[t].pts}:{ten:t,ok:0,pts:0,miss:1}).concat(res.filter(x=>x.lop===l&&!(S.roster[l]||[]).includes(x.ten)).map(x=>({ten:x.ten,ok:x.ok,pts:x.pts}))))});
   S.rank=res;S.phase='cend';clearInterval(fTimer);sWin();
   const byL={};res.forEach(x=>(byL[x.lop]=byL[x.lop]||[]).push(x));for(const l in byL)sendEnd(l,byL[l]);
   render();
@@ -1211,10 +1226,32 @@ function renderClass(st){
 }
 function cReveal(){if(S.phase!=='cask')return;sDrum();setTimeout(()=>{S.phase='cmark';S.cls.mk=[];sOk();render()},700)}
 function scoreQ(){const c=S.cls;if(c.scored===S.i)return;c.scored=S.i;c.done=S.i+1;for(const nm of c.mk){c.sc[nm]=(c.sc[nm]||0)+PTS[S.i];c.ok[nm]=(c.ok[nm]||0)+1}c.mk=[]}
+function saveBoard(lop,done,rows){S.boards=S.boards||{};S.boards[lop]={t:Date.now(),done,rows}}
+function boardLop(){const b=S.boards||{};if(S.phase==='cend'&&S.cls&&!S.cls.multi&&b[S.cls.lop])return S.cls.lop;return b[S.lop]?S.lop:null}
+async function exportXlsx(classes){
+  const msg=t=>{const m=$('#xlsMsg');if(m)m.textContent=t;const c=$('#cpm');if(c)c.textContent=t};
+  classes=(classes||[]).filter(l=>S.boards[l]);if(!classes.length){msg('Chưa có điểm để xuất.');return}
+  let X;try{X=await loadXlsx()}catch(_){msg('Không tải được công cụ Excel, cô kiểm tra mạng rồi thử lại.');return}
+  const wb=X.utils.book_new(),used={};
+  for(const l of classes){const b=S.boards[l],order=S.roster[l]||[],map={};b.rows.forEach(r=>map[r.ten]=r);
+    const names=order.concat(b.rows.map(r=>r.ten).filter(t=>!order.includes(t)));
+    const d=new Date(b.t),day=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+    const aoa=[['Lớp '+l+' · '+S.name+' · '+day+' · '+b.done+' câu'],['STT','Họ và tên','Số câu đúng','Điểm trò chơi','Điểm (thang 10)','Ghi chú']];
+    names.forEach((t,i)=>{const r=map[t]||{ok:0,pts:0};aoa.push([i+1,t,r.ok,r.pts,b.done?Math.round(r.ok/b.done*100)/10:0,r.miss?'Chưa nộp bài':''])});
+    const ws=X.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:5},{wch:28},{wch:12},{wch:14},{wch:15},{wch:14}];ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:5}}];
+    let nm=String(l).replace(/[\[\]:*?\/\\]/g,'-').slice(0,31)||'Lop';while(used[nm])nm=nm.slice(0,28)+'_'+Object.keys(used).length;used[nm]=1;
+    X.utils.book_append_sheet(wb,ws,nm)}
+  const data=X.write(wb,{bookType:'xlsx',type:'array'}),d=new Date();
+  const fname='Diem-'+(S.name||'Leo dinh tri thuc').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').replace(/[^\w]+/g,'-')+'-'+classes.join('_').replace(/[^\w]+/g,'')+'-'+d.getDate()+'-'+(d.getMonth()+1)+'-'+d.getFullYear()+'.xlsx';
+  let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(_){}
+  if(!dl){msg('Máy này chưa cho tải file. Cô bấm "Sao chép kết quả" rồi dán vào Excel nhé.');return}
+  try{await dl.save({filename:fname,data});msg('Đã lưu file '+fname)}catch(e){msg(e&&e.code==='declined'?'Cô đã hủy lưu file.':e&&e.code==='rate_limited'?'Đang có một hộp lưu file mở, cô thử lại sau giây lát.':'Không lưu được file ('+(e&&e.code||'lỗi')+').')}
+}
 function endClass(){
   const c=S.cls;if(S.phase==='cmark')scoreQ();else c.done=c.done||0;
   const rows=c.names.map(ten=>({ten,pts:c.sc[ten]||0,ok:c.ok[ten]||0})).sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.ten.localeCompare(b.ten,'vi'));
   rows.forEach((x,i)=>{x.rank=i&&x.pts===rows[i-1].pts&&x.ok===rows[i-1].ok?rows[i-1].rank:i+1});
+  saveBoard(c.lop,c.done,c.names.map(t=>({ten:t,ok:c.ok[t]||0,pts:c.sc[t]||0})));
   S.rank=rows;S.phase='cend';sWin();
   sendEnd(c.lop,rows);
   render();
