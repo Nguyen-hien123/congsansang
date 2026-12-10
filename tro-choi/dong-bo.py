@@ -32,6 +32,7 @@ def chen(html: str, ma: str) -> str:
         raise SystemExit(f"{ma}: tệp đã có thẻ nạp câu hỏi, cô dùng bản tải trực tiếp từ Claude.")
     # Sổ điểm Google qua "Cổng nối Sổ điểm" (Apps Script), thay cho kết nối Google Sheets của Claude
     the = f'{DAU}<script src="../so-diem-web.js" data-gia-lap></script>\n'
+    the += '<script src="../ve-cong.js"></script>\n'   # nút ‹ Trò chơi quay về Cổng sẵn sàng
     if ma in QUET_THE:  # nhận đáp án từ điện thoại quét thẻ (chế độ Cả lớp, cô chấm)
         the += '<script src="../quet-the/kenh.js"></script><script src="../quet-the/may-chieu.js"></script>\n'
     if cfg is not None:
