@@ -3,8 +3,15 @@
 Cách dùng:  python3 tro-choi/dong-bo.py <thư mục chứa các tệp <mã-trò-chơi>.html>
 Mỗi tệp được chép thành tro-choi/<mã>/index.html, có thêm thẻ nạp câu hỏi từ thẻ "Trò chơi"
 và thẻ nối Sổ điểm Google (so-diem-web.js), thẻ điểm danh (diem-danh.js, khoá lưu <mã>-v1); Leo đỉnh tri thức có thêm thẻ quét đáp án (quet-the/) và cách chơi Cả lớp, qua app (ca-lop-app.js).
-Ảnh nền (bg.jpg / nen.jpg) nằm sẵn trong từng thư mục, không cần chép lại.
+Ảnh nền nằm sẵn trong từng thư mục (bg.webp / nen.webp, đã nén nhẹ), không cần chép lại.
+
+Cho trang nhẹ (hàm gon): ảnh con vật của phần quay chọn học sinh được tách ra tệp dùng chung
+tro-choi/quay-hs-anh.js (máy tải một lần cho cả 9 trò chơi); ảnh nền trỏ sang bản .webp.
+Chạy riêng bước này cho các trang đã chép:  python3 tro-choi/dong-bo.py --gon
 """
+import base64
+import io
+import re
 import pathlib
 import sys
 
@@ -53,7 +60,56 @@ def chen(html: str, ma: str) -> str:
     return html[:i] + the + html[i:]
 
 
+ANH_DAU = "/* Ảnh con vật của cô Hiên"
+ANH_CUOI = re.compile(r"QuayHS\.ANH\.ca=\[[^\]]*\];")
+ANH_THE = '<script src="../quay-hs-anh.js" async></script>\n'
+NEN_NHUNG = re.compile(r"url\(data:image/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)\)")
+
+
+def ra_webp(du_lieu: bytes, dich: pathlib.Path):
+    from PIL import Image  # pip install pillow
+    im = Image.open(io.BytesIO(du_lieu)).convert("RGB")
+    if im.width > 1600:
+        im = im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS)
+    im.save(dich, "WEBP", quality=60, method=6)
+
+
+def gon(html: str, ma: str) -> str:
+    """Làm trang trò chơi nhẹ hơn; chạy lại nhiều lần vẫn được."""
+    a = html.find(ANH_DAU)
+    if a >= 0:   # ảnh con vật (khoảng 210 KB) -> tệp dùng chung, tải sau khi trang đã hiện
+        m = ANH_CUOI.search(html, a)
+        if not m:
+            raise SystemExit(f"{ma}: không tìm thấy cuối khối ảnh con vật")
+        anh = html[a:m.end()]
+        (GOC / "quay-hs-anh.js").write_text(
+            "/* Ảnh con vật của phần quay chọn học sinh, dùng chung cho mọi trò chơi (dong-bo.py tách ra). */\n"
+            "(function () {\n  if (!window.QuayHS) return;\n" + anh.split("*/", 1)[1].strip() + "\n})();\n", encoding="utf-8")
+        html = html[:a] + html[m.end():]
+        k = html.find("</script>", a)
+        if ANH_THE not in html:
+            html = html[:k + 10] + ANH_THE + html[k + 10:]
+    m = NEN_NHUNG.search(html)
+    if m and len(m.group(1)) > 20000:   # ảnh nền nhúng thẳng trong trang -> bg.webp
+        ra_webp(base64.b64decode(m.group(1)), GOC / ma / "bg.webp")
+        html = html[:m.start()] + "url(bg.webp)" + html[m.end():]
+    for cu in ("bg", "nen"):   # ảnh nền .jpg -> bản .webp nhẹ hơn
+        jpg = GOC / ma / f"{cu}.jpg"
+        if f"url({cu}.jpg" in html:
+            if jpg.exists():
+                ra_webp(jpg.read_bytes(), GOC / ma / f"{cu}.webp")
+                jpg.unlink()
+            html = html.replace(f"url({cu}.jpg", f"url({cu}.webp")
+    return html
+
+
 def main():
+    if sys.argv[1] == "--gon":
+        for ma in NAP:
+            f = GOC / ma / "index.html"
+            f.write_text(gon(f.read_text(encoding="utf-8"), ma), encoding="utf-8")
+            print("đã làm nhẹ:", ma)
+        return
     nguon = pathlib.Path(sys.argv[1])
     for ma in NAP:
         f = nguon / f"{ma}.html"
@@ -62,7 +118,7 @@ def main():
             continue
         dich = GOC / ma / "index.html"
         dich.parent.mkdir(exist_ok=True)
-        dich.write_text(chen(f.read_text(encoding="utf-8"), ma), encoding="utf-8")
+        dich.write_text(gon(chen(f.read_text(encoding="utf-8"), ma), ma), encoding="utf-8")
         print("đã chép:", ma)
 
 
