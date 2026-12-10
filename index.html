@@ -13355,7 +13355,7 @@ function di(v, a){
   dongMP(); window.scrollTo(0, 0);
   if (!coBat("xh") && /^(xephang|gvXepHang)$/.test(v)) v = /^gv/.test(v) ? "gvTheoDoi" : "nha";
   if ((!coBat("td") && v === "san") || (!coBat("lt") && v === "lapTrinh") || (!coBat("th") && v === "nopTH")) v = "nha";
-  manNay = v; layCongTac(() => { if (/^(nha|gvLop|gvViec|gvThu|gvTheoDoi|gv|hochieu)$/.test(manNay)) di(manNay); });
+  manNay = v; if (laCo && /^gv/.test(v)) setTimeout(dongBoSoDiemGV, 0); layCongTac(() => { if (/^(nha|gvLop|gvViec|gvThu|gvTheoDoi|gv|hochieu)$/.test(manNay)) di(manNay); });
   if (/^gv/.test(v) && laCo && thuHetHan()) return hetThu();
   if (laQL() && /^(gvViec|gvThu|gvMatKhau)$/.test(v)) v = "gvTheoDoi";
   document.querySelectorAll('#navGv [data-v="gvViec"], #navGv [data-v="gvThu"]').forEach(x => x.classList.toggle("an", laQL()));
@@ -16043,6 +16043,38 @@ function apTruDiem(h){
   (h.tb || []).slice().reverse().forEach(t => { if ((t.loai === "Trừ điểm" || t.loai === "Hoàn điểm" || t.loai === "Trừ điểm TH") && !h.daTru.includes(t.id)) { h.daTru.push(t.id); doi = 1; t.loai === "Trừ điểm TH" ? truXP("thTru", XP.thTru) : t.loai === "Trừ điểm" ? truXP("tru", XP.khongHopTac) : congXP("hoan", XP.khongHopTac); } });
   if (doi) { h.daTru = h.daTru.slice(-300); ghi(); }
 }
+// ── NỐI SỔ ĐIỂM KHÔNG CẦN GẮN LINK: máy tính cô đã nối (tro-choi/noi-so-diem.html) gửi đường link ứng dụng web qua tin ẩn
+// loại "Nối Sổ điểm" cho mọi lớp, kèm chữ kí từ mật khẩu giáo viên. Máy học sinh nhận khi tải thông báo (tin này không hiện);
+// máy cô (điện thoại) tự hỏi khi mở trang giáo viên và chỉ nhận link có chữ kí đúng.
+const SD_TB = "Nối Sổ điểm";
+function nhanSoDiemTB(ds){
+  const t = (ds || []).filter(x => x && x.loai === SD_TB).sort((a, b) => b.t - a.t)[0], m = t ? String(t.nd || "").split("|") : [];
+  if (m[0] !== "SODIEM" || !SDW() || !SDW().nhanUrl) return Promise.resolve(false);
+  return SDW().nhanUrl(m[1], m[2]).catch(() => false);
+}
+let sdDongBo = 0;
+async function dongBoSoDiemGV(){
+  if (!laCo || gvThu || !D.guiVe || !navigator.onLine || !SDW() || Date.now() - sdDongBo < 60000) return;
+  sdDongBo = Date.now();
+  const r = SDW().rieng(), lops = Object.keys(kho.lop || {}), mk = SDW().matKhauGV();
+  if (r && mk && lops.length) {   // máy đã nối: gửi link cho các máy khác (một lần cho mỗi link, mỗi danh sách lớp)
+    const dau = r.url + "|" + lops.sort().join(",");
+    let da = ""; try { da = localStorage.getItem("css-sodiem-dang") || ""; } catch (e) {}
+    if (da === dau) return;
+    const nd = "SODIEM|" + r.url + "|" + await SDW().kyUrl(r.url, mk), t = Date.now();
+    try {
+      await fetch(D.guiVe, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ khoa: D.guiKhoa, gv: laCo, tb: lops.map(l => ({ t, id: "sd" + t + l, lop: l, ma: "*", loai: SD_TB, nd })) }) });
+      try { localStorage.setItem("css-sodiem-dang", dau); } catch (e) {}
+    } catch (e) {}
+    return;
+  }
+  // máy chưa nối hoặc đã tự nối: hỏi lại để nhận link (link mới nếu cô nối lại)
+  const l = lops[0]; if (!l) return;
+  try {
+    const d = await (await fetch(D.guiVe + (D.guiVe.includes("?") ? "&" : "?") + "tb=1&lop=" + encodeURIComponent(l) + "&ma=HS01")).json();
+    if (d && d.ok && await nhanSoDiemTB(d.tb) && /^gv(TroChoi|Viec)$/.test(manNay || "")) di(manNay);
+  } catch (e) {}
+}
 let dangLayTB = false;
 function layTB(veLai){
   if (!D.guiVe || !ma || dangLayTB || !navigator.onLine) return;
@@ -16050,7 +16082,8 @@ function layTB(veLai){
   dangLayTB = true;
   fetch(D.guiVe + (D.guiVe.includes("?") ? "&" : "?") + "tb=1&lop=" + encodeURIComponent(h.lop) + "&ma=" + encodeURIComponent(ma)).then(r => r.json()).then(d => {
     if (!d.ok) return;
-    const cu = JSON.stringify(h.tb || []); h.tb = d.tb.sort((a, b) => b.t - a.t); ghi(); apTruDiem(h);
+    nhanSoDiemTB(d.tb).then(moi => { if (moi) layTCNha(ganTCNha); });
+    const cu = JSON.stringify(h.tb || []); h.tb = d.tb.filter(t => t.loai !== SD_TB).sort((a, b) => b.t - a.t); ghi(); apTruDiem(h);
     if (JSON.stringify(h.tb) !== cu) { capNhatTB(); veLai && veLai(); const moi = chuaDoc().length; if (moi) bao(`🔔 Em có ${moi} thông báo mới từ cô`); }
   }).catch(() => {}).finally(() => { dangLayTB = false; });
 }

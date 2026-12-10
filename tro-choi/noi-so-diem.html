@@ -47,7 +47,7 @@ code{background:#f1f5f9;padding:2px 6px;border-radius:6px;word-break:break-all}
   $("#file").href = "https://docs.google.com/spreadsheets/d/1PjYPzHlCmRyW6_TOL3EkedZ70Xdtv-TcHI5WvNRyrEo/edit";
   if (!mk) { $("#chuaVao").hidden = false; return; }
   $("#buoc").hidden = false;
-  if (W.URL_SO_DIEM) { $("#daNoi").hidden = false; $("#url").value = W.URL_SO_DIEM; }
+  if (W.cauHinh()) { $("#daNoi").hidden = false; $("#url").value = (W.rieng() || {}).url || W.urlHS(); }
   var laiMa = function () { return maGS || (maGS = Promise.all([fetch("apps-script-so-diem.gs").then(function (r) { return r.text(); }), W.khoaTu(mk)]).then(function (x) { return x[0].replace("__KHOA__", x[1]); })); };
   laiMa();
   var tt = function (s, loi) { $("#tt").textContent = s; $("#tt").className = loi ? "loi" : "ok"; };
@@ -60,7 +60,8 @@ code{background:#f1f5f9;padding:2px 6px;border-radius:6px;word-break:break-all}
     try {
       var p = await W.goi("get_spreadsheet");
       if (v === W.URL_SO_DIEM) { W.luu(null); tt("✅ Nối được (" + (p.sheets || []).length + " trang tính). Mọi máy cô đăng nhập giáo viên đều tự nối."); return; }
-      tt("✅ Nối được (" + (p.sheets || []).length + " trang tính). Máy này đã dùng được ngay. Cô gửi đường link vừa dán cho Claude để gắn vào app, sau đó điện thoại và các máy khác cô đăng nhập giáo viên sẽ tự nối.");
+      try { localStorage.removeItem("css-sodiem-dang"); } catch (e) {}
+      tt("✅ Nối được (" + (p.sheets || []).length + " trang tính). Máy này đã dùng được ngay. Cô mở lại Cổng sẵn sàng trên máy này (đăng nhập giáo viên, máy có mạng): app tự gửi đường link cho điện thoại của cô và máy học sinh, cô không cần gửi link cho ai.");
     } catch (e) { W.luu(cu); tt("Chưa nối được: " + (e.message || e) + ". Cô xem lại bước 2–3 (dán đúng mã vừa sao chép, chọn Bất kỳ ai).", 1); }
   };
 })();
