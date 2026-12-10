@@ -3,7 +3,7 @@
    file này giả lập đúng 4 công cụ (get_spreadsheet, get_values, update_values, update_spreadsheet)
    bằng cách gọi "Cổng nối Sổ điểm" (Apps Script cô dán vào file Sổ điểm, xem apps-script-so-diem.gs).
    Đường link + khoá cô dán một lần ở thẻ 🎲 Trò chơi, lưu trong máy ("css-sodiem-web").
-   Thẻ <script> có data-gia-lap thì tạo window.claude.use("mcp") cho mô-đun Sổ điểm của trò chơi. */
+   Thẻ <script> có data-gia-lap thì tạo window.claude.use("mcp") và use("downloads") cho mô-đun Sổ điểm của trò chơi. */
 (function (root) {
   var LS = "css-sodiem-web";
   function cauHinh() { try { var c = JSON.parse(localStorage.getItem(LS) || "null"); return c && c.url && c.khoa ? c : null; } catch (e) { return null; } }
@@ -27,9 +27,19 @@
     },
     callTool: async function (server, tool, input) { return { payload: await goi(tool, input) }; }
   };
+  // Tải file về máy (thay cho quyền "downloads" của Claude), vd nút Xuất Excel của trò chơi
+  var taiVe = {
+    save: async function (o) {
+      var d = o.data, blob = d instanceof Blob ? d : new Blob([d], { type: /\.xlsx$/i.test(o.filename) ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/octet-stream" });
+      var a = document.createElement("a"), u = URL.createObjectURL(blob);
+      a.href = u; a.download = o.filename || "tai-ve"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+      return { ok: true };
+    }
+  };
   root.SoDiemWeb = { cauHinh: cauHinh, luu: luu, goi: goi, LS: LS };
   var me = document.currentScript;
   if (me && me.hasAttribute("data-gia-lap") && !root.claude) {
-    root.claude = { use: function (k) { return Promise.resolve(k === "mcp" ? mcp : null); } };
+    root.claude = { use: function (k) { return Promise.resolve(k === "mcp" ? mcp : k === "downloads" ? taiVe : null); } };
   }
 })(window);
