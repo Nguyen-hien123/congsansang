@@ -35,11 +35,28 @@
     if (!d.ok) throw { code: "tool_error", message: d.loi || "lỗi" };
     return d.payload;
   }
+  // Học sinh (không có khoá): chỉ xem / mở / nộp điểm trò chơi cô giao. Gửi lớp + mã HS, không gửi họ tên.
+  function urlHS() { var c = rieng(); return URL_SO_DIEM || (c && c.url) || ""; }
+  async function goiHS(viec, input) {
+    var u = urlHS(), r, d = null;
+    if (!u) throw { message: "Cô chưa nối Sổ điểm Google cho app" };
+    try {
+      r = await fetch(u, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ hs: viec, input: input || {} }) });
+    } catch (e) { throw { code: "server_unavailable", message: "Không gọi được Sổ điểm (kiểm tra mạng)" }; }
+    try { d = await r.json(); } catch (e) {}
+    if (!d) throw { code: "upstream_error", message: "Sổ điểm trả lời không đúng" };
+    if (!d.ok) throw { code: "tool_error", message: d.loi || "lỗi" };
+    return d.payload;
+  }
   var mcp = {
     describeTool: async function () {
       return { inputSchema: { properties: { spreadsheet_id: {}, range: {}, values: {}, value_input_option: {}, requests: {} } } };
     },
-    callTool: async function (server, tool, input) { return { payload: await goi(tool, input) }; }
+    callTool: async function (server, tool, input) {
+      // trò chơi cô giao, học sinh đang chơi (tro-choi/hoc-sinh.js): chỉ ghi điểm của chính em
+      if (root.CssHocSinh) return { payload: await root.CssHocSinh.mcp(tool, input) };
+      return { payload: await goi(tool, input) };
+    }
   };
   // Tải file về máy (thay cho quyền "downloads" của Claude), vd nút Xuất Excel của trò chơi
   var taiVe = {
@@ -51,7 +68,7 @@
       return { ok: true };
     }
   };
-  root.SoDiemWeb = { cauHinh: cauHinh, luu: luu, goi: goi, LS: LS, khoaTu: khoaTu, matKhauGV: matKhauGV, URL_SO_DIEM: URL_SO_DIEM };
+  root.SoDiemWeb = { cauHinh: cauHinh, luu: luu, goi: goi, goiHS: goiHS, urlHS: urlHS, LS: LS, khoaTu: khoaTu, matKhauGV: matKhauGV, URL_SO_DIEM: URL_SO_DIEM };
   var me = document.currentScript;
   if (me && me.hasAttribute("data-gia-lap") && !root.claude) {
     root.claude = { use: function (k) { return Promise.resolve(k === "mcp" ? mcp : k === "downloads" ? taiVe : null); } };
