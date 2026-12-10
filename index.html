@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>window.PWA = 1;</script>
 <script src="tro-choi/so-diem-web.js"></script>
+<script src="tro-choi/diem-danh.js"></script>
 <style>
 :root{--n:#0f766e;--n2:#14b8a6;--cam:#f59e0b;--do:#dc2626;--xanh:#16a34a;--chu:#0f172a;--mo:#64748b;--nen:#f1f7f6;--the:#fff;--vien:#dbe7e5;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -16400,10 +16401,107 @@ function theTaiLieu(){
   <div class="hang" style="gap:6px;flex-wrap:wrap;margin-top:8px">${ds.map(x => nut(x.ten, x.link)).join("")}</div>
   <p class="mo nho-chu" style="margin:8px 0 0">Tệp nằm trên Drive của cô, chế độ chia sẻ hạn chế: học sinh có thấy link cũng không mở được. Mở bằng tài khoản Google của cô.</p></details>`;
 }
+// ── 📋 ĐIỂM DANH BUỔI HỌC (thẻ Lớp): chọn lớp lấy từ Sổ điểm Google, tick vắng P / cúp / trễ.
+// Lưu bằng tro-choi/diem-danh.js (máy này + trang "Điểm danh" của Sổ điểm). Trong ngày, em vắng P và cúp không tham gia
+// trò chơi, quay chọn, chia đội / nhóm, cộng điểm; em trễ vẫn có mặt. Cũng ghi vào kho.vang (mã HS = STT) để 👀 Theo dõi,
+// Mảnh ghép – Bể cá, trừ điểm dùng chung. Giao việc vẫn gửi cả lớp.
+const DD = () => window.CSSDiemDanh, LS_DD_TRANG = "css-diemdanh-trang", LS_DD_CHON = "css-diemdanh-chon";
+let ddDs = null, ddTT = {}, ddLuuRoi = true;
+function ddTrangCache(){ try { return JSON.parse(localStorage.getItem(LS_DD_TRANG) || "[]"); } catch (e) { return []; } }
+function ddLopKho(lop){ const f = DD().foldLop; return Object.keys(kho.lop).find(l => f(l) === f(lop)) || ""; }
+function theDiemDanh(){
+  if (!DD()) return "";
+  const ls = [...new Set([...ddTrangCache(), ...Object.keys(kho.lop).sort()])], chon = localStorage.getItem(LS_DD_CHON) || "";
+  const hn = DD().homNay().split("-").reverse().join("/");
+  return `<div class="the" id="ddThe" style="border:2px solid #7c3aed"><b style="font-size:17px">📋 Điểm danh buổi học · hôm nay ${hn}</b>
+  <p class="mo nho-chu" style="margin:4px 0 8px">Chọn lớp → tick em <b>vắng có phép (P)</b>, <b>cúp tiết</b>, <b>đi trễ</b> → <b>Lưu</b>. Không tick là có mặt. Trong hôm nay, em vắng P và cúp <b>không</b> tham gia trò chơi, quay chọn học sinh, chia đội / nhóm, cộng điểm; em đi trễ vẫn tính có mặt. <b>Giao việc vẫn gửi cả lớp.</b></p>
+  <div class="hang" style="gap:6px;flex-wrap:wrap"><select id="ddLop" style="width:auto;min-width:120px"><option value="">— Chọn lớp —</option>${ls.map(l => `<option${l === chon ? " selected" : ""}>${esc(l)}</option>`).join("")}</select><button class="nut phu nho" id="ddLamMoi">🔄 Lấy lại danh sách từ Sổ điểm</button></div>
+  <div id="ddTB" class="nho-chu" style="margin-top:6px"></div><div id="ddKQ"></div></div>`;
+}
+function ddVe(){
+  const v = $("#ddKQ"); if (!v) return;
+  const lop = $("#ddLop").value;
+  if (!lop) { v.innerHTML = ""; return; }
+  if (!ddDs || !ddDs.length) { v.innerHTML = `<p class="mo nho-chu">Chưa có danh sách lớp ${esc(lop)}.</p>`; return; }
+  const d = { P: 0, C: 0, T: 0 }; Object.values(ddTT).forEach(t => d[t]++);
+  const e = DD().lay(lop), o = (i, t) => `<td style="text-align:center"><input type="checkbox" data-dd="${i}" data-tt="${t}" ${ddTT[ddDs[i]] === t ? "checked" : ""} style="width:22px;height:22px" aria-label="${DD().TT[t]}"></td>`;
+  const mau = { P: "#ede9fe", C: "#fee2e2", T: "#fef3c7" };
+  v.innerHTML = `<div class="hang" style="gap:8px;flex-wrap:wrap;margin:8px 0"><span class="chip" style="background:#dcfce7;color:#166534">Có mặt ${ddDs.length - d.P - d.C}/${ddDs.length}</span><span class="chip" style="background:${mau.P};color:#5b21b6">Vắng P ${d.P}</span><span class="chip" style="background:${mau.C};color:#991b1b">Cúp ${d.C}</span><span class="chip" style="background:${mau.T};color:#92400e">Trễ ${d.T}</span>
+    <span class="nho-chu" id="ddTrang">${e ? (ddLuuRoi ? `✅ Đã lưu lúc ${new Date(e.luc).toTimeString().slice(0, 5)}` : "✏️ Có thay đổi chưa lưu") : (ddLuuRoi ? "Chưa điểm danh hôm nay" : "✏️ Chưa lưu")}</span></div>
+  <div style="max-height:60vh;overflow:auto;border:1px solid var(--vien);border-radius:12px"><table class="bang" style="margin:0;width:100%"><thead><tr style="position:sticky;top:0;background:#fff;z-index:1"><th style="width:46px">STT</th><th style="text-align:left">Họ và tên</th><th style="width:62px">Vắng P</th><th style="width:56px">Cúp</th><th style="width:56px">Trễ</th></tr></thead><tbody>
+  ${ddDs.map((t, i) => `<tr style="background:${mau[ddTT[t]] || "transparent"}"><td style="text-align:center">${i + 1}</td><td style="text-align:left">${esc(t)}</td>${o(i, "P")}${o(i, "C")}${o(i, "T")}</tr>`).join("")}</tbody></table></div>
+  <div class="hang" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="nut cam" id="ddLuu">💾 Lưu điểm danh</button>${e ? '<button class="nut phu nho" id="ddBo">Bỏ điểm danh hôm nay</button>' : ""}</div>`;
+  v.querySelectorAll("[data-dd]").forEach(c => c.onchange = () => {
+    const t = ddDs[+c.dataset.dd]; if (c.checked) ddTT[t] = c.dataset.tt; else delete ddTT[t];
+    ddLuuRoi = false; const y = window.scrollY, sc = v.querySelector("div[style*=overflow]"), st = sc ? sc.scrollTop : 0; ddVe(); window.scrollTo(0, y); const sc2 = v.querySelector("div[style*=overflow]"); if (sc2) sc2.scrollTop = st;
+  });
+  $("#ddLuu").onclick = ddLuu;
+  if ($("#ddBo")) $("#ddBo").onclick = () => {
+    if (!confirm(`Bỏ điểm danh hôm nay của lớp ${lop}? Cả lớp sẽ tham gia lại mọi hoạt động.`)) return;
+    DD().xoa(lop); ddTT = {}; ddLuuRoi = true; const lk = ddLopKho(lop);
+    if (lk && kho.vang) { delete kho.vang[lk + "|" + homNay()]; ghiKho(); }
+    ddVe(); bao("Đã bỏ điểm danh hôm nay của lớp " + lop);
+    if (DD().coNoi()) DD().xoaSheet(lop).catch(() => bao("Chưa xoá được trên Sổ điểm Google, cô kiểm tra mạng"));
+  };
+}
+function ddLuu(){
+  const lop = $("#ddLop").value; if (!lop || !ddDs) return;
+  const e = DD().luu(lop, ddTT, ddDs.length); ddLuuRoi = true;
+  // mã HS = HS + số thứ tự trong danh sách → điểm danh vắng của 👀 Theo dõi, Mảnh ghép – Bể cá
+  const lk = ddLopKho(lop);
+  if (lk) { const v = kho.vang = kho.vang || {}, ds = ddDs.map((t, i) => ["P", "C"].includes(ddTT[t]) ? maSo(i + 1) : "").filter(Boolean); if (ds.length) v[lk + "|" + homNay()] = ds; else delete v[lk + "|" + homNay()]; ghiKho(); }
+  ddVe();
+  const d = DD().dem(e), tom = `lớp ${lop}: có mặt ${ddDs.length - d.P - d.C}/${ddDs.length}`;
+  if (!DD().coNoi()) return bao("📋 Đã lưu điểm danh trên máy này, " + tom);
+  $("#ddTB").textContent = "📡 Đang ghi lên Sổ điểm Google…";
+  DD().guiSheet(e).then(() => { if ($("#ddTB")) $("#ddTB").textContent = "✅ Đã ghi lên trang “Điểm danh” của Sổ điểm Google: máy khác (máy chiếu, điện thoại) cũng dùng được."; bao("📋 Đã lưu điểm danh, " + tom); })
+    .catch(x => { if ($("#ddTB")) $("#ddTB").textContent = "⚠️ Đã lưu trên máy này nhưng chưa ghi được lên Sổ điểm Google: " + ((x && x.message) || x) + ". Cô bấm Lưu lại khi có mạng."; });
+}
+function ddChonLop(taiMoi){
+  const lop = $("#ddLop").value, tb = $("#ddTB"); localStorage.setItem(LS_DD_CHON, lop);
+  ddTT = {}; ddLuuRoi = true; ddDs = lop ? DD().dsLop(lop) : null;
+  const e = lop && DD().lay(lop);
+  const napTT = () => {
+    ddTT = {};
+    if (e) Object.keys(e.tt).forEach(t => { const k = (ddDs || []).find(x => DD().fold(x) === DD().fold(t)); if (k) ddTT[k] = e.tt[t]; });
+    else { const lk = ddLopKho(lop); if (lk && ddDs) vangHom(lk).forEach(m => { const i = parseInt(m.slice(2)) - 1; if (ddDs[i]) ddTT[ddDs[i]] = "P"; }); }   // đã đánh vắng ở 👀 Theo dõi
+  };
+  napTT(); tb.textContent = ""; ddVe();
+  if (!lop) return;
+  if (!DD().coNoi()) {
+    if (!ddDs) {
+      const lk = ddLopKho(lop), n = lk ? (kho.lop[lk].siso || 0) : 0;
+      if (n) { ddDs = rosterLop(lk); napTT(); ddVe(); }
+      tb.innerHTML = `⚠️ Máy này chưa nối Sổ điểm Google nên chưa lấy được họ tên${n ? ", tạm hiện mã HS theo sĩ số (trò chơi cần họ tên mới lọc được em vắng)" : ""}. Cô nối một lần: <a href="tro-choi/noi-so-diem.html" target="_blank" rel="noopener">Hướng dẫn nối Sổ điểm</a>.`;
+    }
+    return;
+  }
+  if (ddDs && !taiMoi) return;
+  tb.textContent = "📡 Đang đọc danh sách lớp " + lop + " từ Sổ điểm Google…";
+  DD().docLop(lop).then(ds => { if ($("#ddLop").value !== lop) return; ddDs = ds; napTT(); tb.textContent = `✅ Danh sách ${ds.length} em, đúng thứ tự trên Sổ điểm.`; ddVe(); })
+    .catch(x => { if ($("#ddTB")) $("#ddTB").textContent = "⚠️ Chưa đọc được danh sách: " + ((x && x.message) || x); });
+}
+function ganDiemDanh(){
+  if (!$("#ddThe")) return;
+  $("#ddLop").onchange = () => { if (!ddLuuRoi && !confirm("Điểm danh lớp trước chưa lưu. Bỏ qua?")) return; ddChonLop(false); };
+  $("#ddLamMoi").onclick = () => {
+    if (!DD().coNoi()) return ddChonLop(true);
+    $("#ddTB").textContent = "📡 Đang lấy các lớp từ Sổ điểm Google…";
+    DD().cacTrang().then(ts => {
+      localStorage.setItem(LS_DD_TRANG, JSON.stringify(ts)); const cu = $("#ddLop").value;
+      $("#ddLop").innerHTML = `<option value="">— Chọn lớp —</option>` + [...new Set([...ts, ...Object.keys(kho.lop).sort()])].map(l => `<option${l === cu ? " selected" : ""}>${esc(l)}</option>`).join("");
+      ddChonLop(true);
+    }).catch(x => { $("#ddTB").textContent = "⚠️ Chưa lấy được các lớp: " + ((x && x.message) || x); });
+  };
+  // lần đầu mở trên máy đã nối Sổ điểm: tự lấy danh sách các lớp
+  if (DD().coNoi() && !ddTrangCache().length) $("#ddLamMoi").click();
+  else ddChonLop(false);
+  if (DD().coNoi()) DD().taiSheet().then(n => { if (n && $("#ddThe") && ddLuuRoi) ddChonLop(false); }).catch(() => {});
+}
 MAN.gvLop = () => {
   if (laQL()) { app.innerHTML = lopCuaQL(); return ganLopQL(); }
   const ls = Object.keys(kho.lop).sort();
-  app.innerHTML = dau("🏫 Lớp của tôi", "Chọn lớp đang dạy · sĩ số · quân bài của từng em") + theTaiLieu() + (!gvThu && hanChung ? `<div class="the nho-chu">📅 Học sinh mọi lớp dùng app đến hết ngày <b>${ngayHan(hanChung)}</b> (hạn chung, sửa trong <b>nguon/lien_ket.json</b>). Gia hạn hoặc khoá riêng một lớp: Google Sheet → menu <b>Cổng sẵn sàng</b> → <b>➕ Cấp / gia hạn quyền cho lớp học sinh</b>.</div>` : "") + (gvThu ? `<div class="the" style="border:2px solid #7c3aed;background:#f5f3ff"><b>🧪 Hướng dẫn nhanh cho thầy cô dùng thử</b><ol class="nho-chu" style="margin:6px 0 0 18px;padding:0"><li>Nhập <b>sĩ số</b> lớp ${gvThu.lop.map(esc).join(", ")} bên dưới → bấm <b>🔑 Mật khẩu học sinh</b> → in phiếu, phát cho người học (mỗi người một mã HS01, HS02…).</li><li>Người học mở app → <b>Em là học sinh</b> → nhập lớp, mã, mật khẩu trên phiếu.</li><li>Vào <b>📣 Giao việc</b> chọn bài, hạn → tin giao việc có sẵn mã PIN của bài.</li><li>Vào <b>👀 Theo dõi</b>, <b>📊 Phân tích</b> xem kết quả tự về; bấm quân bài để nhắc riêng.</li></ol></div>` : "") + `
+  app.innerHTML = dau("🏫 Lớp của tôi", "Điểm danh · chọn lớp đang dạy · sĩ số · quân bài của từng em") + theDiemDanh() + theTaiLieu() + (!gvThu && hanChung ? `<div class="the nho-chu">📅 Học sinh mọi lớp dùng app đến hết ngày <b>${ngayHan(hanChung)}</b> (hạn chung, sửa trong <b>nguon/lien_ket.json</b>). Gia hạn hoặc khoá riêng một lớp: Google Sheet → menu <b>Cổng sẵn sàng</b> → <b>➕ Cấp / gia hạn quyền cho lớp học sinh</b>.</div>` : "") + (gvThu ? `<div class="the" style="border:2px solid #7c3aed;background:#f5f3ff"><b>🧪 Hướng dẫn nhanh cho thầy cô dùng thử</b><ol class="nho-chu" style="margin:6px 0 0 18px;padding:0"><li>Nhập <b>sĩ số</b> lớp ${gvThu.lop.map(esc).join(", ")} bên dưới → bấm <b>🔑 Mật khẩu học sinh</b> → in phiếu, phát cho người học (mỗi người một mã HS01, HS02…).</li><li>Người học mở app → <b>Em là học sinh</b> → nhập lớp, mã, mật khẩu trên phiếu.</li><li>Vào <b>📣 Giao việc</b> chọn bài, hạn → tin giao việc có sẵn mã PIN của bài.</li><li>Vào <b>👀 Theo dõi</b>, <b>📊 Phân tích</b> xem kết quả tự về; bấm quân bài để nhắc riêng.</li></ol></div>` : "") + `
   <div class="the td"><b>🎒 Trải nghiệm như học sinh (chế độ thử)</b><p class="mo nho-chu">Cô làm đủ 4 bước, cổng, thách đấu, sổ câu sai, Hỏi AI, phản tư như một em. Mọi bài mở sẵn; kết quả chỉ lưu trên máy cô, <b>không</b> gửi về Google Sheet, không lên bảng xếp hạng.</p><div class="hang"><select id="thuLop" style="width:auto">${(ls.length ? ls : ["10A1"]).map(l => `<option>${esc(l)}</option>`).join("")}</select><button class="nut cam" id="vaoThu">🎒 Vào thử</button></div></div>
   ${theCongTac()}<div class="the"><b>Thêm lớp</b><div class="hang" style="margin-top:8px"><input type="text" id="tLop" placeholder="VD 10A3" style="width:110px" maxlength="8"><input type="number" id="tSiSo" placeholder="Sĩ số" style="width:100px" min="1" max="60"><button class="nut nho" id="themLop">Thêm</button></div>
   <p class="mo nho-chu">Mã học sinh = HS + số thứ tự trong danh sách lớp của cô (em số 7 → HS07). App tự gán mỗi em một quân bài tây: HS01 = A♠ … HS13 = K♠, HS14 = A♥ … HS52 = K♣. Không cần đưa họ tên lên app.</p></div>
@@ -16426,6 +16524,7 @@ MAN.gvLop = () => {
   $("#khoiPhuc").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const d = JSON.parse(t); if (!d.kq) throw 0; kho = Object.assign({ lop: {}, viec: [], kq: {} }, d); ghiKho(); bao("Đã khôi phục"); MAN.gvLop(); }).catch(() => bao("Tệp sao lưu không đúng")); };
   $("#dangXuat").onclick = dangXuatGV;
   if ($("#batFID")) $("#batFID").onclick = batFaceID;
+  ganDiemDanh();
   if ($("#tatFID")) $("#tatFID").onclick = tatFaceID;
   if ($("#guiMKHet")) $("#guiMKHet").onclick = () => {
     const ds = Object.keys(kho.lop).filter(l => !gvThu || gvThu.lop.includes(l)).flatMap(l => rosterLop(l).map(m => [l, m, mkCua(l, m)]));
