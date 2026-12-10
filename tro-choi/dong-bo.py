@@ -2,7 +2,7 @@
 
 Cách dùng:  python3 tro-choi/dong-bo.py <thư mục chứa các tệp <mã-trò-chơi>.html>
 Mỗi tệp được chép thành tro-choi/<mã>/index.html, có thêm thẻ nạp câu hỏi từ thẻ "Trò chơi"
-và thẻ nối Sổ điểm Google (so-diem-web.js); Leo đỉnh tri thức có thêm thẻ quét đáp án (quet-the/).
+và thẻ nối Sổ điểm Google (so-diem-web.js), thẻ điểm danh (diem-danh.js, khoá lưu <mã>-v1); Leo đỉnh tri thức có thêm thẻ quét đáp án (quet-the/).
 Ảnh nền (bg.jpg / nen.jpg) nằm sẵn trong từng thư mục, không cần chép lại.
 """
 import pathlib
@@ -33,6 +33,8 @@ def chen(html: str, ma: str) -> str:
     # Sổ điểm Google qua "Cổng nối Sổ điểm" (Apps Script), thay cho kết nối Google Sheets của Claude
     the = f'{DAU}<script src="../so-diem-web.js" data-gia-lap></script>\n'
     the += '<script src="../ve-cong.js"></script>\n'   # nút ‹ Trò chơi quay về Cổng sẵn sàng
+    # điểm danh buổi học (thẻ 🏫 Lớp): bỏ em vắng P / cúp khỏi danh sách lớp, quay chọn, chia đội, cộng điểm trong ngày
+    the += f'<script src="../diem-danh.js" data-tro-choi data-key="{ma}-v1"></script>\n'
     if ma in QUET_THE:  # nhận đáp án từ điện thoại quét thẻ (chế độ Cả lớp, cô chấm)
         the += '<script src="../quet-the/kenh.js"></script><script src="../quet-the/may-chieu.js"></script>\n'
     if cfg is not None:
