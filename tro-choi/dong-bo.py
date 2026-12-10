@@ -41,6 +41,8 @@ def chen(html: str, ma: str) -> str:
         key, truong, mau, xoa = cfg
         the += (f'<script src="../nap-cau-hoi.js" data-game="{ma}" data-key="{key}" '
                 f'data-truong="{truong}" data-mau="{mau}" data-xoa="{xoa}"></script>\n')
+        # học sinh chơi trò chơi cô giao (thẻ Giao việc): chỉ ghi điểm của em theo mã HS
+        the += '<script src="../hoc-sinh.js"></script>\n'
     i = html.find('<meta charset="utf-8">')
     if i < 0:
         raise SystemExit(f"{ma}: không tìm thấy <meta charset>")
