@@ -791,6 +791,352 @@ QuayHS.ANH.ca=["data:image/webp;base64,UklGRp48AABXRUJQVlA4WAoAAAAQAAAA2QAAnwAAQ
 })();
 /* DONG-HO END */
 </script>
+<script>
+/* NHOM-CG START */
+/* =====================================================================
+   CHIA NHÓM CHUYÊN GIA – MẢNH GHÉP — dùng chung cho các trò chơi của cô Hiên
+   ---------------------------------------------------------------------
+   Vòng 1 (chuyên gia): mỗi tổ là một nhóm, học sinh theo thứ tự danh sách.
+   Vòng 2 (mảnh ghép): bạn thứ i của mỗi tổ ghép thành Nhóm i.
+   Danh sách lấy từ Google Trang tính Sổ điểm (trang của lớp, cột "Họ và tên"
+   và cột "Tổ"), qua SoDiem (so-diem.js phải được nạp trước).
+   Cuối buổi cô nhập điểm từng nhóm mảnh ghép → ghi vào Sổ điểm tích lũy
+   cho từng em (SoDiem endGame).
+
+   Cách gắn vào trò chơi (bên trong khối script chính):
+     NhomCG.init({ app: "cuoc-dua-ki-thu", lop: () => S.cls, max: 6,
+                   names: () => [...],               // danh sách dự phòng
+                   onTeams: groups => { ... } });     // [{ten, tv:[...]}] → đội chơi
+   Nút "🧩 Chuyên gia – Mảnh ghép" được thêm ngay sau nút #bQuayHS.
+   ===================================================================== */
+(function (root) {
+  "use strict";
+  var LS = "nhomcg.v1";
+  var GAME = "Thảo luận Chuyên gia – Mảnh ghép";
+  var COL = ["#ff7a59", "#3aa0ff", "#22b07d", "#f2b705", "#9b6dff", "#ff5fa2", "#14b8c4", "#8d6e63"];
+  var SKIP = /^(nhật ký điểm|tổng điểm|hướng dẫn|nguồn\s*-|bài nộp)/i;
+  var C = {}, so = null, box = null, st = null, ui = { lop: "", view: "all", sel: null, busy: false, msg: "" };
+
+  function fold(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[đĐ]/g, "d").toLowerCase().replace(/\s+/g, " ").trim(); }
+  function foldLop(s) { return fold(s).replace(/^lop\s*/, "").replace(/\s/g, ""); }
+  function norm(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function q(t) { return "'" + String(t).replace(/'/g, "''") + "'"; }
+  function load() { try { st = JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) { st = null; } st = st || {}; st.roster = st.roster || {}; st.cls = st.cls || {}; }
+  function save() { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) {} }
+  function cs(lop) { var k = foldLop(lop); return st.cls[k] = st.cls[k] || { absent: [], moves: {}, scores: {}, sent: "" }; }
+  function getSo() { if (!so && root.SoDiem) { try { so = root.SoDiem.create({ game: GAME }); } catch (e) {} } return so; }
+
+  /* ---------- đọc danh sách có cột Tổ ---------- */
+  function toNum(v) { var m = String(v).match(/\d+/); return m ? +m[0] : null; }
+  function parseTab(rows, tab, out) {
+    var L = root.SoDiem && root.SoDiem.layout(rows);
+    if (!L) return;
+    var head = rows[L.h] || [], iTo = -1;
+    for (var c = 0; c < head.length; c++) if (/^(to|to so|so to|to hoc tap|nhom to)$/.test(fold(head[c]))) { iTo = c; break; }
+    for (var r = L.h + 1; r < rows.length; r++) {
+      var x = rows[r] || [];
+      var ten = L.iName >= 0 ? norm(x[L.iName]) : norm((L.iHo >= 0 ? norm(x[L.iHo]) + " " : "") + norm(x[L.iTen]));
+      if (!ten) continue;
+      var lop = L.iLop >= 0 && norm(x[L.iLop]) ? norm(x[L.iLop]) : tab;
+      var o = out[lop] = out[lop] || { list: [], coTo: false };
+      var to = iTo >= 0 ? norm(x[iTo]) : "";
+      if (iTo >= 0) o.coTo = true;
+      if (!o.list.some(function (s) { return s.ten === ten; })) o.list.push({ ten: ten, to: to });
+    }
+  }
+  async function readSheet(lop) {
+    var s = getSo();
+    if (!s) throw { code: "no_mcp" };
+    var tabs = (await s.tabs()).filter(function (t) { return !SKIP.test(String(t).normalize("NFC")); });
+    var exact = tabs.filter(function (t) { return foldLop(t) === foldLop(lop); });
+    var out = {};
+    var list = exact.length ? exact : tabs;
+    for (var i = 0; i < list.length; i++) parseTab(await s.getValues(q(list[i]) + "!A1:Z1000"), list[i], out);
+    Object.keys(out).forEach(function (k) { st.roster[k] = { list: out[k].list, coTo: out[k].coTo, at: Date.now() }; });
+    save();
+    return out;
+  }
+  function rosterOf(lop) {
+    var k = Object.keys(st.roster).filter(function (c) { return foldLop(c) === foldLop(lop); })[0];
+    return k ? st.roster[k] : null;
+  }
+
+  /* ---------- chia nhóm ---------- */
+  function build(lop) {
+    var R = rosterOf(lop), fallback = false, list;
+    if (R && R.list.length) list = R.list.slice();
+    else {
+      var nm = []; try { nm = (C.names && C.names()) || []; } catch (e) {}
+      list = nm.map(function (n) { return { ten: norm(n), to: "" }; }).filter(function (x) { return x.ten; });
+    }
+    var noTo = !list.some(function (x) { return norm(x.to); });
+    if (noTo && list.length) {           // chưa có cột Tổ: tạm chia 4 tổ theo thứ tự danh sách
+      fallback = true;
+      var per = Math.ceil(list.length / 4);
+      list = list.map(function (x, i) { return { ten: x.ten, to: String(Math.floor(i / per) + 1) }; });
+    }
+    var S = cs(lop), absent = {};
+    S.absent.forEach(function (n) { absent[n] = 1; });
+    var toMap = {}, order = [], free = [];
+    list.forEach(function (x) {
+      var t = norm(x.to);
+      if (!t) { free.push(x.ten); return; }
+      var key = toNum(t) != null ? "Tổ " + toNum(t) : t;
+      if (!toMap[key]) { toMap[key] = { ten: key, n: toNum(t), all: [] }; order.push(key); }
+      toMap[key].all.push(x.ten);
+    });
+    var tos = order.map(function (k) { return toMap[k]; }).sort(function (a, b) {
+      if (a.n != null && b.n != null) return a.n - b.n;
+      if (a.n != null) return -1; if (b.n != null) return 1;
+      return a.ten.localeCompare(b.ten, "vi");
+    });
+    tos.forEach(function (t, i) { t.c = COL[i % COL.length]; t.tv = t.all.filter(function (n) { return !absent[n]; }); });
+    var toOf = {}; tos.forEach(function (t) { t.all.forEach(function (n) { toOf[n] = t; }); });
+
+    // Vòng mảnh ghép: bạn thứ i của mỗi tổ -> Nhóm i
+    var M = 0; tos.forEach(function (t) { M = Math.max(M, t.tv.length); });
+    var g = [];
+    for (var i = 0; i < M; i++) g.push(tos.map(function (t) { return t.tv[i]; }).filter(Boolean));
+    // Tổ lệch số: nhóm quá ít bạn thì chia các bạn đó sang nhóm ít người nhất (ưu tiên nhóm thiếu tổ của bạn đó)
+    var minSize = Math.max(2, tos.length - 1);
+    for (var k = g.length - 1; k >= 0 && g.length > 1; k--) {
+      if (g[k].length >= minSize) continue;
+      var rest = g.splice(k, 1)[0];
+      rest.forEach(function (n) { place(g, n, toOf); });
+    }
+    free.filter(function (n) { return !absent[n]; }).forEach(function (n) { if (!g.length) g.push([]); place(g, n, toOf); });
+    // cô tự chuyển bạn sang nhóm khác
+    var moved = 0;
+    Object.keys(S.moves || {}).forEach(function (n) {
+      var to = S.moves[n];
+      if (to >= g.length || absent[n]) return;
+      g.forEach(function (x) { var j = x.indexOf(n); if (j >= 0) x.splice(j, 1); });
+      g[to].push(n); moved++;
+    });
+    return { tos: tos, free: free, groups: g, fallback: fallback, toOf: toOf, absent: absent, src: R ? "sheet" : "app", total: list.length, moved: moved };
+  }
+  function place(g, n, toOf) {
+    var t = toOf[n], best = -1;
+    for (var pass = 0; pass < 2 && best < 0; pass++) {
+      for (var i = 0; i < g.length; i++) {
+        if (pass === 0 && t && g[i].some(function (m) { return toOf[m] === t; })) continue;
+        if (best < 0 || g[i].length < g[best].length) best = i;
+      }
+    }
+    g[best < 0 ? 0 : best].push(n);
+  }
+  function gName(i) { return "Nhóm " + (i + 1); }
+
+  /* ---------- giao diện ---------- */
+  var CSS = "" +
+    ".ncg-ov{position:fixed;inset:0;z-index:2147483300;background:rgba(6,40,44,.92);backdrop-filter:blur(4px);display:flex;flex-direction:column;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#fff}" +
+    ".ncg-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:rgba(0,0,0,.25);border-bottom:2px solid rgba(255,255,255,.12)}" +
+    ".ncg-top h2{font-family:'Baloo 2',system-ui,sans-serif;font-size:24px;margin:0 10px 0 0;line-height:1.1}" +
+    ".ncg-top select,.ncg-ov button,.ncg-ov input{font:inherit}" +
+    ".ncg-top select{padding:6px 10px;border-radius:10px;border:0;font-weight:700;font-size:16px}" +
+    ".ncg-b{border:0;border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer;background:#fff;color:#0b4b50;font-size:15px}" +
+    ".ncg-b.go{background:#f2b705;color:#3a2a00}.ncg-b.gh{background:rgba(255,255,255,.15);color:#fff}.ncg-b.on{background:#22b07d;color:#fff}" +
+    ".ncg-b:disabled{opacity:.45;cursor:not-allowed}" +
+    ".ncg-sp{flex:1}" +
+    ".ncg-body{flex:1;overflow:auto;padding:12px 16px 90px}" +
+    ".ncg-sec{margin:0 0 16px}.ncg-sec h3{font-family:'Baloo 2',system-ui,sans-serif;font-size:22px;margin:4px 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}" +
+    ".ncg-sec h3 small{font-family:'Be Vietnam Pro',sans-serif;font-size:14px;font-weight:400;opacity:.8}" +
+    ".ncg-tos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}" +
+    ".ncg-to{background:rgba(255,255,255,.96);color:#1d2b2c;border-radius:16px;overflow:hidden;border-top:8px solid var(--c)}" +
+    ".ncg-to h4{margin:0;padding:8px 12px;font-family:'Baloo 2',sans-serif;font-size:21px;color:var(--c);display:flex;justify-content:space-between;align-items:baseline}" +
+    ".ncg-to h4 small{font-size:13px;color:#5b6b6c;font-family:'Be Vietnam Pro',sans-serif}" +
+    ".ncg-to ol{list-style:none;margin:0;padding:0 8px 8px}" +
+    ".ncg-to li{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:9px;cursor:pointer;font-size:16px;font-weight:600}" +
+    ".ncg-to li:nth-child(odd){background:#f1f6f6}.ncg-to li:hover{outline:2px solid var(--c)}" +
+    ".ncg-to li i{font-style:normal;min-width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:13px}" +
+    ".ncg-to li.ab{opacity:.45;text-decoration:line-through}.ncg-to li.ab i{background:#9aa}" +
+    ".ncg-to li em{margin-left:auto;font-style:normal;font-size:12px;color:#5b6b6c;white-space:nowrap}" +
+    ".ncg-gs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}" +
+    ".ncg-g{background:rgba(255,255,255,.96);color:#1d2b2c;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;border:3px solid transparent}" +
+    ".ncg-g.tgt{border-color:#f2b705;cursor:copy}" +
+    ".ncg-g h4{margin:0;font-family:'Baloo 2',sans-serif;font-size:22px;color:#0b6b70;display:flex;justify-content:space-between;align-items:baseline}" +
+    ".ncg-g h4 small{font-size:13px;color:#5b6b6c;font-family:'Be Vietnam Pro',sans-serif}" +
+    ".ncg-m{display:flex;gap:8px;align-items:center;font-size:16px;font-weight:600;padding:3px 6px;border-radius:9px;cursor:pointer}" +
+    ".ncg-m:hover{background:#eef5f5}.ncg-m.sel{background:#fff2c4;outline:2px solid #f2b705}" +
+    ".ncg-m b{font-size:11px;color:#fff;background:var(--c);border-radius:8px;padding:2px 7px;white-space:nowrap}" +
+    ".ncg-sc{display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:6px;border-top:1px dashed #c9d6d6}" +
+    ".ncg-sc label{font-size:14px;color:#3b4b4c}.ncg-sc input{width:84px;padding:6px 8px;border:2px solid #9cc;border-radius:10px;font-size:18px;font-weight:700;text-align:center;background:#fff!important;color:#0b4b50!important;box-shadow:none;margin:0}" +
+    ".ncg-note{background:rgba(242,183,5,.18);border:1px solid rgba(242,183,5,.6);border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:15px}" +
+    ".ncg-note.err{background:rgba(255,95,95,.18);border-color:rgba(255,120,120,.7)}" +
+    ".ncg-foot{position:fixed;left:0;right:0;bottom:0;z-index:2147483301;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:rgba(4,30,33,.96);border-top:2px solid rgba(255,255,255,.12)}" +
+    ".ncg-foot .msg{font-size:15px;flex:1;min-width:200px}" +
+    ".ncg-hint{font-size:13px;opacity:.8}" +
+    ".ncg-ov.v-cg .ncg-s2,.ncg-ov.v-mg .ncg-s1{display:none}" +
+    ".ncg-ov.v-cg .ncg-to li{font-size:19px}.ncg-ov.v-mg .ncg-m{font-size:19px}";
+
+  function el(h) { var d = document.createElement("div"); d.innerHTML = h; return d.firstElementChild; }
+  function classes() {
+    var o = {}, add = function (c) { c = norm(c); if (c && !Object.keys(o).some(function (k) { return foldLop(k) === foldLop(c); })) o[c] = 1; };
+    try { var r = getSo() && so.cachedRoster(); Object.keys(r || {}).forEach(add); } catch (e) {}
+    Object.keys(st.roster).forEach(add);
+    try { add(C.lop && C.lop()); } catch (e) {}
+    return Object.keys(o).sort(function (a, b) { return a.localeCompare(b, "vi", { numeric: true }); });
+  }
+
+  function render() {
+    if (!box) return;
+    var lop = ui.lop, D = lop ? build(lop) : null, S = lop ? cs(lop) : null, cl = classes();
+    box.className = "ncg-ov v-" + ui.view;
+    var top = '<div class="ncg-top"><h2>🧩 Chuyên gia – Mảnh ghép</h2>' +
+      '<select id="ncgLop" aria-label="Lớp">' + (cl.length ? "" : '<option value="">Chưa có lớp</option>') + cl.map(function (c) { return '<option' + (foldLop(c) === foldLop(lop) ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select>" +
+      '<button class="ncg-b gh" id="ncgRe" title="Đọc lại cột Họ và tên, Tổ trong Google Trang tính">↻ Đọc lại danh sách</button>' +
+      '<span class="ncg-sp"></span>' +
+      ["all|Cả hai vòng", "cg|Vòng chuyên gia", "mg|Vòng mảnh ghép"].map(function (v) { v = v.split("|"); return '<button class="ncg-b ' + (ui.view === v[0] ? "on" : "gh") + '" data-v="' + v[0] + '">' + v[1] + "</button>"; }).join("") +
+      '<button class="ncg-b" id="ncgX">✕ Đóng</button></div>';
+    var body = '<div class="ncg-body">';
+    if (ui.busy) body += '<p class="ncg-note">Đang đọc danh sách lớp ' + esc(lop) + " từ Google Trang tính…</p>";
+    if (!D || !D.total) {
+      body += '<p class="ncg-note' + (ui.err ? " err" : "") + '">' + (ui.err ? esc(ui.err) + "<br>" : "") + (lop ? "Chưa có danh sách lớp " + esc(lop) + ". Cô bấm “Đọc lại danh sách” để lấy từ Google Trang tính." : "Cô chọn lớp ở ô bên trên.") + "</p>";
+    } else {
+      if (ui.err) body += '<p class="ncg-note err">' + esc(ui.err) + "</p>";
+      if (D.fallback) body += '<p class="ncg-note">Trang của lớp ' + esc(lop) + " chưa có cột <b>Tổ</b> (hoặc cột còn trống), nên em tạm chia 4 tổ theo thứ tự danh sách. Cô thêm cột “Tổ” (ghi 1, 2, 3, 4) cạnh cột Họ và tên rồi bấm “Đọc lại danh sách”.</p>";
+      if (D.free.length && !D.fallback) body += '<p class="ncg-note">Các em chưa ghi tổ: ' + esc(D.free.join(", ")) + ". Em xếp các bạn này vào nhóm mảnh ghép ít người nhất.</p>";
+      var nAb = S.absent.length;
+      body += '<section class="ncg-sec ncg-s1"><h3>Vòng 1 · Nhóm chuyên gia (theo tổ) <small>Bấm vào tên để đánh dấu vắng' + (nAb ? " · " + nAb + " bạn vắng" : "") + "</small></h3><div class=\"ncg-tos\">" +
+        D.tos.map(function (t) {
+          var k = 0;
+          return '<div class="ncg-to" style="--c:' + t.c + '"><h4>' + esc(t.ten) + "<small>" + t.tv.length + " bạn</small></h4><ol>" +
+            t.all.map(function (n) {
+              var ab = !!D.absent[n], gi = -1;
+              if (!ab) { k++; D.groups.forEach(function (g, i) { if (g.indexOf(n) >= 0) gi = i; }); }
+              return '<li data-ab="' + esc(n) + '" class="' + (ab ? "ab" : "") + '" title="' + (ab ? "Bấm để bỏ đánh dấu vắng" : "Bấm nếu bạn này vắng") + '"><i>' + (ab ? "–" : k) + "</i>" + esc(n) + "<em>" + (ab ? "vắng" : gi >= 0 ? "→ " + gName(gi) : "") + "</em></li>";
+            }).join("") + "</ol></div>";
+        }).join("") + "</div></section>";
+      body += '<section class="ncg-sec ncg-s2"><h3>Vòng 2 · Nhóm mảnh ghép <small>Mỗi tổ góp 1 bạn, lấy lần lượt từ trên xuống · ' + D.groups.length + " nhóm" + (ui.sel ? " · Đang chuyển <b>" + esc(ui.sel) + "</b>: bấm vào nhóm muốn chuyển tới" : " · Bấm vào tên rồi bấm nhóm khác để đổi chỗ") + (D.moved ? ' · <a href="#" id="ncgUnmove" style="color:#f2b705">Bỏ các lần chuyển tay</a>' : "") + "</small></h3><div class=\"ncg-gs\">" +
+        D.groups.map(function (g, i) {
+          var v = S.scores[i];
+          return '<div class="ncg-g' + (ui.sel && g.indexOf(ui.sel) < 0 ? " tgt" : "") + '" data-g="' + i + '"><h4>' + gName(i) + "<small>" + g.length + " bạn</small></h4>" +
+            g.map(function (n) { var t = D.toOf[n]; return '<div class="ncg-m' + (ui.sel === n ? " sel" : "") + '" data-m="' + esc(n) + '" style="--c:' + (t ? t.c : "#889") + '"><b>' + esc(t ? t.ten : "?") + "</b>" + esc(n) + "</div>"; }).join("") +
+            '<div class="ncg-sc"><label for="ncgS' + i + '">Điểm nhóm</label><input id="ncgS' + i + '" data-s="' + i + '" type="number" inputmode="decimal" step="any" value="' + (v == null ? "" : esc(v)) + '" placeholder="0"></div></div>';
+        }).join("") + "</div></section>";
+    }
+    body += "</div>";
+    var canUse = !!(C.onTeams && D && D.total), mx = C.max || 8;
+    var foot = '<div class="ncg-foot">' +
+      (canUse ? '<button class="ncg-b gh" id="ncgUseT"' + (D.tos.length > mx || D.tos.length < 2 ? " disabled" : "") + ' title="Mỗi tổ thành một đội trong trò chơi">Dùng các tổ làm đội chơi</button>' +
+        '<button class="ncg-b gh" id="ncgUseG"' + (D.groups.length > mx || D.groups.length < 2 ? ' disabled title="Trò chơi này chơi tối đa ' + mx + ' đội"' : ' title="Mỗi nhóm mảnh ghép thành một đội trong trò chơi"') + ">Dùng nhóm mảnh ghép làm đội chơi</button>" : "") +
+      '<span class="msg" id="ncgMsg">' + (ui.msg || (S && S.sent ? "Đã ghi điểm vào Sổ điểm lúc " + esc(S.sent) + "." : (D && D.total ? "Nhập điểm từng nhóm mảnh ghép rồi bấm “Ghi vào Sổ điểm”. Mỗi bạn trong nhóm được cộng điểm của nhóm." : ""))) + "</span>" +
+      (D && D.total ? '<button class="ncg-b gh" id="ncgClr">Buổi mới (xoá điểm, vắng)</button><button class="ncg-b go" id="ncgSend">' + (S.sent ? "Ghi thêm lần nữa" : "⭐ Ghi vào Sổ điểm tích lũy") + "</button>" : "") +
+      "</div>";
+    var y = (box.querySelector(".ncg-body") || {}).scrollTop || 0;
+    box.innerHTML = top + body + foot;
+    var b2 = box.querySelector(".ncg-body"); if (b2) b2.scrollTop = y;
+    wire(D);
+  }
+
+  function wire(D) {
+    var $ = function (s) { return box.querySelector(s); };
+    $("#ncgX").onclick = close;
+    $("#ncgLop").onchange = function (e) { ui.lop = e.target.value; ui.sel = null; ui.msg = ""; ui.err = ""; st.last = ui.lop; save(); render(); if (ui.lop && !rosterOf(ui.lop)) reload(); };
+    $("#ncgRe").onclick = reload;
+    box.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { ui.view = b.dataset.v; render(); }; });
+    if (!D || !D.total) return;
+    var S = cs(ui.lop);
+    box.querySelectorAll("[data-ab]").forEach(function (li) {
+      li.onclick = function () {
+        var n = li.dataset.ab, i = S.absent.indexOf(n);
+        if (i >= 0) S.absent.splice(i, 1); else { S.absent.push(n); delete S.moves[n]; }
+        ui.sel = null; save(); render();
+      };
+    });
+    box.querySelectorAll("[data-m]").forEach(function (m) {
+      m.onclick = function (e) { e.stopPropagation(); ui.sel = ui.sel === m.dataset.m ? null : m.dataset.m; render(); };
+    });
+    box.querySelectorAll("[data-g]").forEach(function (g) {
+      g.onclick = function (e) {
+        if (!ui.sel || e.target.closest("input")) return;
+        S.moves[ui.sel] = +g.dataset.g; ui.sel = null; save(); render();
+      };
+    });
+    var un = $("#ncgUnmove"); if (un) un.onclick = function (e) { e.preventDefault(); S.moves = {}; save(); render(); };
+    box.querySelectorAll("[data-s]").forEach(function (inp) {
+      inp.oninput = function () { var v = inp.value.replace(",", "."); if (v === "") delete S.scores[inp.dataset.s]; else S.scores[inp.dataset.s] = v; save(); };
+      inp.onkeydown = function (e) { if (e.key === "Enter") { var n = box.querySelector('[data-s="' + (+inp.dataset.s + 1) + '"]'); if (n) n.focus(); } };
+    });
+    var use = function (list) {
+      try { C.onTeams(list, ui.lop, D.tos.reduce(function (a, t) { return a.concat(t.all); }, []).concat(D.free)); } catch (e) { ui.msg = "Chưa đưa được vào trò chơi: " + (e && e.message || e); render(); return; }
+      close(); toast("Đã dùng " + list.length + " đội: " + list.map(function (x) { return x.ten; }).join(", "));
+    };
+    var ut = $("#ncgUseT"); if (ut) ut.onclick = function () { use(D.tos.filter(function (t) { return t.tv.length; }).map(function (t) { return { ten: t.ten, tv: t.tv.slice() }; })); };
+    var ug = $("#ncgUseG"); if (ug) ug.onclick = function () { use(D.groups.map(function (g, i) { return { ten: gName(i), tv: g.slice() }; })); };
+    $("#ncgClr").onclick = function () {
+      if (!confirmBox("Xoá điểm các nhóm, danh sách vắng và các lần chuyển tay của lớp " + ui.lop + "?")) return;
+      st.cls[foldLop(ui.lop)] = { absent: [], moves: {}, scores: {}, sent: "" }; ui.msg = ""; save(); render();
+    };
+    $("#ncgSend").onclick = function () { send(D); };
+  }
+  function confirmBox(m) { try { return root.confirm(m); } catch (e) { return true; } }
+
+  async function send(D) {
+    var S = cs(ui.lop), s = getSo();
+    var doi = D.groups.map(function (g, i) { return { ten: gName(i), diem: Number(String(S.scores[i] == null ? "" : S.scores[i]).replace(",", ".")) || 0, thanhVien: g.slice() }; });
+    var has = doi.filter(function (d) { return d.diem; });
+    if (!has.length) { ui.msg = "Cô nhập điểm cho ít nhất một nhóm trước nhé."; render(); return; }
+    if (!s) { ui.msg = "Trang này chưa nối được Sổ điểm."; render(); return; }
+    if (S.sent && !confirmBox("Điểm lớp " + ui.lop + " đã ghi lúc " + S.sent + ". Ghi thêm một lần nữa (điểm sẽ cộng dồn)?")) return;
+    var top = doi.slice().sort(function (a, b) { return b.diem - a.diem; })[0];
+    ui.msg = "Đang ghi điểm vào Sổ điểm…"; render();
+    try {
+      var r = await s.endGame({ lop: ui.lop, thang: top.ten, doi: doi });
+      var d = new Date(); S.sent = d.toLocaleDateString("vi-VN") + " " + d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }); save();
+      ui.msg = "Đã cộng điểm cho " + r.ghi + " học sinh (" + has.length + " nhóm)." + (r.khongThay && r.khongThay.length ? " Không tìm thấy trong danh sách gốc: " + r.khongThay.join(", ") + "." : "");
+    } catch (e) { ui.msg = s.explain ? s.explain(e) : String(e); }
+    render();
+  }
+
+  async function reload() {
+    if (!ui.lop || ui.busy) return;
+    ui.busy = true; ui.err = ""; render();
+    try { var out = await readSheet(ui.lop); if (!Object.keys(out).some(function (k) { return foldLop(k) === foldLop(ui.lop); })) ui.err = "Không thấy lớp " + ui.lop + " trong Google Trang tính."; }
+    catch (e) { var s = getSo(); ui.err = "Chưa đọc được Google Trang tính: " + (s && s.explain ? s.explain(e) : (e && e.message) || e) + (C.names ? " Em dùng tạm danh sách đang có trong trò chơi." : ""); }
+    ui.busy = false; render();
+  }
+
+  function toast(m) {
+    var t = el('<div style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483302;background:#0b4b50;color:#fff;padding:10px 18px;border-radius:14px;font:600 16px \'Be Vietnam Pro\',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw">' + esc(m) + "</div>");
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 4000);
+  }
+  function onKey(e) { if (e.key === "Escape") { if (ui.sel) { ui.sel = null; render(); } else close(); } }
+  function close() { if (box) { box.remove(); box = null; document.removeEventListener("keydown", onKey); } }
+
+  function open(lop) {
+    load();
+    var cur = ""; try { cur = norm(lop || (C.lop && C.lop()) || ""); } catch (e) {}
+    ui.lop = cur || st.last || classes()[0] || ""; ui.sel = null; ui.msg = ""; ui.err = "";
+    if (!document.getElementById("ncgCss")) { var s = document.createElement("style"); s.id = "ncgCss"; s.textContent = CSS; document.head.appendChild(s); }
+    close();
+    box = document.createElement("div"); box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Chia nhóm Chuyên gia – Mảnh ghép");
+    document.body.appendChild(box); document.addEventListener("keydown", onKey);
+    render();
+    var R = ui.lop && rosterOf(ui.lop);
+    if (ui.lop && (!R || Date.now() - (R.at || 0) > 10 * 60 * 1000)) reload();   // đọc lại nếu cũ hơn 10 phút
+  }
+
+  function init(o) {
+    C = o || {}; load();
+    var add = function () {
+      if (document.getElementById("bNhomCG")) return;
+      var q2 = document.getElementById("bQuayHS");
+      var b = document.createElement("button");
+      b.id = "bNhomCG"; b.type = "button"; b.textContent = "🧩 Chuyên gia – Mảnh ghép";
+      b.title = "Chia nhóm thảo luận 2 vòng theo tổ và nhập điểm nhóm";
+      if (q2) { b.className = q2.className; b.setAttribute("style", q2.getAttribute("style") || ""); q2.insertAdjacentElement("afterend", b); }
+      else { b.setAttribute("style", "position:fixed;right:12px;bottom:12px;z-index:50;border:0;border-radius:12px;padding:8px 12px;font-weight:700;cursor:pointer"); document.body.appendChild(b); }
+      b.onclick = function () { open(); };
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+  }
+
+  root.NhomCG = { init: init, open: open, close: close, _build: function (lop) { load(); return build(lop); } };
+})(typeof window !== "undefined" ? window : this);
+/* NHOM-CG END */
+</script>
 </head>
 <body>
 <div class="app">
@@ -1573,6 +1919,10 @@ document.getElementById('bQuayHS').onclick=()=>QuayHS.open({names:(S.cls&&S.clas
 
 /* Thời gian chơi chung (DongHo) */
 DongHo.init({key:'vuot-chuong-ngai-vat',teams:()=>{try{return teams()}catch(e){return []}},label:'đội',sound:()=>!!S.sound,onEnd:()=>{const b=document.querySelector('#bEnd');if(b)b.click()},onChange:()=>{try{render()}catch(e){}}});
+
+/* NHOM-CG HOOK */
+try{NhomCG.init({app:'vuot-chuong-ngai-vat',max:8,lop:()=>S.cls||'',names:()=>{try{return (S.classes||{})[S.cls]||[]}catch(e){return []}},onTeams:(g,lop,all)=>{const k=Object.keys(S.classes||{}).find(c=>SoDiem.foldLop(c)===SoDiem.foldLop(lop))||lop;if(!(S.classes||{})[k])S.classes={...(S.classes||{}),[k]:all};const lines=g.map(x=>x.ten+': '+x.tv.join(', '));const mem={};g.forEach(x=>mem[x.ten]=x.tv.slice());Object.assign(S,{cls:k,teamText:g.map(x=>x.ten).join('\n'),members:mem,rows:{},scores:{},out:{},solved:false,showHint:false,ended:false});save();render();}});}catch(_){}
+/* NHOM-CG HOOK END */
 }
 </script>
 </body>
