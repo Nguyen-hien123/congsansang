@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<script src="ve-cong.js" data-goc="../"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nối Sổ điểm Google · Cổng sẵn sàng</title>
+<script src="so-diem-web.js"></script>
+<style>
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f1f7f6;color:#0f172a}
+header{background:linear-gradient(90deg,#0f766e,#0e7490);color:#fff;padding:16px 20px}header h1{margin:0;font-size:22px}header p{margin:2px 0 0;opacity:.9;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.the{background:#fff;border:1px solid #d5e3e1;border-radius:14px;padding:16px;margin-bottom:14px}
+ol{padding-left:22px;margin:6px 0}li{margin:8px 0}
+button{border:0;border-radius:10px;padding:10px 16px;font:600 15px system-ui,sans-serif;background:#0f766e;color:#fff;cursor:pointer}
+button.phu{background:#e6f4f2;color:#0f766e}
+input{font:15px system-ui,sans-serif;padding:10px;border:1px solid #cbd5e1;border-radius:10px;width:100%;box-sizing:border-box;margin:6px 0}
+.ok{color:#166534;font-weight:600}.loi{color:#b91c1c;font-weight:600}.mo{color:#64748b;font-size:14px}
+code{background:#f1f5f9;padding:2px 6px;border-radius:6px;word-break:break-all}
+</style>
+</head>
+<body>
+<header><h1>📒 Nối Sổ điểm Google</h1><p>Làm một lần trên máy tính. Sau đó mọi máy cô đăng nhập giáo viên Cổng sẵn sàng đều tự nối.</p></header>
+<main>
+  <div class="the" id="chuaVao" hidden>
+    <p class="loi">Máy này chưa đăng nhập giáo viên Cổng sẵn sàng.</p>
+    <p>Cô mở <a href="../">Cổng sẵn sàng</a>, chọn <b>Giáo viên</b>, đăng nhập, rồi mở lại trang này.</p>
+  </div>
+  <div class="the" id="daNoi" hidden><p class="ok">✅ Sổ điểm đã được nối sẵn cho tài khoản giáo viên của cô.</p>
+    <p class="mo">Cô chỉ cần làm lại các bước dưới đây khi đổi mật khẩu giáo viên.</p></div>
+  <div class="the" id="buoc" hidden>
+    <ol>
+      <li>Bấm <button type="button" class="phu" id="chep">📋 Sao chép mã</button></li>
+      <li>Mở <a id="file" target="_blank" rel="noopener">file Sổ điểm</a> → <b>Tiện ích mở rộng → Apps Script</b>. Xoá hết chữ có sẵn, dán mã vừa sao chép, bấm 💾 Lưu.</li>
+      <li>Bấm <b>Triển khai → Tùy chọn triển khai mới</b>, chọn loại <b>Ứng dụng web</b>: Thực thi với tư cách <b>Tôi</b>, Người có quyền truy cập <b>Bất kỳ ai</b> → Triển khai → cho phép quyền.<br>
+        <span class="mo">Nếu trước đây cô đã triển khai: bấm <b>Triển khai → Quản lý các bản triển khai</b> → ✏️ → Phiên bản <b>Mới</b> → Triển khai (giữ nguyên đường link).</span></li>
+      <li>Sao chép <b>URL ứng dụng web</b>, dán vào ô dưới, bấm Kiểm tra.</li>
+    </ol>
+    <input id="url" placeholder="https://script.google.com/macros/s/…/exec">
+    <button type="button" id="kiem">Kiểm tra</button>
+    <p id="tt"></p>
+  </div>
+</main>
+<script>
+(function () {
+  var W = window.SoDiemWeb, $ = function (s) { return document.querySelector(s); }, mk = W.matKhauGV(), maGS = null;
+  $("#file").href = "https://docs.google.com/spreadsheets/d/1PjYPzHlCmRyW6_TOL3EkedZ70Xdtv-TcHI5WvNRyrEo/edit";
+  if (!mk) { $("#chuaVao").hidden = false; return; }
+  $("#buoc").hidden = false;
+  if (W.URL_SO_DIEM) { $("#daNoi").hidden = false; $("#url").value = W.URL_SO_DIEM; }
+  var laiMa = function () { return maGS || (maGS = Promise.all([fetch("apps-script-so-diem.gs").then(function (r) { return r.text(); }), W.khoaTu(mk)]).then(function (x) { return x[0].replace("__KHOA__", x[1]); })); };
+  laiMa();
+  var tt = function (s, loi) { $("#tt").textContent = s; $("#tt").className = loi ? "loi" : "ok"; };
+  $("#chep").onclick = function () { laiMa().then(function (t) { return navigator.clipboard.writeText(t); }).then(function () { tt("Đã sao chép mã. Cô dán vào Apps Script (bước 2)."); }).catch(function () { tt("Không sao chép được, cô thử lại.", 1); }); };
+  $("#kiem").onclick = async function () {
+    var v = $("#url").value.trim();
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)) return tt("Đường link phải có dạng https://script.google.com/macros/s/…/exec", 1);
+    var cu = null; try { cu = JSON.parse(localStorage.getItem(W.LS) || "null"); } catch (e) {}
+    W.luu({ url: v, khoa: await W.khoaTu(mk) }); tt("Đang kiểm tra…");
+    try {
+      var p = await W.goi("get_spreadsheet");
+      if (v === W.URL_SO_DIEM) { W.luu(null); tt("✅ Nối được (" + (p.sheets || []).length + " trang tính). Mọi máy cô đăng nhập giáo viên đều tự nối."); return; }
+      tt("✅ Nối được (" + (p.sheets || []).length + " trang tính). Máy này đã dùng được ngay. Cô gửi đường link vừa dán cho Claude để gắn vào app, sau đó điện thoại và các máy khác cô đăng nhập giáo viên sẽ tự nối.");
+    } catch (e) { W.luu(cu); tt("Chưa nối được: " + (e.message || e) + ". Cô xem lại bước 2–3 (dán đúng mã vừa sao chép, chọn Bất kỳ ai).", 1); }
+  };
+})();
+</script>
+</body>
+</html>

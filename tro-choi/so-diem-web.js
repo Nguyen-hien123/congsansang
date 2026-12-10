@@ -2,15 +2,29 @@
    Trên Claude, trò chơi ghi điểm qua kết nối "Google Sheets". Ở đây không có kết nối đó, nên
    file này giả lập đúng 4 công cụ (get_spreadsheet, get_values, update_values, update_spreadsheet)
    bằng cách gọi "Cổng nối Sổ điểm" (Apps Script cô dán vào file Sổ điểm, xem apps-script-so-diem.gs).
-   Đường link + khoá cô dán một lần ở thẻ 🎲 Trò chơi, lưu trong máy ("css-sodiem-web").
+   Tự nối: trên máy nào cô đã đăng nhập giáo viên Cổng sẵn sàng, khoá được tính từ mật khẩu giáo viên
+   (SHA-256, không lưu trong repo) và đường link lấy ở URL_SO_DIEM dưới đây, nên điện thoại chỉ việc dùng.
+   Cách nối lần đầu (làm một lần trên máy tính): tro-choi/noi-so-diem.html.
    Thẻ <script> có data-gia-lap thì tạo window.claude.use("mcp") và use("downloads") cho mô-đun Sổ điểm của trò chơi. */
 (function (root) {
   var LS = "css-sodiem-web";
-  function cauHinh() { try { var c = JSON.parse(localStorage.getItem(LS) || "null"); return c && c.url && c.khoa ? c : null; } catch (e) { return null; } }
+  // Đường link ứng dụng web "Cổng nối Sổ điểm" của cô (chỉ là địa chỉ, không có khoá).
+  var URL_SO_DIEM = "";
+  var LS_GV = "congsansang_tin10_gv";   // KHOA_GV trong index.html: _vao = mật khẩu GV đã đăng nhập, _thu = tài khoản dùng thử
+  function lsDoc(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function matKhauGV() { return lsDoc(LS_GV + "_thu") ? "" : lsDoc(LS_GV + "_vao").trim().toUpperCase(); }
+  async function khoaTu(mk) {
+    var b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("css-sodiem|" + String(mk).trim().toUpperCase()));
+    return "SD-" + Array.from(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, "0"); }).join("").slice(0, 32);
+  }
+  function rieng() { try { var c = JSON.parse(localStorage.getItem(LS) || "null"); return c && c.url && c.khoa ? c : null; } catch (e) { return null; } }
+  // Có nối chưa (không cần khoá): cấu hình riêng của máy, hoặc tự nối theo tài khoản giáo viên
+  function cauHinh() { return rieng() || (URL_SO_DIEM && matKhauGV() ? { url: URL_SO_DIEM, tuDong: true } : null); }
+  async function cauHinhDu() { var c = rieng(); if (c) return c; var mk = matKhauGV(); return URL_SO_DIEM && mk ? { url: URL_SO_DIEM, khoa: await khoaTu(mk) } : null; }
   function luu(c) { try { if (c) localStorage.setItem(LS, JSON.stringify({ url: c.url, khoa: c.khoa })); else localStorage.removeItem(LS); } catch (e) {} }
   async function goi(tool, input) {
-    var c = cauHinh();
-    if (!c) throw { message: "Chưa nối Sổ điểm Google. Cô vào Cổng sẵn sàng → 🎲 Trò chơi → 📒 Nối Sổ điểm (làm một lần trên máy này)" };
+    var c = await cauHinhDu();
+    if (!c) throw { message: URL_SO_DIEM ? "Chưa nối Sổ điểm Google. Cô đăng nhập giáo viên trong Cổng sẵn sàng trên máy này" : "Chưa nối Sổ điểm Google. Cô làm một lần trên máy tính: Cổng sẵn sàng → 🎲 Trò chơi → Hướng dẫn nối Sổ điểm" };
     var r;
     try {
       r = await fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -37,7 +51,7 @@
       return { ok: true };
     }
   };
-  root.SoDiemWeb = { cauHinh: cauHinh, luu: luu, goi: goi, LS: LS };
+  root.SoDiemWeb = { cauHinh: cauHinh, luu: luu, goi: goi, LS: LS, khoaTu: khoaTu, matKhauGV: matKhauGV, URL_SO_DIEM: URL_SO_DIEM };
   var me = document.currentScript;
   if (me && me.hasAttribute("data-gia-lap") && !root.claude) {
     root.claude = { use: function (k) { return Promise.resolve(k === "mcp" ? mcp : k === "downloads" ? taiVe : null); } };
