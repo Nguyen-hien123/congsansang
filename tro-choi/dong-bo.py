@@ -2,7 +2,7 @@
 
 Cách dùng:  python3 tro-choi/dong-bo.py <thư mục chứa các tệp <mã-trò-chơi>.html>
 Mỗi tệp được chép thành tro-choi/<mã>/index.html, có thêm thẻ nạp câu hỏi từ thẻ "Trò chơi"
-và thẻ nối Sổ điểm Google (so-diem-web.js).
+và thẻ nối Sổ điểm Google (so-diem-web.js); Leo đỉnh tri thức có thêm thẻ quét đáp án (quet-the/).
 Ảnh nền (bg.jpg / nen.jpg) nằm sẵn trong từng thư mục, không cần chép lại.
 """
 import pathlib
@@ -23,6 +23,7 @@ NAP = {
     "duoi-hinh-bat-chu": None,      # trò chơi bằng hình ảnh
 }
 DAU = "<!-- NAP-CAU-HOI -->"
+QUET_THE = {"leo-dinh-tri-thuc"}  # trò chơi có thẻ quét đáp án (tro-choi/quet-the/)
 
 
 def chen(html: str, ma: str) -> str:
@@ -31,6 +32,8 @@ def chen(html: str, ma: str) -> str:
         raise SystemExit(f"{ma}: tệp đã có thẻ nạp câu hỏi, cô dùng bản tải trực tiếp từ Claude.")
     # Sổ điểm Google qua "Cổng nối Sổ điểm" (Apps Script), thay cho kết nối Google Sheets của Claude
     the = f'{DAU}<script src="../so-diem-web.js" data-gia-lap></script>\n'
+    if ma in QUET_THE:  # nhận đáp án từ điện thoại quét thẻ (chế độ Cả lớp, cô chấm)
+        the += '<script src="../quet-the/kenh.js"></script><script src="../quet-the/may-chieu.js"></script>\n'
     if cfg is not None:
         key, truong, mau, xoa = cfg
         the += (f'<script src="../nap-cau-hoi.js" data-game="{ma}" data-key="{key}" '

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>📷 Quét thẻ đáp án</title>
+<script src="../so-diem-web.js"></script>
+<script src="kenh.js"></script>
+<script src="the-ma.js"></script>
+<style>
+  :root { --xanh: #0f766e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0f172a; color: #e2e8f0; font: 15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 10px 14px 6px; display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  header b { font-size: 17px; }
+  header a { color: #94a3b8; font-size: 13px; text-decoration: none; }
+  #tt { margin: 0 14px; padding: 8px 12px; border-radius: 10px; background: #1e293b; font-weight: 600; }
+  #tt.ok { background: #134e4a; }
+  #tt.cham { background: #713f12; }
+  #tt.loi { background: #7f1d1d; }
+  #khung { position: relative; margin: 8px 14px 0; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; max-height: 58vh; width: calc(100% - 28px); }
+  #khung video, #khung canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  #moCam { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 10px 16px; background: var(--xanh); color: #fff; cursor: pointer; }
+  button.phu { background: #334155; }
+  .hang { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 14px; }
+  #dem { font-size: 20px; font-weight: 800; }
+  #luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 5px; margin: 6px 14px 20px; }
+  #luoi span { border-radius: 8px; background: #1e293b; text-align: center; padding: 4px 0; font-size: 13px; color: #94a3b8; }
+  #luoi span b { display: block; font-size: 17px; color: #fff; min-height: 1.2em; }
+  #luoi span.co { background: #166534; color: #dcfce7; }
+  #luoi span.moi { animation: nhay .6s; }
+  @keyframes nhay { from { background: #22c55e; } }
+  #noi { margin: 10px 14px; padding: 12px; border-radius: 12px; background: #1e293b; }
+  #noi input { width: 100%; font: inherit; padding: 9px 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; margin: 6px 0; }
+  .mo { color: #94a3b8; font-size: 13px; }
+  input[type=range] { flex: 1; min-width: 120px; }
+</style>
+</head>
+<body>
+<header><b>📷 Quét thẻ đáp án</b><a href="in-the.html">🖨️ In bộ thẻ</a></header>
+<div id="noi" hidden>
+  <b>Nối Sổ điểm trên điện thoại này (một lần)</b>
+  <p class="mo" style="margin:4px 0">Trên máy tính đã nối: Cổng sẵn sàng → 🎲 Trò chơi → 📒 Sổ điểm Google → ⚙️ → <b>📋 Sao chép mã nối</b>, gửi sang điện thoại (Zalo, email cho chính cô), rồi dán vào đây.</p>
+  <input id="maNoi" placeholder="https://script.google.com/macros/s/…/exec#SD-…" autocomplete="off">
+  <button id="luuNoi">Lưu và kiểm tra</button> <span class="mo" id="noiTT"></span>
+</div>
+<div id="tt">Đang tìm ván đang chơi trên máy chiếu…</div>
+<div id="khung"><video id="vid" playsinline muted></video><canvas id="ve"></canvas><button id="moCam">📷 Bật camera</button></div>
+<div class="hang" id="zoomHang" hidden>🔍 <input type="range" id="zoom"></div>
+<div class="hang"><span id="dem">0 thẻ</span><span class="mo" id="gui"></span><span style="flex:1"></span><button class="phu" id="xoa">↺ Quét lại câu này</button></div>
+<div class="hang" style="margin-top:0"><label class="mo"><input type="checkbox" id="anDap"> Ẩn đáp án trên lưới</label></div>
+<div id="luoi"></div>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var vid = $("#vid"), ve = $("#ve"), g = ve.getContext("2d"), may = document.createElement("canvas"), gm = may.getContext("2d", { willReadFrequently: true });
+  var tt = null;            // trạng thái máy chiếu {phien, lop, n, cau, tong, so, pha, t}
+  var ans = {}, cho = {}, moi = {}, ban = "", daGui = "", dangGui = false, track = null, chay = false, ketQua = [], wake = null;
+  var anDap = false; try { anDap = localStorage.getItem("css-quet-an") === "1"; } catch (e) {}
+  $("#anDap").checked = anDap;
+  $("#anDap").onchange = function () { anDap = this.checked; try { localStorage.setItem("css-quet-an", anDap ? "1" : "0"); } catch (e) {} veLuoi(); };
+
+  // ---------- nối Sổ điểm ----------
+  function kiemNoi() { $("#noi").hidden = QuetKenh.daNoi(); }
+  $("#luuNoi").onclick = async function () {
+    var v = $("#maNoi").value.trim(), m = v.match(/^(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)#(.+)$/);
+    if (!m) { $("#noiTT").textContent = "Mã nối có dạng https://script.google.com/macros/s/…/exec#SD-…"; return; }
+    SoDiemWeb.luu({ url: m[1], khoa: m[2] }); $("#noiTT").textContent = "Đang kiểm tra…";
+    try { await SoDiemWeb.goi("get_spreadsheet"); $("#noiTT").textContent = ""; kiemNoi(); docMayChieu(); }
+    catch (e) { SoDiemWeb.luu(null); $("#noiTT").textContent = "Chưa nối được: " + (e.message || e); }
+  };
+  kiemNoi();
+
+  // ---------- trạng thái máy chiếu ----------
+  function baoTT(chu, lop) { var n = $("#tt"); n.textContent = chu; n.className = lop || ""; }
+  function cauKhoa() { return tt && tt.pha !== "xong" ? tt.phien + "|" + tt.cau : ""; }
+  async function docMayChieu() {
+    if (!QuetKenh.daNoi()) { baoTT("Chưa nối Sổ điểm trên điện thoại này.", "loi"); return; }
+    try {
+      var r = await QuetKenh.doc(), m = r.mayChieu;
+      var cu = cauKhoa();
+      tt = m && m.t && Date.now() - m.t < 3 * 3600e3 ? m : null;
+      if (!tt) baoTT("Chưa có ván “Cả lớp, cô chấm” nào đang chơi. Cô mở Leo đỉnh tri thức trên máy chiếu, bật 📷 Nhận đáp án từ thẻ quét.");
+      else if (tt.pha === "xong") baoTT("Ván ở lớp " + tt.lop + " đã kết thúc.");
+      else baoTT("Lớp " + tt.lop + " · Câu " + (tt.cau + 1) + "/" + tt.tong + (tt.pha === "cham" ? " · đã công bố đáp án" : " · đang quét"), tt.pha === "cham" ? "cham" : "ok");
+      if (cauKhoa() !== cu) { ans = {}; cho = {}; daGui = ""; ban = cauKhoa(); veLuoi(); }
+    } catch (e) { baoTT("Không đọc được máy chiếu: " + (e.message || e), "loi"); }
+  }
+  setInterval(function () { if (!document.hidden) docMayChieu(); }, 2500);
+  docMayChieu();
+
+  // ---------- gửi đáp án ----------
+  async function gui() {
+    if (dangGui || !tt || tt.pha === "xong" || !QuetKenh.daNoi()) return;
+    var goi = { phien: tt.phien, cau: tt.cau, ans: ans }, k = JSON.stringify(goi);
+    if (k === daGui) return;
+    dangGui = true; $("#gui").textContent = "đang gửi…";
+    try { goi.t = Date.now(); await QuetKenh.ghi(2, goi); daGui = k; $("#gui").textContent = "✓ đã gửi lên máy chiếu"; }
+    catch (e) { $("#gui").textContent = "chưa gửi được: " + (e.message || e); }
+    dangGui = false;
+  }
+  setInterval(gui, 1200);
+  $("#xoa").onclick = function () { ans = {}; cho = {}; daGui = "x"; veLuoi(); };
+
+  // ---------- lưới số thứ tự ----------
+  function veLuoi() {
+    var n = Math.max(tt && tt.n || 0, Object.keys(ans).reduce(function (a, k) { return Math.max(a, +k); }, 0)) || 40, h = "";
+    for (var i = 1; i <= n; i++) h += '<span class="' + (ans[i] ? "co" : "") + (moi[i] ? " moi" : "") + '"><b>' + (ans[i] ? (anDap ? "✓" : ans[i]) : "") + "</b>" + i + "</span>";
+    $("#luoi").innerHTML = h; moi = {};
+    var so = Object.keys(ans).length;
+    $("#dem").textContent = so + (tt && tt.n ? "/" + tt.n : "") + " thẻ";
+  }
+  veLuoi();
+
+  // ---------- camera ----------
+  $("#moCam").onclick = batCam;
+  async function batCam() {
+    $("#moCam").textContent = "Đang mở camera…";
+    try {
+      var st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      vid.srcObject = st; await vid.play(); track = st.getVideoTracks()[0];
+      $("#moCam").hidden = true;
+      var cap = track.getCapabilities ? track.getCapabilities() : {};
+      if (cap.zoom && cap.zoom.max > cap.zoom.min) {
+        var z = $("#zoom"); z.min = cap.zoom.min; z.max = cap.zoom.max; z.step = cap.zoom.step || 0.1; z.value = (track.getSettings().zoom || cap.zoom.min);
+        z.oninput = function () { track.applyConstraints({ advanced: [{ zoom: +z.value }] }).catch(function () {}); };
+        $("#zoomHang").hidden = false;
+      }
+      try { wake = await navigator.wakeLock.request("screen"); } catch (e) {}
+      if (!chay) { chay = true; vong(); }
+    } catch (e) {
+      $("#moCam").textContent = "📷 Bật camera";
+      baoTT("Không mở được camera: " + (e && e.name === "NotAllowedError" ? "cô cho phép trình duyệt dùng camera rồi thử lại." : (e.message || e)), "loi");
+    }
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && track && !wake) navigator.wakeLock && navigator.wakeLock.request("screen").then(function (w) { wake = w; }).catch(function () {}); if (document.hidden) wake = null; });
+
+  function nhan(m) {
+    var k = String(m.so), now = Date.now(), c = cho[k];
+    if (tt && tt.n && m.so > tt.n) return;                 // thẻ số lớn hơn sĩ số: bỏ qua
+    if (tt && tt.so && "ABCD".indexOf(m.dap) >= tt.so) return; // câu chỉ có A, B (hoặc A–C)
+    if (c && c.dap === m.dap && now - c.t < 1500) c.n++; else c = cho[k] = { dap: m.dap, n: 1 };
+    c.t = now;
+    if (c.n >= 2 && ans[k] !== m.dap) { ans[k] = m.dap; moi[k] = 1; if (navigator.vibrate) navigator.vibrate(25); veLuoi(); }
+  }
+  function vong() {
+    if (!vid.videoWidth || vid.paused) { setTimeout(vong, 200); return; }
+    var w = vid.videoWidth, h = vid.videoHeight, s = Math.min(1, 1920 / Math.max(w, h));
+    may.width = Math.round(w * s); may.height = Math.round(h * s);
+    gm.drawImage(vid, 0, 0, may.width, may.height);
+    try { ketQua = TheMa.doc(gm.getImageData(0, 0, may.width, may.height)); } catch (e) { ketQua = []; }
+    ketQua.forEach(nhan);
+    veKhung();
+    setTimeout(vong, 30);
+  }
+  function veKhung() {
+    var r = ve.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    ve.width = r.width * dpr; ve.height = r.height * dpr;
+    var k = Math.min(ve.width / may.width, ve.height / may.height), ox = (ve.width - may.width * k) / 2, oy = (ve.height - may.height * k) / 2;
+    g.clearRect(0, 0, ve.width, ve.height);
+    ketQua.forEach(function (m) {
+      var xong = ans[m.so] === m.dap;
+      g.strokeStyle = xong ? "#22c55e" : "#facc15"; g.lineWidth = 3 * dpr; g.beginPath();
+      m.goc.forEach(function (p, i) { var x = ox + p.x * k, y = oy + p.y * k; if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+      g.closePath(); g.stroke();
+      var fs = Math.max(12 * dpr, Math.min(28 * dpr, m.co * k * 0.45)), t = m.so + (anDap ? "" : " " + m.dap);
+      g.font = "800 " + fs + "px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      var x = ox + m.tam.x * k, y = oy + m.tam.y * k, tw = g.measureText(t).width + fs * 0.5;
+      g.fillStyle = xong ? "rgba(22,101,52,.9)" : "rgba(113,63,18,.9)"; g.fillRect(x - tw / 2, y - fs * 0.65, tw, fs * 1.3);
+      g.fillStyle = "#fff"; g.fillText(t, x, y);
+    });
+  }
+})();
+</script>
+</body>
+</html>

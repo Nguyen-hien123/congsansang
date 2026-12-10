@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In bộ thẻ đáp án</title>
+<script src="the-ma.js"></script>
+<style>
+  :root { --xanh: #0f766e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f1f5f9; }
+  .dk { max-width: 860px; margin: 0 auto; padding: 18px 16px 8px; }
+  h1 { margin: 0 0 4px; font-size: 24px; color: var(--xanh); }
+  .the { background: #fff; border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 12px 0; }
+  .hang { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  label { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
+  input[type=number] { width: 78px; font: inherit; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+  select { font: inherit; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 10px 18px; background: var(--xanh); color: #fff; cursor: pointer; }
+  .mo { color: #475569; font-size: 14px; }
+  .mau { display: flex; gap: 14px; align-items: center; }
+  .mau svg { width: 90px; height: 90px; }
+  /* Trang in */
+  #trang { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 10px 0 40px; }
+  .to { width: 210mm; height: 297mm; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.15); display: grid; overflow: hidden; }
+  .to.c1 { grid-template: 1fr / 1fr; }
+  .to.c2 { grid-template: 1fr 1fr / 1fr; }
+  .to.c4 { grid-template: 1fr 1fr / 1fr 1fr; }
+  .o { position: relative; border: 0.3mm dashed #cbd5e1; display: flex; align-items: center; justify-content: center; }
+  .o .ma { width: var(--co); height: var(--co); }
+  .o .ma svg { width: 100%; height: 100%; display: block; }
+  .o .ch { position: absolute; left: 50%; top: 50%; font: 800 var(--chu)/1 "Arial Black", Arial, sans-serif; color: #94a3b8; }
+  .o .so { position: absolute; font: 700 var(--so)/1 Arial, sans-serif; color: #64748b; }
+  .o .so.a { left: 5mm; top: 4mm; }
+  .o .so.b { right: 5mm; bottom: 4mm; transform: rotate(180deg); }
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+    body { background: #fff; }
+    .dk { display: none; }
+    #trang { padding: 0; gap: 0; display: block; }
+    .to { box-shadow: none; page-break-after: always; break-after: page; }
+    .to:last-child { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="dk">
+  <h1>🖨️ In bộ thẻ đáp án</h1>
+  <p class="mo" style="margin:0">Một bộ thẻ dùng cho mọi lớp: <b>thẻ số mấy là của học sinh số thứ tự mấy</b> trong danh sách lớp. Học sinh giơ thẻ, cạnh có chữ đáp án mình chọn quay lên trên.</p>
+  <div class="the">
+    <div class="hang">
+      <label>Từ thẻ số <input type="number" id="tu" min="1" max="80" value="1"></label>
+      <label>đến <input type="number" id="den" min="1" max="80" value="45"></label>
+      <label>Cỡ thẻ
+        <select id="co">
+          <option value="2">Vừa: 2 thẻ một tờ A4</option>
+          <option value="1">Lớn: 1 thẻ một tờ A4 (lớp rộng, quét xa)</option>
+          <option value="4">Nhỏ: 4 thẻ một tờ A4 (lớp nhỏ, quét gần)</option>
+        </select>
+      </label>
+      <button id="in">🖨️ In</button>
+    </div>
+    <p class="mo" id="tt" style="margin:8px 0 0"></p>
+  </div>
+  <div class="the mau">
+    <div id="vd"></div>
+    <div class="mo">
+      <b style="color:#0f172a">Mẹo in và dùng thẻ</b><br>
+      • In giấy trắng, mực đen đậm, chọn <b>Tỉ lệ 100% / Kích thước thực</b>, không “vừa trang”. Giấy cứng hoặc ép plastic mờ (không bóng) dùng được lâu.<br>
+      • Cắt theo đường nét đứt. Học sinh cầm mép thẻ, không che ô đen.<br>
+      • Bộ 45 thẻ đủ cho lớp tới 45 em; lớp đông hơn thì in thêm đến thẻ 80.
+    </div>
+  </div>
+</div>
+<div id="trang"></div>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var CO = { 1: { co: "165mm", chu: "14mm", so: "7mm", lech: "93mm" }, 2: { co: "116mm", chu: "10mm", so: "5.5mm", lech: "66mm" }, 4: { co: "76mm", chu: "7mm", so: "4mm", lech: "45mm" } };
+  function the(so, c) {
+    // Chữ A ở cạnh trên, B phải, C dưới, D trái; mỗi chữ quay ra ngoài để đọc xuôi khi cạnh đó ở trên.
+    var chu = [["A", 0, -1, 0], ["B", 1, 0, 90], ["C", 0, 1, 180], ["D", -1, 0, 270]].map(function (x) {
+      return '<span class="ch" style="transform:translate(-50%,-50%) translate(calc(' + x[1] + ' * ' + c.lech + '),calc(' + x[2] + ' * ' + c.lech + ')) rotate(' + x[3] + 'deg)">' + x[0] + "</span>";
+    }).join("");
+    return '<div class="o" style="--co:' + c.co + ";--chu:" + c.chu + ";--so:" + c.so + '"><span class="so a">' + so + '</span><span class="so b">' + so + '</span><div class="ma">' + TheMa.svg(so) + "</div>" + chu + "</div>";
+  }
+  function ve() {
+    var max = TheMa.SO_TOI_DA, tu = Math.max(1, Math.min(max, +$("#tu").value || 1)), den = Math.max(tu, Math.min(max, +$("#den").value || tu)), k = +$("#co").value, c = CO[k];
+    var html = "", ds = [];
+    for (var s = tu; s <= den; s++) ds.push(s);
+    for (var i = 0; i < ds.length; i += k) {
+      html += '<div class="to c' + k + '">' + ds.slice(i, i + k).map(function (s) { return the(s, c); }).join("") + "</div>";
+    }
+    $("#trang").innerHTML = html;
+    $("#tt").textContent = "Thẻ " + tu + "–" + den + ": " + ds.length + " thẻ, " + Math.ceil(ds.length / k) + " tờ A4.";
+    try { localStorage.setItem("css-in-the", JSON.stringify({ tu: tu, den: den, co: k })); } catch (e) {}
+  }
+  try { var cu = JSON.parse(localStorage.getItem("css-in-the") || "null"); if (cu) { $("#tu").value = cu.tu; $("#den").value = cu.den; $("#co").value = cu.co; } } catch (e) {}
+  $("#vd").innerHTML = '<div style="position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center"><div style="width:84px;height:84px">' + TheMa.svg(7) + '</div><b style="position:absolute;top:0;left:50%;transform:translateX(-50%);color:#0f766e">A</b><b style="position:absolute;right:0;top:50%;transform:translateY(-50%) rotate(90deg);color:#94a3b8">B</b><b style="position:absolute;bottom:0;left:50%;transform:translateX(-50%) rotate(180deg);color:#94a3b8">C</b><b style="position:absolute;left:0;top:50%;transform:translateY(-50%) rotate(270deg);color:#94a3b8">D</b></div>';
+  ["#tu", "#den", "#co"].forEach(function (s) { $(s).onchange = ve; });
+  $("#in").onclick = function () { ve(); window.print(); };
+  ve();
+})();
+</script>
+</body>
+</html>
