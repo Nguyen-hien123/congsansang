@@ -473,6 +473,7 @@ QuayHS.ANH.ca=["data:image/webp;base64,UklGRp48AABXRUJQVlA4WAoAAAAQAAAA2QAAnwAAQ
       <p class="lab" id="lbT">Bảng vinh danh</p>
       <ol class="lb" id="lb"></ol>
       <button class="sun" id="bXls" style="width:100%;margin-top:10px" hidden>Xuất Excel điểm lớp</button>
+      <button class="ghost" id="bSo" style="width:100%;margin-top:8px" hidden>Đưa vào Sổ điểm tích lũy</button>
       <p class="note" id="xlsMsg"></p>
     </div>
     <div class="panel">
@@ -1058,8 +1059,9 @@ function render(){
     const r=S.rank||[];
     st.innerHTML=`<div class="qcard intro"><p class="qtext">Bảng xếp hạng lớp ${esc(S.cls.lop)}</p><p>${S.cls.done} câu · ${r.filter(x=>x.ok).length} bạn có điểm${S.cls.note?' · '+esc(S.cls.note):''}</p>
       <ol class="rk">${r.map(x=>`<li class="${x.rank<=3&&x.pts?'r'+x.rank:''}"><b>${x.rank}</b><span>${esc(x.ten)}</span><span class="c">${x.lop&&S.cls.multi?esc(x.lop)+' · ':''}${x.ok} câu đúng</span><span class="p">${fmt(x.pts)}</span></li>`).join('')}</ol>
-      <div class="acts"><button id="bCopy">Sao chép kết quả</button><button id="bXls2">Xuất Excel</button><button class="go" id="bAgain">Lượt chơi mới</button></div><p class="small" id="cpm"></p></div>`;
+      <div class="acts"><button id="bCopy">Sao chép kết quả</button><button id="bXls2">Xuất Excel</button><button id="bSo2">Đưa vào Sổ điểm tích lũy</button><button class="go" id="bAgain">Lượt chơi mới</button></div><p class="small" id="cpm"></p></div>`;
     $('#bAgain').onclick=()=>{S.phase='intro';S.cls=null;S.rank=null;render()};
+    {const tg=S.cls.multi&&S.gf?S.gf.classes.filter(l=>S.boards[l]):[S.cls.lop],b2=$('#bSo2'),sent=tg.length&&tg.every(l=>S.boards[l]&&S.boards[l].sent);if(sent){b2.textContent='Đã đưa vào Sổ điểm';b2.disabled=true}b2.onclick=()=>pushBoards(tg)}
     $('#bXls2').onclick=()=>exportXlsx(S.cls.multi&&S.gf?S.gf.classes.filter(l=>S.boards[l]):[S.cls.lop]);
     $('#bCopy').onclick=async()=>{const t='Hạng\tHọ và tên\tSố câu đúng\tĐiểm\n'+r.map(x=>[x.rank,x.ten,x.ok,x.pts].join('\t')).join('\n');try{await navigator.clipboard.writeText(t);$('#cpm').textContent='Đã sao chép, cô dán vào Excel được ngay.'}catch(_){$('#cpm').textContent='Không sao chép được trên máy này.'}};
   }else{
@@ -1090,9 +1092,11 @@ function render(){
     $('#lbT').textContent='Điểm lớp '+(live?S.cls.lop:bl)+(live?' (đang chơi)':'');
     $('#lb').innerHTML=srt.map((r,i)=>`<li><span>${i+1}. ${esc(r.ten)}</span><span>${fmt(r.pts)}</span></li>`).join('');
     $('#lb').style.maxHeight='320px';
+    const tgt=S.phase==='cend'&&S.cls&&S.cls.multi&&S.gf?S.gf.classes.filter(l=>S.boards[l]):[bl];
+    const bs=$('#bSo');bs.hidden=!!live;if(!live){const sent=tgt.every(l=>S.boards[l]&&S.boards[l].sent);bs.textContent=sent?'Đã đưa vào Sổ điểm tích lũy':'Đưa vào Sổ điểm tích lũy';bs.disabled=sent;bs.onclick=()=>pushBoards(tgt)}
     const bx=$('#bXls');bx.hidden=!!live;bx.onclick=()=>exportXlsx(S.phase==='cend'&&S.cls&&S.cls.multi&&S.gf?S.gf.classes.filter(l=>S.boards[l]):[bl]);
   }else{
-  $('#lbT').textContent='Bảng vinh danh';$('#bXls').hidden=true;
+  $('#lbT').textContent='Bảng vinh danh';$('#bXls').hidden=true;$('#bSo').hidden=true;
   const rows=S.hist.slice().sort((a,b)=>b.pts-a.pts).slice(0,30);
   $('#lb').innerHTML=rows.length?rows.map(r=>`<li><span>${esc(r.p)}</span><span>${fmt(r.pts)}</span></li>`).join(''):'<li><span>Chưa có lượt chơi</span><span></span></li>';}
   $('#sample').textContent=[S.sampleQ&&'Đang dùng bộ câu hỏi mẫu.',S.roster['4A']&&S.roster['4A'][0]==='Nguyễn An'&&S.roster['4A'][11]==='Đinh Thảo'&&'Lớp 4A là danh sách mẫu.'].filter(Boolean).join(' ')+(S.sampleQ?' Vào Cài đặt để thay bằng của cô.':'');
@@ -1165,7 +1169,6 @@ async function endForm(){
   S.gf.classes.forEach(l=>{const got={};res.filter(x=>x.lop===l).forEach(x=>got[x.ten]=x);
     saveBoard(l,S.gf.keys.length,(S.roster[l]||[]).map(t=>got[t]?{ten:t,ok:got[t].ok,pts:got[t].pts}:{ten:t,ok:0,pts:0,miss:1}).concat(res.filter(x=>x.lop===l&&!(S.roster[l]||[]).includes(x.ten)).map(x=>({ten:x.ten,ok:x.ok,pts:x.pts}))))});
   S.rank=res;S.phase='cend';clearInterval(fTimer);sWin();
-  const byL={};res.forEach(x=>(byL[x.lop]=byL[x.lop]||[]).push(x));for(const l in byL)sendEnd(l,byL[l]);
   render();
 }
 function makeScript(classes,qs,title,tab){
@@ -1253,18 +1256,29 @@ function endClass(){
   rows.forEach((x,i)=>{x.rank=i&&x.pts===rows[i-1].pts&&x.ok===rows[i-1].ok?rows[i-1].rank:i+1});
   saveBoard(c.lop,c.done,c.names.map(t=>({ten:t,ok:c.ok[t]||0,pts:c.sc[t]||0})));
   S.rank=rows;S.phase='cend';sWin();
-  sendEnd(c.lop,rows);
   render();
 }
 /* Điểm tích lũy: ghi MỘT lần khi kết thúc, mỗi bạn là một đội một người; điểm = số câu đúng × 10 */
-async function sendEnd(lop,rows){
-  if(!so||!so.hasLink()||!so.endGame||!rows.length)return;
+async function sendEnd(lop,rows,quiet){
+  if(!so||!so.hasLink()||!so.endGame)throw new Error('Cô chưa lưu link Google Trang tính (Cài đặt, thẻ Lớp học).');
   const doi=rows.map(x=>({ten:x.ten,diem:x.ok*10,thanhVien:[x.ten]})).filter(d=>d.diem>0);
-  if(!doi.length)return;
+  if(!doi.length)return{ghi:0,khongThay:[]};
   const top=doi.slice().sort((a,b)=>b.diem-a.diem)[0];
-  try{const r=await so.endGame({lop,thang:top.ten,doi});
-    if(r&&r.khongThay&&r.khongThay.length)openDlg(`<h2>Chưa cộng điểm cho ${r.khongThay.length} bạn</h2><p>Không tìm thấy trong danh sách gốc lớp ${esc(lop)}: <b>${r.khongThay.map(esc).join(', ')}</b>.</p><p class="small">Cô kiểm tra lại cách viết tên trong Google Trang tính.</p><div class="acts"><button class="dark" id="x">Đã hiểu</button></div>`),g('#x').onclick=closeDlg;
-  }catch(_){}
+  const r=await so.endGame({lop,thang:top.ten,doi})||{ghi:0,khongThay:[]};
+  if(!quiet&&r.khongThay&&r.khongThay.length){openDlg(`<h2>Chưa cộng điểm cho ${r.khongThay.length} bạn</h2><p>Không tìm thấy trong danh sách gốc lớp ${esc(lop)}: <b>${r.khongThay.map(esc).join(', ')}</b>.</p><p class="small">Cô kiểm tra lại cách viết tên trong Google Trang tính.</p><div class="acts"><button class="dark" id="x">Đã hiểu</button></div>`);g('#x').onclick=closeDlg}
+  return r;
+}
+/* Nút "Đưa vào Sổ điểm tích lũy": ghi điểm ván cả lớp, mỗi ván chỉ một lần */
+let pushing=false;
+async function pushBoards(classes){
+  const msg=t=>{const m=$('#xlsMsg');if(m)m.textContent=t;const c=$('#cpm');if(c)c.textContent=t};
+  classes=(classes||[]).filter(l=>S.boards[l]);if(!classes.length||pushing)return;
+  const todo=classes.filter(l=>!S.boards[l].sent);if(!todo.length){msg('Điểm ván này đã được đưa vào Sổ điểm tích lũy rồi.');return}
+  pushing=true;msg('Đang ghi vào Sổ điểm tích lũy…');let n=0;const miss=[];
+  try{for(const l of todo){const r=await sendEnd(l,S.boards[l].rows,true);S.boards[l].sent=Date.now();n+=r.ghi||0;(r.khongThay||[]).forEach(t=>miss.push(t))}save();render();
+    msg('Đã cộng dồn điểm cho '+n+' lượt ghi.'+(miss.length?' Không tìm thấy trong danh sách gốc: '+miss.join(', ')+'.':''))}
+  catch(e){msg('Chưa ghi được: '+((e&&e.message)||'lỗi kết nối')+' Cô thử lại sau nhé.')}
+  pushing=false;
 }
 function drawClock(){const c=$('#clock');if(!c)return;c.style.setProperty('--p',S.tl/S.limit);c.classList.toggle('low',S.tl<=5);$('#tm').textContent=S.tl}
 
@@ -1301,7 +1315,7 @@ function finish(how){
   else{pts=banked();text=how==='time'?'Hết giờ rồi!':'Rất tiếc, chưa đúng!';sNo()}
   S.res={how,pts,text,win:how==='win',show:how!=='stop'};S.phase='over';
   S.hist.push({p:S.player,pts,step:S.i,how,t:Date.now()});
-  const kids=S.roster[S.lop]||[];if(kids.includes(S.player)){(S.played[S.lop]=S.played[S.lop]||[]).push(S.player);const ok=how==='win'?S.qs.length:S.i;sendEnd(S.lop,[{ten:S.player,ok}])}
+  const kids=S.roster[S.lop]||[];if(kids.includes(S.player)){(S.played[S.lop]=S.played[S.lop]||[]).push(S.player);const ok=how==='win'?S.qs.length:S.i;if(so&&so.hasLink())sendEnd(S.lop,[{ten:S.player,ok}]).catch(()=>{})}
   render();
   setTimeout(()=>resultDlg(),how==='win'?300:1300);
 }
