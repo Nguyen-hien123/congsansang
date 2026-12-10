@@ -154,7 +154,34 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
   function uniq(a) { var s = {}, o = []; a.forEach(function (x) { x = String(x || "").trim(); if (x && !s[x]) { s[x] = 1; o.push(x); } }); return o; }
   function called(key) { var d = load(); return (d.called && d.called[key]) || []; }
   function setCalled(key, list) { var d = load(); d.called = d.called || {}; d.called[key] = list; store(d); }
-  function cfg() { var c = load().cfg || {}; return { n: Math.max(1, +c.n || 1), mode: c.mode === "dua" ? "dua" : "vong", ani: c.ani || "ngua" }; }
+  function cfg() { var c = load().cfg || {}; return { n: Math.max(1, +c.n || 1), mode: c.mode === "dua" ? "dua" : "vong", ani: c.ani || "ngua", pts: isFinite(+c.pts) && +c.pts ? +c.pts : 10 }; }
+  function ledger(key) { var d = load(); return (d.ledger && d.ledger[key]) || {}; }
+  function setLedger(key, L) { var d = load(); d.ledger = d.ledger || {}; if (L && Object.keys(L).length) d.ledger[key] = L; else delete d.ledger[key]; store(d); }
+  /* Bọc so.endGame: khi ván kết thúc có đội thắng, ghi thêm điểm "Thảo luận nhóm" (cộng trong hộp quay) cho từng em. */
+  function hookSo(so, prefix) {
+    if (!so || so.__qhs || typeof so.endGame !== "function") return;
+    so.__qhs = 1; var orig = so.endGame;
+    so.endGame = async function (o) {
+      var r = await orig.apply(this, arguments);
+      try {
+        if (o && String(o.thang || "").trim()) {
+          var k = prefix + ":" + (o.lop || ""), L = ledger(k), rows = [], miss = [];
+          var hasRoster = so.cachedRoster && Object.keys(so.cachedRoster() || {}).length;
+          Object.keys(L).forEach(function (n) {
+            if (!L[n]) return;
+            var hs = so.findStudent ? so.findStudent(o.lop, n) : null;
+            if (!hs && !hasRoster) hs = { lop: o.lop, ten: n };
+            if (!hs) { miss.push(n); return; }
+            rows.push({ lop: hs.lop, ten: hs.ten, diem: L[n], ghiChu: "Thảo luận nhóm" });
+          });
+          if (rows.length) so.addPoints(rows);
+          setLedger(k, null);
+          if (r) { r.ghi = (r.ghi || 0) + rows.length; r.khongThay = (r.khongThay || []).concat(miss); }
+        }
+      } catch (e) {}
+      return r;
+    };
+  }
   function setCfg(c) { var d = load(); d.cfg = c; store(d); }
 
   /* ---------- âm thanh ---------- */
@@ -235,6 +262,10 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
     '@keyframes qhsSwim{from{transform:translateY(-2px) rotate(4deg)}to{transform:translateY(2px) rotate(-4deg)}}' +
     '@keyframes qhsFlap{from{transform:scaleY(1)}to{transform:scaleY(.35)}}@keyframes qhsTail{from{transform:skewY(-14deg)}to{transform:skewY(14deg)}}' +
     '@keyframes qhsLeg{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}@keyframes qhsPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}' +
+    '.qhs-box [hidden]{display:none!important}.qhs-list{display:flex;flex-direction:column;gap:8px}.qhs-lh{margin:0;font-size:.95rem;color:#5c5240}.qhs-lt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qhs-lt .qhs-sp{flex:1}.qhs-msg2{margin:0;min-height:1.2em;font-weight:700;color:#0f7b55}' +
+    '.qhs-ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;max-height:min(52vh,520px);overflow:auto}' +
+    '.qhs-li{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #e3d6b8;border-radius:12px;padding:6px 10px;cursor:pointer;min-height:44px}.qhs-li:has(input:checked){border-color:#ff4f8b;background:#ffe3ee}.qhs-li.hit{box-shadow:0 0 0 3px #ffc83d inset}' +
+    '.qhs-box .qhs-li input{-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;min-width:0;min-height:0;margin:0;padding:0;accent-color:#ff4f8b;flex:none}.qhs-no{min-width:1.6em;color:#8a7d62;font-weight:700;text-align:right}.qhs-nm{flex:1;font-weight:600}.qhs-li small{color:#8a7d62}.qhs-pt{color:#0f7b55}' +
     '.qhs-msg{text-align:center;font:700 1.3rem "Baloo 2",sans-serif;padding:30px;color:#1d1a14}' +
     '@media (prefers-reduced-motion:reduce){.qhs-wheel .qhs-spin{transition:none}.qhs-go *{animation:none!important}}';
   function css() { if (document.getElementById("qhs-css")) return; var s = document.createElement("style"); s.id = "qhs-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -248,7 +279,8 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
     css();
     var all = uniq(typeof o.names === "function" ? o.names() : (o.names || []));
     var key = o.key || "chung";
-    var C = cfg(), busy = false, last = [], chosen = null, rot = 0;
+    var C = cfg(), busy = false, last = [], chosen = null, rot = 0, listOn = false, ticked = [];
+    var gm = o.onGroup ? "app" : o.ledger ? "ledger" : o.group ? "view" : null;
     var snd = function () { return typeof o.sound === "function" ? o.sound() !== false : o.sound !== false; };
     var veil = document.createElement("div"); veil.className = "qhs-veil";
     veil.innerHTML = '<div class="qhs-box" role="dialog" aria-modal="true" aria-labelledby="qhsT">' +
@@ -256,8 +288,8 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
       '<div class="qhs-ctl"><div class="qhs-g"><b>Số bạn mỗi lần quay</b><span class="qhs-num"><button id="qhsM" aria-label="Bớt">−</button><input id="qhsN" type="number" min="1" inputmode="numeric" aria-label="Số bạn mỗi lần quay"><button id="qhsP" aria-label="Thêm">+</button></span></div>' +
       '<div class="qhs-g"><b>Hình thức</b><label class="qhs-ck"><input type="checkbox" data-m="vong"> 🎡 Quay theo vòng</label><label class="qhs-ck"><input type="checkbox" data-m="dua"> 🏁 Đường đua</label></div>' +
       '<div class="qhs-g" id="qhsAni"><b>Con vật</b>' + ANIMALS.map(function (a) { return '<label class="qhs-ck"><input type="checkbox" data-a="' + a.id + '"> ' + a.icon + " " + a.ten + "</label>"; }).join("") + '<label class="qhs-ck"><input type="checkbox" data-a="ngau"> 🎲 Ngẫu nhiên</label></div></div>' +
-      '<div class="qhs-stage" id="qhsStage"></div><div class="qhs-res" id="qhsRes"></div>' +
-      '<div class="qhs-ft"><details class="qhs-his" id="qhsHis"></details><span class="qhs-sp"></span><button id="qhsR">Làm mới danh sách</button><button class="qhs-go" id="qhsGo">Quay</button></div></div>';
+      '<div class="qhs-stage" id="qhsStage"></div><div class="qhs-res" id="qhsRes"></div><div class="qhs-list" id="qhsList" hidden></div>' +
+      '<div class="qhs-ft"><details class="qhs-his" id="qhsHis"></details><span class="qhs-sp"></span>' + (gm ? '<button id="qhsL">📋 Danh sách lớp</button>' : '') + '<button id="qhsR">Làm mới danh sách</button><button class="qhs-go" id="qhsGo">Quay</button></div></div>';
     (document.fullscreenElement || document.body).appendChild(veil);
     var $ = function (id) { return veil.querySelector("#" + id); };
     var nIn = $("qhsN");
@@ -272,6 +304,8 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
       $("qhsGo").disabled = busy || !r.length; $("qhsR").disabled = busy; $("qhsX").disabled = busy; nIn.disabled = busy; $("qhsM").disabled = busy; $("qhsP").disabled = busy;
       $("qhsGo").textContent = C.mode === "dua" ? "Xuất phát!" : "Quay";
       var c = called(key).filter(function (n) { return all.indexOf(n) >= 0; });
+      if ($("qhsL")) { $("qhsL").disabled = busy || !all.length; $("qhsL").textContent = listOn ? "🎡 Về hộp quay" : "📋 Danh sách lớp"; }
+      $("qhsStage").hidden = listOn; $("qhsRes").hidden = listOn; $("qhsList").hidden = !listOn; veil.querySelector(".qhs-ctl").hidden = listOn; $("qhsGo").hidden = listOn; $("qhsR").hidden = listOn;
       $("qhsHis").hidden = !c.length; $("qhsHis").innerHTML = c.length ? "<summary>Đã gọi " + c.length + " bạn</summary><p>" + c.map(esc).join(", ") + "</p>" : "";
     }
     function showRes() {
@@ -282,6 +316,7 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
         var t = o.onChoose ? "button" : "span";
         return "<" + t + ' class="qhs-chip' + (n === chosen ? " on" : "") + '" data-n="' + esc(n) + '"><i>' + (i + 1) + "</i>" + esc(n) + "</" + t + ">";
       }).join("");
+      if (gm === "app" || gm === "ledger") R.insertAdjacentHTML("beforeend", "<p>Thảo luận nhóm? Bấm “📋 Danh sách lớp” để tích thêm các bạn cùng nhóm" + (gm === "ledger" ? " và cộng điểm cho cả nhóm." : ".") + "</p>");
       if (o.onChoose) R.querySelectorAll("button[data-n]").forEach(function (b) { b.onclick = function () { chosen = b.dataset.n; try { o.onChoose(chosen); } catch (e) {} close(); }; });
     }
     function drawWheel(P) {
@@ -401,6 +436,41 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
     nIn.value = C.n; nIn.onchange = function () { clampN(); if (C.mode === "dua") stage(); };
     $("qhsM").onclick = function () { nIn.value = (+nIn.value || 1) - 1; nIn.onchange(); };
     $("qhsP").onclick = function () { nIn.value = (+nIn.value || 1) + 1; nIn.onchange(); };
+    function drawList() {
+      var Lst = $("qhsList"), cl = called(key), lg = gm === "ledger" ? ledger(key) : {};
+      var head = gm === "app" ? "Tích chọn các bạn cùng nhóm (bạn vừa quay trúng đã được tích sẵn), rồi bấm “Chọn nhóm này trả lời”. Cả nhóm cùng được cộng điểm khi trả lời đúng."
+        : gm === "ledger" ? "Tích chọn các bạn cùng nhóm (bạn vừa quay trúng đã được tích sẵn), rồi bấm “Cộng điểm cho nhóm”. Điểm này được ghi vào Sổ điểm tích lũy khi kết thúc ván."
+        : "Danh sách lớp theo thứ tự đã nạp.";
+      var act = gm === "app" ? '<button class="qhs-go" id="qhsGrp">Chọn nhóm này trả lời</button>'
+        : gm === "ledger" ? '<span class="qhs-g"><b>Điểm</b><span class="qhs-num"><input id="qhsPts" type="number" step="1" aria-label="Điểm cộng cho nhóm"></span></span><button class="qhs-go" id="qhsAdd">Cộng điểm cho nhóm</button>' : "";
+      var lgNames = Object.keys(lg).filter(function (n) { return lg[n]; });
+      Lst.innerHTML = '<p class="qhs-lh">' + esc(head) + '</p><div class="qhs-lt"><button id="qhsAllOff">Bỏ chọn hết</button><span id="qhsCnt"></span><span class="qhs-sp"></span>' + act + '</div><p class="qhs-msg2" id="qhsMsg" role="status"></p>' +
+        '<ol class="qhs-ol">' + all.map(function (n, i) {
+          return '<li><label class="qhs-li' + (last.indexOf(n) >= 0 ? " hit" : "") + '"><input type="checkbox" data-i="' + i + '"' + (ticked.indexOf(n) >= 0 ? " checked" : "") + '><span class="qhs-no">' + (i + 1) + '</span><span class="qhs-nm">' + esc(n) + "</span>" +
+            (cl.indexOf(n) >= 0 ? '<small>đã gọi</small>' : "") + (lg[n] ? '<b class="qhs-pt">+' + lg[n] + "</b>" : "") + "</label></li>";
+        }).join("") + "</ol>" +
+        (gm === "ledger" && lgNames.length ? '<div class="qhs-lt"><span>Điểm thảo luận nhóm chờ ghi sổ: ' + lgNames.map(function (n) { return esc(n) + " +" + lg[n]; }).join(", ") + '</span><span class="qhs-sp"></span><button id="qhsClr">Xoá điểm nhóm</button></div>' : "");
+      var cnt = function () { $("qhsCnt").textContent = ticked.length ? "Đã chọn " + ticked.length + " bạn" : "Chưa chọn bạn nào"; };
+      Lst.querySelectorAll("input[data-i]").forEach(function (cb) { cb.onchange = function () { var n = all[+cb.dataset.i]; ticked = ticked.filter(function (x) { return x !== n; }); if (cb.checked) ticked.push(n); ticked = all.filter(function (x) { return ticked.indexOf(x) >= 0; }); cnt(); }; });
+      $("qhsAllOff").onclick = function () { ticked = []; drawList(); };
+      if ($("qhsPts")) { $("qhsPts").value = C.pts; $("qhsPts").onchange = function () { var v = Math.round(+$("qhsPts").value); if (!isFinite(v) || !v) v = 10; C.pts = v; setCfg(C); $("qhsPts").value = v; }; }
+      if ($("qhsGrp")) $("qhsGrp").onclick = function () {
+        if (!ticked.length) { $("qhsMsg").textContent = "Cô tích chọn ít nhất một bạn nhé."; return; }
+        var lead = last.filter(function (n) { return ticked.indexOf(n) >= 0; })[0] || ticked[0];
+        var g = [lead].concat(ticked.filter(function (n) { return n !== lead; }));
+        try { o.onGroup(g); } catch (e) {} close();
+      };
+      if ($("qhsAdd")) $("qhsAdd").onclick = function () {
+        if (!ticked.length) { $("qhsMsg").textContent = "Cô tích chọn ít nhất một bạn nhé."; return; }
+        $("qhsPts").onchange(); var L = ledger(key), p = C.pts, g = ticked.slice();
+        g.forEach(function (n) { L[n] = (L[n] || 0) + p; }); setLedger(key, L);
+        if (snd()) { beep(523, 0, 0.12); beep(784, 0.12, 0.2); }
+        ticked = []; drawList(); $("qhsMsg").textContent = "Đã cộng " + (p > 0 ? "+" : "") + p + " cho " + g.length + " bạn: " + g.join(", ") + ". Điểm ghi vào sổ khi kết thúc ván.";
+      };
+      if ($("qhsClr")) $("qhsClr").onclick = function () { setLedger(key, null); drawList(); $("qhsMsg").textContent = "Đã xoá điểm thảo luận nhóm chưa ghi sổ."; };
+      cnt();
+    }
+    if ($("qhsL")) $("qhsL").onclick = function () { listOn = !listOn; if (listOn) { ticked = all.filter(function (n) { return last.indexOf(n) >= 0; }); drawList(); } sync(); };
     $("qhsR").onclick = function () { setCalled(key, []); last = []; showRes(); clampN(); sync(); stage(); };
     $("qhsX").onclick = close; $("qhsGo").onclick = go;
     veil.addEventListener("click", function (e) { if (e.target === veil && !busy) close(); });
@@ -414,7 +484,7 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
     if (c.onClose) try { c.onClose(); } catch (e) {}
   }
   window.QuayHS = {
-    ANH: ANH, open: open, close: close,
+    ANH: ANH, open: open, close: close, hookSo: hookSo, ledger: ledger,
     reset: function (key) { setCalled(key || "chung", []); },
     called: called,
     remaining: function (key, names) { var c = called(key); return uniq(names || []).filter(function (n) { return c.indexOf(n) < 0; }); }
@@ -1577,8 +1647,9 @@ function start(d){
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
+try{QuayHS.hookSo(so,'cuoc-dua-ki-thu')}catch(_){}
 /* Nút quay chọn học sinh (QuayHS) */
-document.getElementById('bQuayHS').onclick=()=>QuayHS.open({names:((S.classes||[]).find(x=>x.name===S.cls)||{}).list||[],key:'cuoc-dua-ki-thu:'+(S.cls||''),sound:()=>!!(S.sound),emptyMsg:'Chưa có danh sách học sinh của lớp. Cô chọn lớp hoặc nạp danh sách (Excel / Google Trang tính) trong Cài đặt trước nhé.'});
+document.getElementById('bQuayHS').onclick=()=>QuayHS.open({names:((S.classes||[]).find(x=>x.name===S.cls)||{}).list||[],key:'cuoc-dua-ki-thu:'+(S.cls||''),sound:()=>!!(S.sound),ledger:!!so,emptyMsg:'Chưa có danh sách học sinh của lớp. Cô chọn lớp hoặc nạp danh sách (Excel / Google Trang tính) trong Cài đặt trước nhé.'});
 
 /* Thời gian chơi chung (DongHo) */
 DongHo.init({key:'cuoc-dua-ki-thu',teams:()=>{try{return S.teams.map(t=>t.name)}catch(e){return []}},label:'đội',sound:()=>!!S.sound,onEnd:()=>{if(S.winner!=null){win(S.winner);return}let b=0;S.teams.forEach((t,i)=>{const B=S.teams[b];if(t.pos>B.pos||(t.pos===B.pos&&(t.pts||0)>(B.pts||0)))b=i});S.winner=b;render();win(b)},onChange:()=>{try{render()}catch(e){}}});
