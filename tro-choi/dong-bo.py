@@ -1,7 +1,8 @@
 """Chép bản mới nhất của các trò chơi (tải từ Claude) vào Cổng sẵn sàng.
 
 Cách dùng:  python3 tro-choi/dong-bo.py <thư mục chứa các tệp <mã-trò-chơi>.html>
-Mỗi tệp được chép thành tro-choi/<mã>/index.html, có thêm thẻ nạp câu hỏi từ thẻ "Trò chơi".
+Mỗi tệp được chép thành tro-choi/<mã>/index.html, có thêm thẻ nạp câu hỏi từ thẻ "Trò chơi"
+và thẻ nối Sổ điểm Google (so-diem-web.js).
 Ảnh nền (bg.jpg / nen.jpg) nằm sẵn trong từng thư mục, không cần chép lại.
 """
 import pathlib
@@ -28,11 +29,12 @@ def chen(html: str, ma: str) -> str:
     cfg = NAP[ma]
     if DAU in html:
         raise SystemExit(f"{ma}: tệp đã có thẻ nạp câu hỏi, cô dùng bản tải trực tiếp từ Claude.")
-    if cfg is None:
-        return html
-    key, truong, mau, xoa = cfg
-    the = (f'{DAU}<script src="../nap-cau-hoi.js" data-game="{ma}" data-key="{key}" '
-           f'data-truong="{truong}" data-mau="{mau}" data-xoa="{xoa}"></script>\n')
+    # Sổ điểm Google qua "Cổng nối Sổ điểm" (Apps Script), thay cho kết nối Google Sheets của Claude
+    the = f'{DAU}<script src="../so-diem-web.js" data-gia-lap></script>\n'
+    if cfg is not None:
+        key, truong, mau, xoa = cfg
+        the += (f'<script src="../nap-cau-hoi.js" data-game="{ma}" data-key="{key}" '
+                f'data-truong="{truong}" data-mau="{mau}" data-xoa="{xoa}"></script>\n')
     i = html.find('<meta charset="utf-8">')
     if i < 0:
         raise SystemExit(f"{ma}: không tìm thấy <meta charset>")

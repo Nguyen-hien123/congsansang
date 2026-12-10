@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Cổng sẵn sàng">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>window.PWA = 1;</script>
+<script src="tro-choi/so-diem-web.js"></script>
 <style>
 :root{--n:#0f766e;--n2:#14b8a6;--cam:#f59e0b;--do:#dc2626;--xanh:#16a34a;--chu:#0f172a;--mo:#64748b;--nen:#f1f7f6;--the:#fff;--vien:#dbe7e5;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -13835,6 +13836,95 @@ function vanBanTC(de, kieu){
   if (kieu === "cap") return de.filter(laCapTC).map(x => cauMotDong(x.q).replace(/\|/g, "/") + " | " + x.q.o[0].replace(/\|/g, "/")).join("\n");
   return de.map((x, i) => { const o = tron(x.q.o.map((t, j) => ({ t, d: !j }))); return `Câu ${i + 1}: ${cauMotDong(x.q)}\n` + o.map((p, k) => "ABCD"[k] + ". " + String(p.t).replace(/\s+/g, " ")).join("\n") + "\nĐáp án: " + "ABCD"[o.findIndex(p => p.d)]; }).join("\n\n");
 }
+// ── Sổ điểm Google cho thẻ Trò chơi: nối qua "Cổng nối Sổ điểm" (Apps Script trong file Sổ điểm của cô).
+// Trò chơi ghi điểm vào "Nhật ký điểm" như trên Claude; nút ⭐ ghi điểm tích luỹ Cổng sẵn sàng vào trang "Nguồn - Cổng sẵn sàng".
+// Họ tên chỉ đi giữa máy cô và file Sổ điểm, không gửi lên máy chủ Cổng sẵn sàng.
+const SO_DIEM_ID = "1PjYPzHlCmRyW6_TOL3EkedZ70Xdtv-TcHI5WvNRyrEo", SO_DIEM_BANG = "https://claude.ai/artifact/Kqp4UbngErh5b9rbyARrhi";
+const NGUON_CSS = "Nguồn - Cổng sẵn sàng", KHOA_TAM = "css-sodiem-khoa-tam";
+const SDW = () => window.SoDiemWeb;
+const foldTC = s => String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[đĐ]/g, "d").toLowerCase().replace(/\s+/g, " ").trim();
+const foldLopTC = s => foldTC(s).replace(/^lop\s*/, "").replace(/\s/g, "");
+const qTab = t => "'" + String(t).replace(/'/g, "''") + "'";
+function khoaTam(){ let k = ""; try { k = localStorage.getItem(KHOA_TAM) || ""; } catch (e) {} if (!k) { k = "SD-" + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); try { localStorage.setItem(KHOA_TAM, k); } catch (e) {} } return k; }
+let maGS = null; const layMaGS = () => maGS || (maGS = fetch("tro-choi/apps-script-so-diem.gs").then(r => r.text()));
+// Đọc danh sách lớp trong Sổ điểm: { "10A9": ["Nguyễn An", ...] } (giữ đúng thứ tự trong file = số thứ tự)
+async function rosterSD(){
+  const p = await SDW().goi("get_spreadsheet"), tabs = (p.sheets || []).map(s => s.properties.title), out = {};
+  for (const t of tabs) {
+    if (/^(nhật ký điểm|tổng điểm|hướng dẫn|nguồn\s*-|bài nộp)/i.test(t.normalize("NFC"))) continue;
+    const rows = ((await SDW().goi("get_values", { range: qTab(t) + "!A1:Z1000" })) || {}).values || [];
+    for (let h = 0; h < Math.min(rows.length, 10); h++) {
+      const r = (rows[h] || []).map(foldTC), iN = r.findIndex(v => /^(ho va ten|ho ten|ten hoc sinh|hoc sinh|ho va ten hoc sinh)$/.test(v)),
+        iH = r.findIndex(v => /^(ho|ho va ten dem|ho dem|ho va dem)$/.test(v)), iT = r.findIndex(v => v === "ten"), iL = r.findIndex(v => v === "lop");
+      if (iN < 0 && iT < 0) continue;
+      rows.slice(h + 1).forEach(x => { x = x || []; const ten = (iN >= 0 ? String(x[iN] || "") : (iH >= 0 ? x[iH] + " " : "") + (x[iT] || "")).replace(/\s+/g, " ").trim(); if (!ten) return;
+        const l = iL >= 0 && String(x[iL] || "").trim() ? String(x[iL]).trim() : t; (out[l] = out[l] || []).push(ten); });
+      break;
+    }
+  }
+  return out;
+}
+const layXP = (lop, ky) => fetch(D.guiVe + (D.guiVe.includes("?") ? "&" : "?") + "xh=1&lop=" + encodeURIComponent(lop) + (ky ? "&ky=" + ky : "")).then(r => r.json()).then(d => (d && d.ds) || []).catch(() => []);
+async function guiXPSoDiem(baoTT){
+  if (!D.guiVe) throw new Error("App chưa có link Google Sheet của Cổng sẵn sàng.");
+  baoTT("Đang đọc danh sách lớp trong Sổ điểm…");
+  const ros = await rosterSD(), lops = Object.keys(kho.lop || {}).filter(l => kho.lop[l].day !== false), dong = [], thieuLop = [], d = new Date();
+  const ngay = "'" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  for (const l of lops) {
+    const lr = Object.keys(ros).find(k => foldLopTC(k) === foldLopTC(l));
+    if (!lr) { thieuLop.push(l); continue; }
+    baoTT("Đang lấy ⭐ điểm tích luỹ lớp " + l + "…");
+    const xp = {}; [...await layXP(l, "thang"), ...await layXP(l)].forEach(o => { if (o && o.ma) xp[o.ma] = Math.max(xp[o.ma] || 0, +o.xp || 0); });
+    Object.entries(xp).forEach(([m, v]) => { const stt = parseInt(String(m).replace(/\D/g, ""), 10), ten = ros[lr][stt - 1]; if (ten && v) dong.push([lr, ten, v, ngay]); });
+  }
+  baoTT("Đang ghi vào trang “" + NGUON_CSS + "”…");
+  const p = await SDW().goi("get_spreadsheet");
+  if (!(p.sheets || []).some(s => s.properties.title === NGUON_CSS)) await SDW().goi("update_spreadsheet", { requests: [{ addSheet: { properties: { title: NGUON_CSS } } }] });
+  const cu = (((await SDW().goi("get_values", { range: qTab(NGUON_CSS) + "!A2:D" })) || {}).values || []).filter(r => r && r[1]);
+  const lopMoi = new Set(dong.map(r => foldLopTC(r[0]))), giu = cu.filter(r => !lopMoi.has(foldLopTC(r[0])));
+  const tat = [["Lớp", "Học sinh", "Điểm", "Cập nhật"], ...giu.map(r => [r[0], r[1], r[2] ?? "", r[3] ?? ""]), ...dong];
+  while (tat.length < cu.length + 1) tat.push(["", "", "", ""]);
+  await SDW().goi("update_values", { range: qTab(NGUON_CSS) + "!A1:D" + tat.length, values: tat, value_input_option: "USER_ENTERED" });
+  return { so: dong.length, lop: lopMoi.size, thieuLop };
+}
+function theSoDiem(){
+  const c = SDW() && SDW().cauHinh();
+  return `<div class="the" id="sdThe"><b>📒 Sổ điểm Google</b> ${c ? '<span class="chip" style="background:#dcfce7;color:#166534">Đã nối trên máy này</span>' : '<span class="chip cam">Chưa nối trên máy này</span>'}
+    <p class="mo nho-chu" style="margin:6px 0">${c ? "Trò chơi mở từ thẻ này đọc danh sách lớp và ghi điểm vào Sổ điểm như khi chơi trên Claude." : "Nối một lần để trò chơi ghi điểm vào Sổ điểm Google của cô (mỗi máy dùng để dạy nối một lần)."}</p>
+    ${c ? `<div class="hang" style="gap:6px"><button type="button" class="nut nho" id="sdXP">⭐ Đưa điểm tích luỹ Cổng sẵn sàng vào Sổ điểm</button><a class="nut nho phu" href="${SO_DIEM_BANG}" target="_blank" rel="noopener" style="text-decoration:none">📊 Mở Sổ điểm tích luỹ</a></div>
+      <p class="mo nho-chu" style="margin:6px 0 0">Nút ⭐ ghi điểm tích luỹ của từng em (khớp theo số thứ tự trong danh sách lớp) vào trang “${NGUON_CSS}”. Khi cô bấm <b>Tổng điểm</b> trong Sổ điểm tích luỹ, điểm được gộp từ 3 nguồn: Cổng sẵn sàng, trò chơi và file Excel Beeclass cô nhập.</p>` : ""}
+    <details style="margin-top:8px" ${c ? "" : "open"}><summary class="nho-chu" style="cursor:pointer;font-weight:700">${c ? "⚙️ Nối lại hoặc nối máy khác" : "📒 Nối Sổ điểm (làm một lần)"}</summary>
+      <ol class="nho-chu" style="margin:6px 0;padding-left:20px;line-height:1.55">
+        <li>Bấm <button type="button" class="nut nho phu" id="sdChep">📋 Sao chép mã</button></li>
+        <li>Mở <a href="https://docs.google.com/spreadsheets/d/${SO_DIEM_ID}/edit" target="_blank" rel="noopener">file Sổ điểm</a> → <b>Tiện ích mở rộng → Apps Script</b>, xoá hết chữ có sẵn, dán mã vừa sao chép, bấm 💾 Lưu.</li>
+        <li>Bấm <b>Triển khai → Tùy chọn triển khai mới</b>, chọn loại <b>Ứng dụng web</b>: Thực thi với tư cách <b>Tôi</b>, Người có quyền truy cập <b>Bất kỳ ai</b> → Triển khai → cho phép quyền.</li>
+        <li>Sao chép <b>URL ứng dụng web</b>, dán vào ô dưới, bấm Lưu.</li>
+      </ol>
+      <div class="hang" style="gap:6px"><input id="sdUrl" placeholder="https://script.google.com/macros/s/…/exec" style="flex:1;min-width:220px"><button type="button" class="nut nho" id="sdLuu">Lưu và kiểm tra</button></div>
+      ${c ? `<p class="mo nho-chu" style="margin:8px 0 0">Máy khác (máy chiếu ở lớp): dán <b>mã nối</b> này vào ô trên. <button type="button" class="nut nho phu" id="sdMaNoi">📋 Sao chép mã nối</button> <button type="button" class="nut nho phu" id="sdBo">Bỏ nối trên máy này</button></p>` : ""}
+    </details><p class="nho-chu" id="sdTT" style="margin:6px 0 0"></p></div>`;
+}
+function ganSoDiem(){
+  if (!$("#sdThe")) return;
+  const tt = (s, loi) => { const n = $("#sdTT"); if (n) { n.textContent = s; n.style.color = loi ? "#b91c1c" : ""; } };
+  layMaGS();
+  $("#sdChep").onclick = () => layMaGS().then(t => navigator.clipboard.writeText(t.replace("__KHOA__", khoaTam()))).then(() => bao("📋 Đã sao chép mã Apps Script.")).catch(() => tt("Không sao chép được, cô thử lại.", 1));
+  $("#sdLuu").onclick = async () => {
+    const v = $("#sdUrl").value.trim(), m = v.match(/^(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)(?:#(.+))?$/);
+    if (!m) return tt("Đường link phải có dạng https://script.google.com/macros/s/…/exec", 1);
+    const cu = SDW().cauHinh(); SDW().luu({ url: m[1], khoa: m[2] || khoaTam() }); tt("Đang kiểm tra…");
+    try { const p = await SDW().goi("get_spreadsheet"); bao("✅ Đã nối Sổ điểm (" + (p.sheets || []).length + " trang tính)."); MAN.gvTroChoi(); }
+    catch (e) { SDW().luu(cu); tt("Chưa nối được: " + (e.message || e) + ". Cô xem lại bước 2–3 (dán đúng mã vừa sao chép, chọn Bất kỳ ai).", 1); }
+  };
+  if ($("#sdMaNoi")) $("#sdMaNoi").onclick = () => { const c = SDW().cauHinh(); navigator.clipboard.writeText(c.url + "#" + c.khoa).then(() => bao("📋 Đã sao chép mã nối. Mã này mở được Sổ điểm, cô chỉ dán vào máy của cô.")).catch(() => tt(c.url + "#" + c.khoa)); };
+  if ($("#sdBo")) $("#sdBo").onclick = () => { SDW().luu(null); MAN.gvTroChoi(); };
+  if ($("#sdXP")) $("#sdXP").onclick = async () => {
+    const b = $("#sdXP"); b.disabled = true;
+    try { const r = await guiXPSoDiem(tt); tt(`✅ Đã ghi ⭐ điểm tích luỹ của ${r.so} em (${r.lop} lớp) vào “${NGUON_CSS}”.` + (r.thieuLop.length ? ` Sổ điểm chưa có danh sách lớp: ${r.thieuLop.join(", ")}.` : "") + " Cô mở Sổ điểm tích luỹ, bấm Tổng điểm để gộp."); }
+    catch (e) { tt("Chưa ghi được: " + (e.message || e), 1); }
+    b.disabled = false;
+  };
+}
 let tcHT = null;   // bộ câu đang chọn (giữ khi vẽ lại thẻ)
 MAN.gvTroChoi = () => {
   const c = tcHT || (tcHT = docTC()), cds = [...new Set(D.bai.map(b => b.cd))], chon = new Set(c.bai);
@@ -13859,7 +13949,8 @@ MAN.gvTroChoi = () => {
     ${de.length ? `<details style="margin-top:8px"><summary class="nho-chu" style="cursor:pointer;font-weight:700">👀 Xem trước ${de.length} câu</summary><ol class="nho-chu" style="margin:6px 0 0;padding-left:22px">${de.map(x => `<li style="margin:4px 0">${esc(x.q.q)}${x.q.c ? `<pre class="mono" style="margin:2px 0;white-space:pre-wrap">${esc(x.q.c)}</pre>` : ""} <span class="chip">${esc(x.q.m)}</span> <span class="mo">→ ${esc(x.q.o[0])} · Bài ${x.b.id}</span></li>`).join("")}</ol></details>` : ""}
   </div>
   <div class="tc-luoi">${TRO_CHOI.map(g => `<button type="button" class="tc-the" data-tcg="${g.ma}"><span class="tc-anh" style="background-image:url('tro-choi/anh/nen-${g.ma}.jpg')">${g.kieu ? (de.length ? `<b>✅ ${g.kieu === "cap" ? de.filter(laCapTC).length + " cặp" : de.length + " câu"}</b>` : "") : `<b>Cô tự soạn</b>`}</span><span class="tc-chu"><strong>${esc(g.ten)}</strong><small>${esc(g.mo)}${g.goiY ? ` Gợi ý: khoảng ${g.goiY} câu.` : ""}</small></span></button>`).join("")}</div>
-  <p class="mo nho-chu">Trò chơi mở ở thẻ mới của trình duyệt. Danh sách lớp nạp từ Excel trong Cài đặt của từng trò chơi.</p>`;
+  <p class="mo nho-chu">Trò chơi mở ở thẻ mới của trình duyệt. Danh sách lớp lấy từ Sổ điểm Google (hoặc nạp Excel trong Cài đặt của từng trò chơi).</p>` + theSoDiem();
+  ganSoDiem();
   const ve = (laiDe) => { if (laiDe) c.de = null; ghiTC(c); const mo = $("#tcChon") && $("#tcChon").open; MAN.gvTroChoi(); if (mo && $("#tcChon")) $("#tcChon").open = true; };
   app.querySelectorAll("[data-tcb]").forEach(n => n.onchange = () => { const id = +n.dataset.tcb; c.bai = n.checked ? [...c.bai, id].sort((x, y) => x - y) : c.bai.filter(x => x !== id); ve(true); });
   $("#tcBo").onclick = () => { c.bai = []; ve(true); };
