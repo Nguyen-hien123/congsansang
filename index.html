@@ -13949,7 +13949,11 @@ MAN.gvTroChoi = () => {
     ${de.length ? `<details style="margin-top:8px"><summary class="nho-chu" style="cursor:pointer;font-weight:700">👀 Xem trước ${de.length} câu</summary><ol class="nho-chu" style="margin:6px 0 0;padding-left:22px">${de.map(x => `<li style="margin:4px 0">${esc(x.q.q)}${x.q.c ? `<pre class="mono" style="margin:2px 0;white-space:pre-wrap">${esc(x.q.c)}</pre>` : ""} <span class="chip">${esc(x.q.m)}</span> <span class="mo">→ ${esc(x.q.o[0])} · Bài ${x.b.id}</span></li>`).join("")}</ol></details>` : ""}
   </div>
   <div class="tc-luoi">${TRO_CHOI.map(g => `<button type="button" class="tc-the" data-tcg="${g.ma}"><span class="tc-anh" style="background-image:url('tro-choi/anh/nen-${g.ma}.jpg')">${g.kieu ? (de.length ? `<b>✅ ${g.kieu === "cap" ? de.filter(laCapTC).length + " cặp" : de.length + " câu"}</b>` : "") : `<b>Cô tự soạn</b>`}</span><span class="tc-chu"><strong>${esc(g.ten)}</strong><small>${esc(g.mo)}${g.goiY ? ` Gợi ý: khoảng ${g.goiY} câu.` : ""}</small></span></button>`).join("")}</div>
-  <p class="mo nho-chu">Trò chơi mở ở thẻ mới của trình duyệt. Danh sách lớp lấy từ Sổ điểm Google (hoặc nạp Excel trong Cài đặt của từng trò chơi).</p>` + theSoDiem();
+  <p class="mo nho-chu">Trò chơi mở ở thẻ mới của trình duyệt. Danh sách lớp lấy từ Sổ điểm Google (hoặc nạp Excel trong Cài đặt của từng trò chơi).</p>
+  <div class="the"><b>📷 Thẻ quét đáp án</b> <span class="chip">Leo đỉnh tri thức · Cả lớp, cô chấm</span>
+    <p class="mo nho-chu" style="margin:6px 0">In một bộ thẻ dùng cho mọi lớp: thẻ số mấy là của học sinh số thứ tự mấy. Ở lớp, máy chiếu mở Leo đỉnh tri thức, bấm <b>📷 Nhận đáp án từ thẻ quét</b>; cô mở trang quét trên điện thoại, học sinh giơ thẻ, cô lia camera là máy chiếu tự chấm. Máy chiếu và điện thoại đều cần nối Sổ điểm (mục 📒 bên dưới).</p>
+    <div class="hang" style="gap:6px"><a class="nut nho" href="tro-choi/quet-the/" target="_blank" rel="noopener" style="text-decoration:none">📱 Mở trang quét (trên điện thoại)</a><a class="nut nho phu" href="tro-choi/quet-the/in-the.html" target="_blank" rel="noopener" style="text-decoration:none">🖨️ In bộ thẻ</a></div>
+  </div>` + theSoDiem();
   ganSoDiem();
   const ve = (laiDe) => { if (laiDe) c.de = null; ghiTC(c); const mo = $("#tcChon") && $("#tcChon").open; MAN.gvTroChoi(); if (mo && $("#tcChon")) $("#tcChon").open = true; };
   app.querySelectorAll("[data-tcb]").forEach(n => n.onchange = () => { const id = +n.dataset.tcb; c.bai = n.checked ? [...c.bai, id].sort((x, y) => x - y) : c.bai.filter(x => x !== id); ve(true); });
