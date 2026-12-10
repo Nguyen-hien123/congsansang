@@ -133,6 +133,7 @@ select{max-width:100%}
 .ta-chon{margin-top:10px;border:1px solid var(--vien);border-radius:12px;padding:8px 10px;background:#f8fafc}.ta-chon>summary{cursor:pointer;font-weight:700}
 .ta-cd{margin-top:8px}.ta-cdt{display:flex;gap:8px;align-items:center;font-weight:800}.ta-bai{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 12px;margin:4px 0 0 26px}.ta-bai label{display:flex;gap:6px;align-items:flex-start;font-size:14px;padding:2px 0;cursor:pointer}
 .tc-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:12px}
+.tc-o{display:flex;flex-direction:column;gap:6px}.tc-o .tc-the{flex:1}.tc-giao{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:14px;padding:6px 10px;border:1px dashed var(--vien);border-radius:10px;cursor:pointer}.tc-giao input{width:20px;height:20px;margin:0}span.tc-giao{cursor:default;font-size:13px}
 .tc-the{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--vien);border-radius:var(--r);background:var(--the);overflow:hidden;cursor:pointer;box-shadow:0 2px 10px #0f172a0a;font:inherit;color:inherit}
 .tc-the:hover{border-color:var(--n);transform:translateY(-1px)}
 .tc-anh{display:block;position:relative;aspect-ratio:16/9;background-size:cover;background-position:center}
@@ -13354,7 +13355,7 @@ function di(v, a){
   dongMP(); window.scrollTo(0, 0);
   if (!coBat("xh") && /^(xephang|gvXepHang)$/.test(v)) v = /^gv/.test(v) ? "gvTheoDoi" : "nha";
   if ((!coBat("td") && v === "san") || (!coBat("lt") && v === "lapTrinh") || (!coBat("th") && v === "nopTH")) v = "nha";
-  manNay = v; layCongTac(() => { if (/^(nha|gvLop|gvViec|gvThu|gvTheoDoi|gv|hochieu)$/.test(manNay)) di(manNay); });
+  manNay = v; if (laCo && /^gv/.test(v)) setTimeout(dongBoSoDiemGV, 0); layCongTac(() => { if (/^(nha|gvLop|gvViec|gvThu|gvTheoDoi|gv|hochieu)$/.test(manNay)) di(manNay); });
   if (/^gv/.test(v) && laCo && thuHetHan()) return hetThu();
   if (laQL() && /^(gvViec|gvThu|gvMatKhau)$/.test(v)) v = "gvTheoDoi";
   document.querySelectorAll('#navGv [data-v="gvViec"], #navGv [data-v="gvThu"]').forEach(x => x.classList.toggle("an", laQL()));
@@ -13552,6 +13553,31 @@ function theViecNay(h){
     <div class="hang" style="justify-content:space-between;margin-top:8px;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>Bài ${b.id}. ${esc(b.ten)}</b>${x.mo ? `<div class="mo nho-chu">Còn: ${thieu.join(" · ")}</div><div style="height:6px;border-radius:9px;background:#e2e8f0;margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:${tienDo(b.id)}%;background:linear-gradient(90deg,#14b8a6,#0f766e)"></i></div>` : '<div class="mo nho-chu">🔒 Cần mã PIN cô đọc cuối tiết</div>'}</div>
     <button class="nut cam" data-viecnay="${b.id}">${x.mo ? "▶️ Học tiếp" : "🔑 Nhập mã PIN"}</button></div>`);
 }
+// ── 🎮 TRÒ CHƠI CÔ GIAO: hỏi "Cổng nối Sổ điểm" (chỉ gửi lớp + mã HS) → bấm Chơi là nạp câu hỏi cô chốt, mở trò chơi;
+// trò chơi (tro-choi/hoc-sinh.js) nộp điểm của em, Sổ điểm tra họ tên theo cột Mã HS và cộng vào điểm tích luỹ.
+function theTCNha(){
+  const ds = hs().tcGiao || []; if (!ds.length) return "";
+  return `<div class="the" style="border:2px solid #7c3aed"><b>🎮 Trò chơi cô giao</b>${ds.map(g => `<div class="hang" style="justify-content:space-between;margin-top:8px;gap:8px"><span><b>${esc(g.ten)}</b>${g.so ? ` · ${g.so} ${g.game === "ghep-noi" ? "cặp" : "câu"}` : ""}${g.han ? ` · <span class="mo nho-chu">hạn ${ngayVN(g.han)}</span>` : ""}${g.daChoi ? ` <span class="chip xanh">✅ +${g.diem || 0} điểm</span>` : ` <span class="chip">tối đa ${g.toiDa} điểm</span>`}</span><button class="nut ${g.daChoi ? "phu " : "cam "}nho" data-tcchoi="${esc(g.id)}">${g.daChoi ? "Chơi lại" : "▶ Chơi"}</button></div>`).join("")}
+  <p class="mo nho-chu" style="margin:8px 0 0">Chơi hết ván rồi bấm kết thúc trong trò chơi để được cộng điểm. Mỗi trò chơi cô giao được cộng điểm một lần, chơi lại là để luyện tập.</p></div>`;
+}
+function layTCNha(ve){
+  if (!SDW() || !SDW().urlHS() || !ma || laThu() || !navigator.onLine) return;
+  const h = hs(); if (!h.lop) return;
+  SDW().goiHS("ds", { lop: h.lop, ma }).then(d => { const cu = JSON.stringify(h.tcGiao || []); h.tcGiao = (d && d.ds) || []; ghi(); if (JSON.stringify(h.tcGiao) !== cu) ve && ve(); }).catch(() => {});
+}
+function ganTCNha(){ const v = $("#tcNha"); if (!v) return; v.innerHTML = theTCNha(); v.querySelectorAll("[data-tcchoi]").forEach(b => b.onclick = () => choiTC(b.dataset.tcchoi, b)); }
+async function choiTC(id, b){
+  if (!navigator.onLine) return bao("Máy cần có mạng để mở trò chơi cô giao");
+  b.disabled = true; const h = hs();
+  try {
+    const r = await SDW().goiHS("mo", { id, lop: h.lop, ma }), g = TRO_CHOI.find(x => x.ma === r.game);
+    if (!g || !g.kieu) throw new Error("trò chơi này chưa mở được trên app");
+    localStorage.setItem("css-trochoi-nap", JSON.stringify({ game: r.game, text: r.text, so: r.so, don: g.kieu === "cap" ? "cặp" : "câu hỏi", nguon: "Cô giao" + (r.nguon ? " · " + r.nguon : ""), ts: Date.now() }));
+    localStorage.setItem("css-trochoi-hs", JSON.stringify({ id: r.id, game: r.game, ten: r.ten, lop: r.lop, ma, toiDa: r.toiDa, daChoi: r.daChoi, diem: r.diem, ts: Date.now() }));
+    moTroChoi("tro-choi/" + r.game + "/#lop-" + foldTC(r.lop).replace(/[^a-z0-9]/g, ""));
+  } catch (e) { bao("Chưa mở được trò chơi: " + (e.message || e)); }
+  b.disabled = false;
+}
 MAN.nha = () => {
   const h = hs();
   if (KS_BAT && !h.ks.dau) return MAN.khaosat("dau");
@@ -13559,7 +13585,7 @@ MAN.nha = () => {
   let s = dau("Chào " + esc((quanBai(ma) || {}).ten || "") + " " + esc(ma) + " · " + esc(h.lop), "Đọc sách → học trên lớp → mở cổng của bài để củng cố");
   const soSS = D.bai.filter(b => sanSang(b.id)).length;
   // GỌN: việc cần làm lên đầu (thông báo mới, nộp thực hành, bài cần học); phần cài đặt gập xuống cuối
-  s += bangTB() + '<div id="thNha"></div>' + theViecNay(h);
+  s += bangTB() + '<div id="thNha"></div><div id="tcNha"></div>' + theViecNay(h);
   if (KS_BAT && h.ks.dau && !h.ks.cuoi && D.bai.some(z => bh(z.id).luot > 0)) s += `<div class="the td"><b>📋 Khảo sát cuối (1 phút)</b><p class="mo nho-chu">Em đã làm Cổng kiểm tra. Trả lời lại 5 câu khảo sát để cô biết app giúp em thế nào.</p><button class="nut cam" id="ksCuoiNha">Làm khảo sát cuối</button></div>`;
   if (coBat("xh")) s += theXP();
   setTimeout(() => { ganCai(); if ($("#layTD")) $("#layTD").onclick = () => layTienDoSheet(true); }, 0); setTimeout(() => layTB(() => { if ($("#xemTB") === null && chuaDoc().length && document.querySelector(".bai")) MAN.nha(); }), 0);
@@ -13581,6 +13607,7 @@ MAN.nha = () => {
   if (them.trim()) s += `<details class="the nho-chu" id="caiDat"${choGui ? " open" : ""}><summary style="cursor:pointer"><b>⚙️ Cài app · lấy lại tiến độ · mở khoá nhanh</b>${choGui ? ` <span class="chip cam">${tatCa._cho.length} kết quả chờ gửi</span>` : ""}</summary><div style="margin-top:10px">${them}</div></details>`;
   app.innerHTML = s;
   if ($("#thNha")) { ganNopTH(); layYCTH(ganNopTH); }
+  if ($("#tcNha")) { ganTCNha(); layTCNha(ganTCNha); }
   document.querySelectorAll("[data-viecnay]").forEach(el => el.onclick = () => moBai(+el.dataset.viecnay));
   if ($("#batFidHS")) $("#batFidHS").onclick = batFidHS;
   if ($("#tatFidHS")) $("#tatFidHS").onclick = tatFidHS;
@@ -13847,16 +13874,18 @@ const foldLopTC = s => foldTC(s).replace(/^lop\s*/, "").replace(/\s/g, "");
 const qTab = t => "'" + String(t).replace(/'/g, "''") + "'";
 // Đọc danh sách lớp trong Sổ điểm: { "10A9": ["Nguyễn An", ...] } (giữ đúng thứ tự trong file = số thứ tự)
 async function rosterSD(){
+  rosterSD.ma = {};   // { lớp: { HS07: "Họ tên" } } khi trang lớp có cột Mã HS
   const p = await SDW().goi("get_spreadsheet"), tabs = (p.sheets || []).map(s => s.properties.title), out = {};
   for (const t of tabs) {
     if (/^(nhật ký điểm|tổng điểm|hướng dẫn|nguồn\s*-|bài nộp)/i.test(t.normalize("NFC"))) continue;
     const rows = ((await SDW().goi("get_values", { range: qTab(t) + "!A1:Z1000" })) || {}).values || [];
     for (let h = 0; h < Math.min(rows.length, 10); h++) {
       const r = (rows[h] || []).map(foldTC), iN = r.findIndex(v => /^(ho va ten|ho ten|ten hoc sinh|hoc sinh|ho va ten hoc sinh)$/.test(v)),
-        iH = r.findIndex(v => /^(ho|ho va ten dem|ho dem|ho va dem)$/.test(v)), iT = r.findIndex(v => v === "ten"), iL = r.findIndex(v => v === "lop");
+        iH = r.findIndex(v => /^(ho|ho va ten dem|ho dem|ho va dem)$/.test(v)), iT = r.findIndex(v => v === "ten"), iL = r.findIndex(v => v === "lop"), iM = r.findIndex(v => /^(ma|ma hs|ma hoc sinh|ma so|ma so hs)$/.test(v));
       if (iN < 0 && iT < 0) continue;
       rows.slice(h + 1).forEach(x => { x = x || []; const ten = (iN >= 0 ? String(x[iN] || "") : (iH >= 0 ? x[iH] + " " : "") + (x[iT] || "")).replace(/\s+/g, " ").trim(); if (!ten) return;
-        const l = iL >= 0 && String(x[iL] || "").trim() ? String(x[iL]).trim() : t; (out[l] = out[l] || []).push(ten); });
+        const l = iL >= 0 && String(x[iL] || "").trim() ? String(x[iL]).trim() : t; (out[l] = out[l] || []).push(ten);
+        const m = iM >= 0 ? String(x[iM] || "").toUpperCase().replace(/\s+/g, "") : ""; if (m) (rosterSD.ma[l] = rosterSD.ma[l] || {})[m] = ten; });
       break;
     }
   }
@@ -13873,7 +13902,7 @@ async function guiXPSoDiem(baoTT){
     if (!lr) { thieuLop.push(l); continue; }
     baoTT("Đang lấy ⭐ điểm tích luỹ lớp " + l + "…");
     const xp = {}; [...await layXP(l, "thang"), ...await layXP(l)].forEach(o => { if (o && o.ma) xp[o.ma] = Math.max(xp[o.ma] || 0, +o.xp || 0); });
-    Object.entries(xp).forEach(([m, v]) => { const stt = parseInt(String(m).replace(/\D/g, ""), 10), ten = ros[lr][stt - 1]; if (ten && v) dong.push([lr, ten, v, ngay]); });
+    Object.entries(xp).forEach(([m, v]) => { const stt = parseInt(String(m).replace(/\D/g, ""), 10), ten = ((rosterSD.ma || {})[lr] || {})[String(m).toUpperCase()] || ros[lr][stt - 1]; if (ten && v) dong.push([lr, ten, v, ngay]); });
   }
   baoTT("Đang ghi vào trang “" + NGUON_CSS + "”…");
   const p = await SDW().goi("get_spreadsheet");
@@ -13890,7 +13919,7 @@ function theSoDiem(){
   if (!c) return `<div class="the nho-chu" id="sdThe">📒 Trò chơi chưa ghi được điểm vào Sổ điểm Google. Việc nối làm <b>một lần trên máy tính</b>, sau đó mọi máy cô đăng nhập giáo viên đều tự nối. <a href="tro-choi/noi-so-diem.html" target="_blank" rel="noopener">Hướng dẫn nối Sổ điểm</a></div>`;
   return `<div class="the" id="sdThe"><b>📒 Sổ điểm Google</b> <span class="chip xanh">Đã nối</span>
     <div class="hang" style="gap:6px;margin-top:8px"><button type="button" class="nut nho" id="sdXP">⭐ Đưa điểm tích luỹ Cổng sẵn sàng vào Sổ điểm</button><a class="nut nho phu" href="${SO_DIEM_BANG}" target="_blank" rel="noopener" style="text-decoration:none">📊 Mở Sổ điểm tích luỹ</a></div>
-    <p class="mo nho-chu" style="margin:6px 0 0">Nút ⭐ ghi điểm tích luỹ từng em (khớp theo số thứ tự trong danh sách lớp) vào trang “${NGUON_CSS}”. Bấm <b>Tổng điểm</b> trong Sổ điểm tích luỹ để gộp trò chơi, Cổng sẵn sàng và Beeclass.</p>
+    <p class="mo nho-chu" style="margin:6px 0 0">Nút ⭐ ghi điểm tích luỹ từng em (khớp theo cột Mã HS, chưa có cột này thì theo số thứ tự trong danh sách lớp) vào trang “${NGUON_CSS}”. Bấm <b>Tổng điểm</b> trong Sổ điểm tích luỹ để gộp trò chơi, Cổng sẵn sàng và Beeclass.</p>
     <p class="nho-chu" id="sdTT" style="margin:6px 0 0"></p></div>`;
 }
 function ganSoDiem(){
@@ -13924,6 +13953,13 @@ function dongTroChoi(khongLui){
 window.cssDongTroChoi = () => dongTroChoi();
 window.addEventListener("popstate", () => { if (document.getElementById("tcKhung")) dongTroChoi(true); });
 let tcHT = null;   // bộ câu đang chọn (giữ khi vẽ lại thẻ)
+// Ô "Giao cho học sinh" dưới mỗi trò chơi: tích là chốt bộ câu hỏi đang chọn (kho.tcChon), thẻ Giao việc dùng bộ đã chốt.
+// Trò chơi cô tự soạn (từ khoá, hình ảnh) nằm trên máy cô, chưa gửi được cho học sinh.
+function oGiaoTC(g){
+  if (!g.kieu) return `<span class="tc-giao mo">Chưa giao cho học sinh được (nội dung cô tự soạn trên máy)</span>`;
+  const x = (kho.tcChon || {})[g.ma];
+  return `<label class="tc-giao"><input type="checkbox" data-tcgiao="${g.ma}" ${x ? "checked" : ""}> <b>Giao cho học sinh</b>${x ? `<span class="mo"> · ${x.so} ${esc(x.don)} · ${esc(x.nguon)}</span>` : ""}</label>`;
+}
 MAN.gvTroChoi = () => {
   const c = tcHT || (tcHT = docTC()), cds = [...new Set(D.bai.map(b => b.cd))], chon = new Set(c.bai);
   if (!c.de && c.bai.length) c.de = rutCauTC(c);
@@ -13946,13 +13982,23 @@ MAN.gvTroChoi = () => {
     </div>
     ${de.length ? `<details style="margin-top:8px"><summary class="nho-chu" style="cursor:pointer;font-weight:700">👀 Xem trước ${de.length} câu</summary><ol class="nho-chu" style="margin:6px 0 0;padding-left:22px">${de.map(x => `<li style="margin:4px 0">${esc(x.q.q)}${x.q.c ? `<pre class="mono" style="margin:2px 0;white-space:pre-wrap">${esc(x.q.c)}</pre>` : ""} <span class="chip">${esc(x.q.m)}</span> <span class="mo">→ ${esc(x.q.o[0])} · Bài ${x.b.id}</span></li>`).join("")}</ol></details>` : ""}
   </div>
-  <div class="tc-luoi">${TRO_CHOI.map(g => `<button type="button" class="tc-the" data-tcg="${g.ma}"><span class="tc-anh" style="background-image:url('tro-choi/anh/nen-${g.ma}.jpg')">${g.kieu ? (de.length ? `<b>✅ ${g.kieu === "cap" ? de.filter(laCapTC).length + " cặp" : de.length + " câu"}</b>` : "") : `<b>Cô tự soạn</b>`}</span><span class="tc-chu"><strong>${esc(g.ten)}</strong><small>${esc(g.mo)}${g.goiY ? ` Gợi ý: khoảng ${g.goiY} câu.` : ""}</small></span></button>`).join("")}</div>
+  <div class="tc-luoi">${TRO_CHOI.map(g => `<div class="tc-o"><button type="button" class="tc-the" data-tcg="${g.ma}"><span class="tc-anh" style="background-image:url('tro-choi/anh/nen-${g.ma}.jpg')">${g.kieu ? (de.length ? `<b>✅ ${g.kieu === "cap" ? de.filter(laCapTC).length + " cặp" : de.length + " câu"}</b>` : "") : `<b>Cô tự soạn</b>`}</span><span class="tc-chu"><strong>${esc(g.ten)}</strong><small>${esc(g.mo)}${g.goiY ? ` Gợi ý: khoảng ${g.goiY} câu.` : ""}</small></span></button>${oGiaoTC(g)}</div>`).join("")}</div>
+  <p class="mo nho-chu">☑ <b>Giao cho học sinh</b>: tích ô dưới trò chơi là chốt bộ câu hỏi đang chọn cho trò chơi đó. Sau đó cô sang thẻ <b>📣 Giao việc</b>, chọn trò chơi đã tích để giao cho lớp; học sinh đăng nhập bằng mã HS, chơi xong được cộng điểm vào Sổ điểm.</p>
   <p class="mo nho-chu">Trò chơi mở ở thẻ mới của trình duyệt. Danh sách lớp lấy từ Sổ điểm Google (hoặc nạp Excel trong Cài đặt của từng trò chơi).</p>
   <div class="the"><b>📷 Thẻ quét đáp án</b> <span class="chip">Leo đỉnh tri thức · Cả lớp, cô chấm</span>
     <p class="mo nho-chu" style="margin:6px 0">In một bộ thẻ dùng cho mọi lớp: thẻ số mấy là của học sinh số thứ tự mấy. Ở lớp, máy chiếu mở Leo đỉnh tri thức, bấm <b>📷 Nhận đáp án từ thẻ quét</b>; cô mở trang quét trên điện thoại, học sinh giơ thẻ, cô lia camera là máy chiếu tự chấm. Máy chiếu và điện thoại đều cần nối Sổ điểm (mục 📒 bên dưới).</p>
     <div class="hang" style="gap:6px"><a class="nut nho" href="tro-choi/quet-the/" target="_blank" rel="noopener" style="text-decoration:none" data-tcurl>📱 Mở trang quét (trên điện thoại)</a><a class="nut nho phu" href="tro-choi/quet-the/in-the.html" target="_blank" rel="noopener" style="text-decoration:none">🖨️ In bộ thẻ</a></div>
   </div>` + theSoDiem();
   ganSoDiem();
+  app.querySelectorAll("[data-tcgiao]").forEach(n => n.onchange = () => {
+    const g = TRO_CHOI.find(x => x.ma === n.dataset.tcgiao), chon = kho.tcChon = kho.tcChon || {};
+    if (!n.checked) { delete chon[g.ma]; ghiKho(); return ve(false); }
+    if (!de.length) { n.checked = false; bao("Cô chọn bài và số câu ở trên trước, rồi mới tích trò chơi để giao."); if ($("#tcChon")) $("#tcChon").open = true; return; }
+    const text = vanBanTC(de, g.kieu), so = g.kieu === "cap" ? text.split("\n").filter(Boolean).length : de.length;
+    if (!so) { n.checked = false; return bao("Các câu đã chọn có đáp án quá dài để ghép nối, cô chọn trò chơi khác nhé."); }
+    chon[g.ma] = { text, so, don: g.kieu === "cap" ? "cặp" : "câu", nguon: tenBai, ts: Date.now() }; ghiKho();
+    bao(`☑ Đã chốt ${so} ${chon[g.ma].don} cho ${g.ten}. Cô sang thẻ 📣 Giao việc để giao cho lớp.`); ve(false);
+  });
   app.querySelectorAll("[data-tcurl]").forEach(n => n.onclick = e => { if (!laDienThoai()) return; e.preventDefault(); moTroChoi(n.getAttribute("href")); });
   const ve = (laiDe) => { if (laiDe) c.de = null; ghiTC(c); const mo = $("#tcChon") && $("#tcChon").open; MAN.gvTroChoi(); if (mo && $("#tcChon")) $("#tcChon").open = true; };
   app.querySelectorAll("[data-tcb]").forEach(n => n.onchange = () => { const id = +n.dataset.tcb; c.bai = n.checked ? [...c.bai, id].sort((x, y) => x - y) : c.bai.filter(x => x !== id); ve(true); });
@@ -15997,6 +16043,38 @@ function apTruDiem(h){
   (h.tb || []).slice().reverse().forEach(t => { if ((t.loai === "Trừ điểm" || t.loai === "Hoàn điểm" || t.loai === "Trừ điểm TH") && !h.daTru.includes(t.id)) { h.daTru.push(t.id); doi = 1; t.loai === "Trừ điểm TH" ? truXP("thTru", XP.thTru) : t.loai === "Trừ điểm" ? truXP("tru", XP.khongHopTac) : congXP("hoan", XP.khongHopTac); } });
   if (doi) { h.daTru = h.daTru.slice(-300); ghi(); }
 }
+// ── NỐI SỔ ĐIỂM KHÔNG CẦN GẮN LINK: máy tính cô đã nối (tro-choi/noi-so-diem.html) gửi đường link ứng dụng web qua tin ẩn
+// loại "Nối Sổ điểm" cho mọi lớp, kèm chữ kí từ mật khẩu giáo viên. Máy học sinh nhận khi tải thông báo (tin này không hiện);
+// máy cô (điện thoại) tự hỏi khi mở trang giáo viên và chỉ nhận link có chữ kí đúng.
+const SD_TB = "Nối Sổ điểm";
+function nhanSoDiemTB(ds){
+  const t = (ds || []).filter(x => x && x.loai === SD_TB).sort((a, b) => b.t - a.t)[0], m = t ? String(t.nd || "").split("|") : [];
+  if (m[0] !== "SODIEM" || !SDW() || !SDW().nhanUrl) return Promise.resolve(false);
+  return SDW().nhanUrl(m[1], m[2]).catch(() => false);
+}
+let sdDongBo = 0;
+async function dongBoSoDiemGV(){
+  if (!laCo || gvThu || !D.guiVe || !navigator.onLine || !SDW() || Date.now() - sdDongBo < 60000) return;
+  sdDongBo = Date.now();
+  const r = SDW().rieng(), lops = Object.keys(kho.lop || {}), mk = SDW().matKhauGV();
+  if (r && mk && lops.length) {   // máy đã nối: gửi link cho các máy khác (một lần cho mỗi link, mỗi danh sách lớp)
+    const dau = r.url + "|" + lops.sort().join(",");
+    let da = ""; try { da = localStorage.getItem("css-sodiem-dang") || ""; } catch (e) {}
+    if (da === dau) return;
+    const nd = "SODIEM|" + r.url + "|" + await SDW().kyUrl(r.url, mk), t = Date.now();
+    try {
+      await fetch(D.guiVe, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ khoa: D.guiKhoa, gv: laCo, tb: lops.map(l => ({ t, id: "sd" + t + l, lop: l, ma: "*", loai: SD_TB, nd })) }) });
+      try { localStorage.setItem("css-sodiem-dang", dau); } catch (e) {}
+    } catch (e) {}
+    return;
+  }
+  // máy chưa nối hoặc đã tự nối: hỏi lại để nhận link (link mới nếu cô nối lại)
+  const l = lops[0]; if (!l) return;
+  try {
+    const d = await (await fetch(D.guiVe + (D.guiVe.includes("?") ? "&" : "?") + "tb=1&lop=" + encodeURIComponent(l) + "&ma=HS01")).json();
+    if (d && d.ok && await nhanSoDiemTB(d.tb) && /^gv(TroChoi|Viec)$/.test(manNay || "")) di(manNay);
+  } catch (e) {}
+}
 let dangLayTB = false;
 function layTB(veLai){
   if (!D.guiVe || !ma || dangLayTB || !navigator.onLine) return;
@@ -16004,7 +16082,8 @@ function layTB(veLai){
   dangLayTB = true;
   fetch(D.guiVe + (D.guiVe.includes("?") ? "&" : "?") + "tb=1&lop=" + encodeURIComponent(h.lop) + "&ma=" + encodeURIComponent(ma)).then(r => r.json()).then(d => {
     if (!d.ok) return;
-    const cu = JSON.stringify(h.tb || []); h.tb = d.tb.sort((a, b) => b.t - a.t); ghi(); apTruDiem(h);
+    nhanSoDiemTB(d.tb).then(moi => { if (moi) layTCNha(ganTCNha); });
+    const cu = JSON.stringify(h.tb || []); h.tb = d.tb.filter(t => t.loai !== SD_TB).sort((a, b) => b.t - a.t); ghi(); apTruDiem(h);
     if (JSON.stringify(h.tb) !== cu) { capNhatTB(); veLai && veLai(); const moi = chuaDoc().length; if (moi) bao(`🔔 Em có ${moi} thông báo mới từ cô`); }
   }).catch(() => {}).finally(() => { dangLayTB = false; });
 }
@@ -16376,6 +16455,49 @@ function ganNhinBang(){
   };
   $("#nbBat").onclick = () => gui(1); $("#nbTat").onclick = () => gui(0);
 }
+// ── GIAO TRÒ CHƠI: trò chơi cô đã tích "Giao cho học sinh" ở thẻ 🎲 Trò chơi (bộ câu hỏi đã chốt) → ghi vào trang "Giao trò chơi" của Sổ điểm.
+// Học sinh thấy ở mục 🎮 Trò chơi cô giao; điểm ghi vào Nhật ký điểm theo cột Mã HS (Apps Script tra họ tên, mỗi em một lần).
+function theGiaoTC(iso){
+  const chon = kho.tcChon || {}, ds = TRO_CHOI.filter(g => g.kieu && chon[g.ma]), noi = SDW() && SDW().cauHinh(), da = (kho.tcGiao || []).slice().reverse();
+  return `<div class="the" id="tcGiaoThe"><b>🎮 Giao trò chơi</b> <span class="mo nho-chu">cho các lớp đã tích ở trên</span>
+  ${!ds.length ? `<p class="mo nho-chu" style="margin:6px 0">Chưa có trò chơi nào được tích. Cô vào thẻ <button type="button" class="nut phu nho" id="denTC">🎲 Trò chơi</button>, chọn bài và số câu, rồi tích ô <b>Giao cho học sinh</b> dưới trò chơi muốn giao.</p>` : `
+  <label class="nh" for="tcG">Trò chơi đã tích</label><select id="tcG">${ds.map(g => `<option value="${g.ma}">${esc(g.ten)} · ${chon[g.ma].so} ${esc(chon[g.ma].don)} · ${esc(chon[g.ma].nguon)}</option>`).join("")}</select>
+  <div class="hang" style="gap:8px 16px;margin-top:8px"><label class="hang" style="gap:6px"><b>Điểm tối đa mỗi em</b> <input type="number" id="tcToiDa" min="1" max="1000" value="${kho.tcToiDa || 100}" style="width:90px"></label></div>
+  <label class="nh" for="tcHan">Hạn chơi</label><input type="datetime-local" id="tcHan" value="${iso}">
+  <p class="mo nho-chu" style="margin:8px 0">Em đăng nhập Cổng sẵn sàng bằng mã HS, mở mục <b>🎮 Trò chơi cô giao</b> để chơi. Chơi xong, Sổ điểm tìm họ tên theo cột <b>Mã HS</b> của lớp và cộng điểm em đạt trong trò chơi (không quá điểm tối đa), mỗi em được cộng một lần.</p>
+  ${noi ? "" : `<div class="sai-hop nho-chu">Cần nối Sổ điểm Google trước. <a href="tro-choi/noi-so-diem.html" target="_blank" rel="noopener">Hướng dẫn nối Sổ điểm</a></div>`}
+  <button class="nut rong" id="tcGiao" ${noi ? "" : "disabled"}>🎮 Giao trò chơi</button><div id="tcGiaoTin" class="nho-chu" style="margin-top:6px"></div>`}
+  ${da.length ? `<div style="margin-top:10px"><b class="nho-chu">Trò chơi đã giao</b>${da.map(v => `<div class="dk"><b>${esc(v.ten)}</b> · ${v.lop.map(esc).join(", ")} · ${v.so} ${esc(v.don || "câu")} · tối đa ${v.toiDa} điểm<div class="mo nho-chu">Hạn: ${ngayVN(v.han)} ${Date.now() > v.han ? '<span class="chip do">đã qua hạn</span>' : ""}</div><button type="button" class="nut phu nho" data-xtc="${esc(v.id)}" style="margin-top:4px">🗑 Xoá</button></div>`).join("")}</div>` : ""}
+  </div>`;
+}
+function ganGiaoTC(){
+  if ($("#denTC")) $("#denTC").onclick = () => di("gvTroChoi");
+  document.querySelectorAll("[data-xtc]").forEach(b => b.onclick = async () => {
+    if (!confirm("Xoá trò chơi đã giao này? Học sinh sẽ không thấy nữa (điểm đã cộng vẫn giữ).")) return;
+    b.disabled = true;
+    try { await SDW().goi("xoa_giao", { id: b.dataset.xtc }); } catch (e) { b.disabled = false; return bao("Chưa xoá được trên Sổ điểm: " + (e.message || e)); }
+    kho.tcGiao = (kho.tcGiao || []).filter(v => v.id !== b.dataset.xtc); ghiKho(); MAN.gvViec();
+  });
+  if (!$("#tcGiao")) return;
+  $("#tcGiao").onclick = async () => {
+    const g = TRO_CHOI.find(x => x.ma === $("#tcG").value), x = (kho.tcChon || {})[g.ma];
+    const lop = [...document.querySelectorAll("[data-gl]")].filter(c => c.checked).map(c => c.dataset.gl), han = new Date($("#tcHan").value).getTime(), toiDa = Math.max(1, Math.min(1000, Math.round(+$("#tcToiDa").value || 0)));
+    if (!lop.length) return bao("Cô tích lớp cần giao ở khung Lớp phía trên");
+    if (!han) return bao("Cô chọn hạn chơi");
+    if (!toiDa) return bao("Cô ghi điểm tối đa mỗi em");
+    if (!navigator.onLine) return bao("Máy cần có mạng để giao trò chơi");
+    const v = { id: "g" + Date.now().toString(36), lop, game: g.ma, ten: g.ten, toiDa, han, so: x.so, don: x.don, nguon: x.nguon, tao: Date.now() };
+    const bt = $("#tcGiao"); bt.disabled = true; bt.textContent = "Đang ghi vào Sổ điểm…";
+    try { await SDW().goi("giao_tro_choi", Object.assign({ text: x.text }, v)); }
+    catch (e) { bt.disabled = false; bt.textContent = "🎮 Giao trò chơi"; $("#tcGiaoTin").innerHTML = `<div class="sai-hop">Chưa giao được: ${esc(e.message || e)}${/Không hỗ trợ giao_tro_choi/.test(e.message || "") ? ". Cô cập nhật Apps Script trong file Sổ điểm (trang Hướng dẫn nối Sổ điểm, bấm Sao chép mã, dán đè, Triển khai phiên bản mới)." : ""}</div>`; return; }
+    kho.tcGiao = kho.tcGiao || []; kho.tcGiao.push(v); kho.tcToiDa = toiDa; ghiKho();
+    const nd = `🎮 Cô giao trò chơi: ${g.ten} (${x.so} ${x.don} · ${x.nguon})\n⏰ Hạn: ${ngayVN(han)}\nEm mở app → đăng nhập bằng mã học sinh → mục 🎮 Trò chơi cô giao → bấm Chơi. Chơi hết ván, bấm kết thúc để được cộng tối đa ${toiDa} điểm vào sổ điểm tích luỹ.`;
+    if (D.guiVe) dangTB(lop.map(l => ({ lop: l, ma: "*", loai: "Giao việc", nd, han })));
+    else bao("Đã giao trò chơi");
+    MAN.gvViec();
+    if ($("#tcGiaoTin")) $("#tcGiaoTin").innerHTML = `<div class="ok-hop" style="white-space:pre-wrap">✅ Đã giao cho lớp ${esc(lop.join(", "))}.\n${esc(nd)}</div>`;
+  };
+}
 MAN.gvViec = () => {
   const ls = Object.keys(kho.lop).filter(l => kho.lop[l].day).sort(), pin = layPin();
   const mac = new Date(Date.now() + 86400000); mac.setHours(21, 0, 0, 0);
@@ -16388,6 +16510,7 @@ MAN.gvViec = () => {
   ${D.guiVe && coBat("th") ? '<label class="hang" style="gap:8px;margin-top:10px"><input type="checkbox" id="gTH" style="width:20px;height:20px"> 🖼️ Yêu cầu nộp ảnh thực hành (cuối tiết 2, trước khi ghi vở)</label>' : ""}
   ${D.guiVe ? '<label class="hang" style="gap:8px;margin-top:10px"><input type="checkbox" id="gDang" checked style="width:20px;height:20px"> Đăng luôn vào mục 🔔 Thông báo trên app của các em</label>' : ""}
   <p></p><button class="nut rong" id="giao">📣 Giao việc</button><div id="tinGiao"></div></div>
+  ${theGiaoTC(iso)}
   <div class="the"><b>Việc đã giao</b>${kho.viec.length ? kho.viec.slice().reverse().map(v => { const b = D.bai.find(z => z.id === v.bai); return `<div class="dk"><b>Bài ${v.bai}. ${esc(b.ten)}</b> · ${v.lop.map(esc).join(", ")}<div class="mo nho-chu">Hạn: ${ngayVN(v.han)} ${Date.now() > v.han ? '<span class="chip do">đã qua hạn</span>' : ""}</div><div class="hang" style="margin-top:4px"><button class="nut nho" data-td="${v.id}">👀 Theo dõi</button><button class="nut phu nho" data-tin="${v.id}">📋 Tin giao việc</button><button class="nut phu nho" data-xv="${v.id}">Xoá</button></div></div>`; }).join("") : '<p class="mo">Chưa giao việc nào.</p>'}</div>`;
   const tinGiao = v => { const b = D.bai.find(z => z.id === v.bai); return `📣 Lớp ${v.lop.join(", ")} · Cổng sẵn sàng Tin 10\nBài ${v.bai}. ${b.ten} (${b.trang})\n⏰ Hạn: ${ngayVN(v.han)}\n🔑 Mã PIN: ${pin[v.bai] || "(cô đọc trên lớp)"}\nCác em mở app → đăng nhập bằng mã học sinh → mở Bài ${v.bai} → làm đủ 4 bước (đạt từ ${D.nguong}/10 và nhớ PHẢN TƯ) → kết quả tự gửi về cô; vào “🏅 Minh chứng” lưu ảnh minh chứng buổi học.${v.th ? "\n🖼️ Bài có thực hành: cuối tiết 2, em chụp màn hình bài làm rồi nộp ở thẻ 🖼️ Nộp thực hành trên trang chủ app, đúng giờ cô báo (nộp sau giờ thu bị trừ " + XP.khongHopTac + " ⭐)." : ""}${v.note ? "\n📝 " + v.note : ""}`; };
   const hienTin = v => { const t = tinGiao(v); $("#tinGiao").innerHTML = `<div class="ok-hop" style="white-space:pre-wrap">${esc(t)}</div><div class="hang" style="margin-top:6px"><button class="nut nho" id="chiaTin">📤 Gửi vào nhóm Zalo</button><button class="nut phu nho" id="chepTin">📋 Sao chép</button></div>`; $("#chiaTin").onclick = () => chiaSe(t); $("#chepTin").onclick = () => saoChep(t); };
@@ -16406,6 +16529,7 @@ MAN.gvViec = () => {
     kho.viec.push(v); ghiKho(); bao("Đã giao việc"); MAN.gvViec(); hienTin(v);
     if (dang) { const t = tinGiao(v); dangTB(lop.map(l => ({ lop: l, ma: "*", loai: "Giao việc", nd: t, bai: v.bai, han: v.han }))); }
   };
+  ganGiaoTC();
   document.querySelectorAll("[data-td]").forEach(b => b.onclick = () => di("gvTheoDoi", b.dataset.td));
   document.querySelectorAll("[data-tin]").forEach(b => b.onclick = () => { hienTin(kho.viec.find(v => v.id === b.dataset.tin)); window.scrollTo(0, 0); });
   document.querySelectorAll("[data-xv]").forEach(b => b.onclick = () => { if (confirm("Xoá việc này? (kết quả học sinh vẫn giữ)")) { kho.viec = kho.viec.filter(v => v.id !== b.dataset.xv); ghiKho(); MAN.gvViec(); } });
