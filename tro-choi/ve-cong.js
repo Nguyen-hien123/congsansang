@@ -1,9 +1,11 @@
 /* Thanh "‹ Về thẻ Trò chơi" ở đầu mọi trang trò chơi (không đè lên nút nổi của trò chơi): quay về thẻ 🎲 Trò chơi của Cổng sẵn sàng.
-   Trò chơi mở ở thẻ (tab) mới thì đóng thẻ đó; không đóng được thì mở lại Cổng sẵn sàng ở thẻ Trò chơi.
+   Mở trong khung của app (điện thoại) thì đóng khung; mở ở thẻ (tab) mới thì đóng thẻ đó; không đóng được thì mở lại Cổng sẵn sàng ở thẻ Trò chơi.
    data-goc: đường dẫn tới thư mục gốc của app (mặc định ../../ cho tro-choi/<trò chơi>/). */
 (function () {
   var me = document.currentScript, goc = (me && me.getAttribute("data-goc")) || "../../";
   function ve() {
+    // mở trong khung của app (điện thoại): đóng khung, app vẫn giữ nguyên, không phải đăng nhập lại
+    try { if (window.parent !== window && window.parent.cssDongTroChoi) { window.parent.cssDongTroChoi(); return; } } catch (e) {}
     try { if (window.opener && !window.opener.closed) window.close(); } catch (e) {}
     setTimeout(function () { location.href = goc + "#tro-choi"; }, 200);
   }

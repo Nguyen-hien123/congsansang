@@ -13903,6 +13903,26 @@ function ganSoDiem(){
     b.disabled = false;
   };
 }
+// Điện thoại, máy tính bảng: trò chơi mở trong khung phủ kín ngay trong app (app không tải lại, không phải đăng nhập / Face ID lại);
+// nút ‹ Về thẻ Trò chơi (tro-choi/ve-cong.js) và nút Quay lại của máy đều đóng khung. Máy tính: mở thẻ mới như cũ.
+const laDienThoai = () => matchMedia("(pointer: coarse)").matches;
+function moTroChoi(url){
+  if (!laDienThoai()) { window.open(url, "_blank"); return; }
+  dongTroChoi(true);
+  const k = document.createElement("div"); k.id = "tcKhung";
+  k.style.cssText = "position:fixed;inset:0;z-index:9999;background:#06282c";
+  const f = document.createElement("iframe"); f.src = url; f.title = "Trò chơi"; f.allow = "fullscreen; camera; microphone; autoplay; clipboard-write";
+  f.setAttribute("allowfullscreen", ""); f.style.cssText = "border:0;width:100%;height:100%;display:block";
+  k.appendChild(f); document.body.appendChild(k); document.documentElement.style.overflow = "hidden";
+  try { history.pushState({ tcKhung: 1 }, ""); } catch (e) {}
+}
+function dongTroChoi(khongLui){
+  const k = document.getElementById("tcKhung"); if (!k) return;
+  k.remove(); document.documentElement.style.overflow = "";
+  if (!khongLui && history.state && history.state.tcKhung) history.back();
+}
+window.cssDongTroChoi = () => dongTroChoi();
+window.addEventListener("popstate", () => { if (document.getElementById("tcKhung")) dongTroChoi(true); });
 let tcHT = null;   // bộ câu đang chọn (giữ khi vẽ lại thẻ)
 MAN.gvTroChoi = () => {
   const c = tcHT || (tcHT = docTC()), cds = [...new Set(D.bai.map(b => b.cd))], chon = new Set(c.bai);
@@ -13930,9 +13950,10 @@ MAN.gvTroChoi = () => {
   <p class="mo nho-chu">Trò chơi mở ở thẻ mới của trình duyệt. Danh sách lớp lấy từ Sổ điểm Google (hoặc nạp Excel trong Cài đặt của từng trò chơi).</p>
   <div class="the"><b>📷 Thẻ quét đáp án</b> <span class="chip">Leo đỉnh tri thức · Cả lớp, cô chấm</span>
     <p class="mo nho-chu" style="margin:6px 0">In một bộ thẻ dùng cho mọi lớp: thẻ số mấy là của học sinh số thứ tự mấy. Ở lớp, máy chiếu mở Leo đỉnh tri thức, bấm <b>📷 Nhận đáp án từ thẻ quét</b>; cô mở trang quét trên điện thoại, học sinh giơ thẻ, cô lia camera là máy chiếu tự chấm. Máy chiếu và điện thoại đều cần nối Sổ điểm (mục 📒 bên dưới).</p>
-    <div class="hang" style="gap:6px"><a class="nut nho" href="tro-choi/quet-the/" target="_blank" rel="noopener" style="text-decoration:none">📱 Mở trang quét (trên điện thoại)</a><a class="nut nho phu" href="tro-choi/quet-the/in-the.html" target="_blank" rel="noopener" style="text-decoration:none">🖨️ In bộ thẻ</a></div>
+    <div class="hang" style="gap:6px"><a class="nut nho" href="tro-choi/quet-the/" target="_blank" rel="noopener" style="text-decoration:none" data-tcurl>📱 Mở trang quét (trên điện thoại)</a><a class="nut nho phu" href="tro-choi/quet-the/in-the.html" target="_blank" rel="noopener" style="text-decoration:none">🖨️ In bộ thẻ</a></div>
   </div>` + theSoDiem();
   ganSoDiem();
+  app.querySelectorAll("[data-tcurl]").forEach(n => n.onclick = e => { if (!laDienThoai()) return; e.preventDefault(); moTroChoi(n.getAttribute("href")); });
   const ve = (laiDe) => { if (laiDe) c.de = null; ghiTC(c); const mo = $("#tcChon") && $("#tcChon").open; MAN.gvTroChoi(); if (mo && $("#tcChon")) $("#tcChon").open = true; };
   app.querySelectorAll("[data-tcb]").forEach(n => n.onchange = () => { const id = +n.dataset.tcb; c.bai = n.checked ? [...c.bai, id].sort((x, y) => x - y) : c.bai.filter(x => x !== id); ve(true); });
   $("#tcBo").onclick = () => { c.bai = []; ve(true); };
@@ -13950,7 +13971,7 @@ MAN.gvTroChoi = () => {
       try { localStorage.setItem("css-trochoi-nap", JSON.stringify({ game: g.ma, text, so, don: g.kieu === "cap" ? "cặp" : "câu hỏi", nguon: tenBai, ts: Date.now() })); } catch (e) {}
     }
     // điện thoại, máy tính bảng: mở ngay trong trang (nút ‹ Trò chơi đưa về); máy tính: mở thẻ mới
-    if (matchMedia("(pointer: coarse)").matches) location.href = "tro-choi/" + g.ma + "/"; else window.open("tro-choi/" + g.ma + "/", "_blank");
+    moTroChoi("tro-choi/" + g.ma + "/");
   });
 };
 
