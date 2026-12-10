@@ -70,6 +70,14 @@ aside{display:flex;flex-direction:column;gap:14px}
 .worth b{font:800 34px/1 "Baloo 2",sans-serif;color:var(--sun)}
 .teams{display:grid;gap:10px}
 .team{border-radius:14px;padding:10px 12px;color:var(--cink);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+.subs{display:grid;gap:8px;margin-top:10px}
+.srow{border-radius:12px;padding:8px 10px;display:grid;gap:6px}
+.srow .sh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.srow .sh b{font:800 19px/1.2 "Baloo 2",sans-serif}.srow .st{font-size:13px}
+.srow .sl,.srow .res,.srow .bon{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.srow .sl input{flex:1 1 200px}.srow .sl button{background:var(--cink);color:var(--card)}
+.srow .bon{flex:1}.srow .bon input[type=number]{width:96px!important;flex:none}.srow .bon input[type=text]{flex:1 1 180px}
+.mark{min-width:90px}.mark.ok{background:#1f8a3c;color:#fff}.mark.no{background:#c8371e;color:#fff}.mark.late{background:#6b604b;color:#fff}
 .team .mb{grid-column:1/-1;font-size:13px;line-height:1.35;opacity:.85}
 .team .nm{font:800 20px/1.15 "Baloo 2",sans-serif;overflow-wrap:anywhere}
 .team .sc{font:800 32px/1 "Baloo 2",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
@@ -811,7 +819,7 @@ QuayHS.ANH.ca=["data:image/webp;base64,UklGRp48AABXRUJQVlA4WAoAAAAQAAAA2QAAnwAAQ
       <button class="mint" id="bTime">Bắt đầu giờ</button>
       <button class="sun" id="bHint">Xem gợi ý</button>
       <button class="sun" id="bLetter">Mở 1 chữ</button>
-      <button class="ghost" id="bCheck">Nhập câu trả lời</button>
+      <button class="ghost" id="bCheck">Nhập đáp án các đội</button>
       <button class="pink" id="bReveal">Công bố đáp án</button>
       <button class="ghost" id="bNext" aria-label="Câu sau">Câu sau ▶</button>
     </div>
@@ -1266,7 +1274,7 @@ const srcOf=r=>(SAMPLES.find(x=>x.id===r.id)||{}).src||IMG[r.id]||r.src||'';
 
 /* ---------- state ---------- */
 let S;
-const fresh=()=>({rounds:SAMPLES.map(({id,ans,hint})=>({id,ans,hint})),teams:['Đội Mặt Trời','Đội Ngôi Sao','Đội Cầu Vồng','Đội Đám Mây'],members:{},classes:{},cls:'',k:4,scores:{},idx:0,done:{},open:{},hintOn:{},shown:{},secs:30,pts:10,pen:2,sound:true,sample:true});
+const fresh=()=>({rounds:SAMPLES.map(({id,ans,hint})=>({id,ans,hint})),teams:['Đội Mặt Trời','Đội Ngôi Sao','Đội Cầu Vồng','Đội Đám Mây'],members:{},classes:{},cls:'',k:4,scores:{},subs:{},bonus:[],idx:0,done:{},open:{},hintOn:{},shown:{},secs:30,pts:10,pen:2,sound:true,sample:true});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}
 const R=()=>S.rounds[S.idx]||null;
 const letters=s=>[...String(s).normalize('NFC').toUpperCase()];
@@ -1282,9 +1290,9 @@ const sOk=()=>beep([[660,.12],[880,.12],[1320,.22]]),sNo=()=>beep([[220,.18,'saw
 let left=0,timer=null;
 function setDial(){const total=S.secs||1,p=Math.max(0,left/total*100);$('#sec').textContent=left;const a=$('#arc');a.setAttribute('stroke-dasharray',p+' 100');a.setAttribute('stroke',left<=5?'#ff7a59':left<=S.secs/2?'#ffc83d':'#7bd88f');$('#dial').classList.toggle('warn',!!timer&&left<=5&&left>0)}
 function stopT(){clearInterval(timer);timer=null;$('#bTime').textContent=left>0?'Chạy tiếp giờ':'Bắt đầu lại giờ';setDial()}
-function startT(){const r=R();if(!r)return;if(left<=0)left=S.secs;if(!S.shown[r.id]){S.shown[r.id]=true;render()}if(DongHo.on())return;clearInterval(timer);
+function startT(){const r=R();if(!r)return;if(left<=0)left=S.secs;if(!S.shown[r.id]){S.shown[r.id]=true;render()}if(DongHo.on())return;S.ticked=true;clearInterval(timer);
   timer=setInterval(()=>{left--;if(left<=5&&left>0)sTick();if(left<=0){left=0;stopT();sEnd();flash('Hết giờ!')}setDial()},1000);$('#bTime').textContent='Tạm dừng';setDial()}
-function resetT(){clearInterval(timer);timer=null;left=S.secs;$('#bTime').textContent='Bắt đầu giờ';setDial()}
+function resetT(){clearInterval(timer);timer=null;if(S)S.ticked=false;left=S.secs;$('#bTime').textContent='Bắt đầu giờ';setDial()}
 function flash(t){const c=$('#hintline');c.textContent=t;c.style.color='var(--coral)';setTimeout(()=>{c.style.color='';renderHint()},1800)}
 
 /* ---------- render ---------- */
@@ -1303,7 +1311,7 @@ function render(){
   renderHint();
   $('#worth').textContent=solved?'✓':worth(r);
   $('#worthNote').textContent=!r?'':solved?(solved==='-'?'Không đội nào đoán được câu này.':`${solved} đã giành câu này.`):`Mỗi chữ được mở trừ ${S.pen} điểm. Đã mở ${op.length} chữ.`;
-  $('#teams').innerHTML=S.teams.map((t,i)=>`<div class="team t${i%8}"><div class="nm">${esc(t)}</div><div class="sc">${S.scores[t]||0}</div>${S.members&&S.members[t]?.length?`<div class="mb">${esc(S.members[t].join(', '))}</div>`:''}<div class="bt"><button class="win" data-w="${i}" ${solved||!r?'disabled':''}>Trả lời đúng</button><button data-a="${i}" data-d="-1" aria-label="Trừ 1 điểm ${esc(t)}">−1</button><button data-a="${i}" data-d="1" aria-label="Cộng 1 điểm ${esc(t)}">+1</button></div></div>`).join('');
+  $('#teams').innerHTML=S.teams.map((t,i)=>`<div class="team t${i%8}"><div class="nm">${esc(t)}</div><div class="sc">${S.scores[t]||0}</div>${S.members&&S.members[t]?.length?`<div class="mb">${esc(S.members[t].join(', '))}</div>`:''}${(()=>{const b=(S.bonus||[]).filter(x=>x.t===t);return b.length?`<div class="mb">Thưởng: ${b.map(x=>`${x.p>0?'+':''}${x.p} (${esc(x.why)})`).join(', ')}</div>`:''})()}<div class="bt"><button class="win" data-w="${i}" ${solved||!r?'disabled':''}>Trả lời đúng</button><button data-a="${i}" data-d="-1" aria-label="Trừ 1 điểm ${esc(t)}">−1</button><button data-a="${i}" data-d="1" aria-label="Cộng 1 điểm ${esc(t)}">+1</button></div></div>`).join('');
   const ck=Object.keys(S.classes||{});$('#clsBar').hidden=!ck.length;$('#clsSel').innerHTML=(S.cls?'':'<option value="">Chọn lớp…</option>')+ck.map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('');
   ['#bHint','#bLetter','#bReveal','#bCheck','#bTime'].forEach(s=>$(s).disabled=!r||!!solved);
   $('#bHint').disabled=!r||!r.hint||!!S.hintOn[r.id]||!!solved;
@@ -1334,15 +1342,38 @@ function award(i){const r=R();if(!r||S.done[r.id])return;const t=S.teams[i],p=wo
 function openLetter(){const r=R();if(!r)return;const L=letters(r.ans.trim().split(/\s+/).join(''));const op=S.open[r.id]||[];const c=L.map((ch,i)=>i).filter(i=>isL(L[i])&&!op.includes(i));if(!c.length)return;
   op.push(c[Math.floor(Math.random()*c.length)]);S.open[r.id]=op;sOk();render()}
 function reveal(){const r=R();if(!r)return;S.done[r.id]='-';S.shown[r.id]=true;clearInterval(timer);timer=null;sNo();render();setDial()}
-function check(){const r=R();if(!r)return;let pick=-1;
-  openDlg(`<h2>Nhập câu trả lời</h2><p class="small">Chọn đội trả lời, gõ câu trả lời. Không cần gõ dấu.</p><div class="pick">${S.teams.map((t,i)=>`<button class="t${i%8}" data-p="${i}" aria-pressed="false">${esc(t)}</button>`).join('')}</div><label for="ga">Câu trả lời</label><input type="text" id="ga" autocomplete="off"><p class="msg" id="m"></p><div class="acts"><button id="x">Đóng</button><button class="go" id="ok">Kiểm tra</button></div>`);
-  const m=dlg.querySelector('#m'),inp=dlg.querySelector('#ga');
-  dlg.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pick=+b.dataset.p;dlg.querySelectorAll('[data-p]').forEach(o=>o.setAttribute('aria-pressed',o===b));inp.focus()});
-  const strip=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const run=()=>{if(!inp.value.trim())return;if(strip(inp.value)===strip(r.ans)){if(pick<0){S.done[r.id]='-';S.shown[r.id]=true;clearInterval(timer);timer=null;sWin();closeDlg();render();setDial();return}closeDlg();award(pick)}else{sNo();m.className='msg no';m.textContent='Chưa đúng rồi!';inp.select()}};
-  dlg.querySelector('#ok').onclick=run;inp.addEventListener('keydown',e=>{if(e.key==='Enter')run()});dlg.querySelector('#x').onclick=closeDlg}
+const strip=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
+const roundLate=()=>!DongHo.on()&&S.secs>0&&left<=0&&!timer&&!!S.ticked;
+function check(){const r=R();if(!r||S.done[r.id])return;S.subs=S.subs||{};const sub=S.subs[r.id]=S.subs[r.id]||{};let checked=false;
+  const order=()=>Object.entries(sub).sort((a,b)=>a[1].at-b[1].at).map(x=>x[0]);
+  const fmt=x=>x.late?'Nộp muộn':(x.left!=null?`Nộp lúc còn ${x.left} giây`:'Đã nộp');
+  openDlg(`<h2>Đáp án các đội</h2><p class="small">Đội nào xong thì cô gõ đáp án vào ô của đội và bấm Nộp (hoặc Enter): app ghi lại thứ tự và thời điểm nộp. Hết giờ mới nộp là nộp muộn, không được điểm. Khi các đội đã nộp, bấm Kiểm tra.</p>
+  <div class="subs">${S.teams.map((t,i)=>`<div class="srow t${i%8}" data-t="${i}"><div class="sh"><b>${esc(t)}</b><span class="st" data-st></span></div><div class="sl"><input type="text" data-a autocomplete="off" placeholder="Đáp án của đội" aria-label="Đáp án ${esc(t)}"><button data-sub>Nộp</button></div><div class="res" data-res hidden><button class="mark" data-mk></button><span class="bon"><input type="number" data-bp min="-100" max="1000" placeholder="+ điểm" aria-label="Điểm thưởng ${esc(t)}"><input type="text" data-bw placeholder="Lí do cộng thêm (ví dụ: nộp nhanh nhất)" aria-label="Lí do ${esc(t)}"></span></div></div>`).join('')}</div>
+  <p class="msg" id="m"></p><div class="acts"><button id="x">Đóng</button><button id="ck" class="go">Kiểm tra</button></div>`);
+  const rows=[...dlg.querySelectorAll('.srow')],m=dlg.querySelector('#m');
+  const paint=()=>{const ord=order();rows.forEach(el=>{const t=S.teams[+el.dataset.t],x=sub[t],st=el.querySelector('[data-st]');
+    if(x){el.querySelector('[data-a]').value=x.a;st.textContent=`Thứ ${ord.indexOf(t)+1} · ${fmt(x)}`;el.querySelector('[data-sub]').textContent='Sửa'}else st.textContent='Chưa nộp';
+    const res=el.querySelector('[data-res]');res.hidden=!checked||!x;if(checked&&x){const mk=el.querySelector('[data-mk]');mk.textContent=x.late?'Muộn':x.ok?'✓ Đúng':'✗ Sai';mk.className='mark '+(x.late?'late':x.ok?'ok':'no');mk.disabled=!!x.late;mk.title='Bấm để đổi Đúng / Sai';
+      const on=x.ok&&!x.late;el.querySelector('.bon').hidden=!on}})};
+  const submit=el=>{const t=S.teams[+el.dataset.t],v=el.querySelector('[data-a]').value.trim();if(!v)return;const old=sub[t];
+    sub[t]=old?{...old,a:v}:{a:v,at:Date.now(),left:(!DongHo.on()&&S.ticked)?left:null,late:roundLate()};if(checked)sub[t].ok=strip(v)===strip(r.ans);save();sTick();paint();
+    const nx=rows[rows.indexOf(el)+1];if(nx&&!old)nx.querySelector('[data-a]').focus()};
+  rows.forEach(el=>{el.querySelector('[data-sub]').onclick=()=>submit(el);el.querySelector('[data-a]').addEventListener('keydown',e=>{if(e.key==='Enter')submit(el)});
+    el.querySelector('[data-mk]').onclick=()=>{const x=sub[S.teams[+el.dataset.t]];if(!x||x.late)return;x.ok=!x.ok;save();paint()}});
+  const ck=dlg.querySelector('#ck');
+  ck.onclick=()=>{if(!checked){if(!Object.keys(sub).length){m.className='msg no';m.textContent='Chưa có đội nào nộp đáp án.';return}
+      checked=true;for(const t in sub)sub[t].ok=strip(sub[t].a)===strip(r.ans);save();const any=Object.values(sub).some(x=>x.ok&&!x.late);any?sWin():sNo();
+      m.className='msg '+(any?'ok':'no');m.textContent=any?`Đáp án đúng: ${r.ans.toUpperCase()}. Cô nhập điểm thưởng và lí do (nếu có), rồi bấm Chấm điểm.`:`Chưa đội nào đúng đúng hạn. Đáp án: ${r.ans.toUpperCase()}. Cô có thể bấm vào ô Sai để đổi thành Đúng.`;
+      ck.textContent='Chấm điểm';paint();return}
+    const p=worth(r),out=[];
+    order().forEach(t=>{const x=sub[t];if(!x.ok||x.late)return;const el=rows[S.teams.indexOf(t)];if(!el)return;const bp=parseInt(el.querySelector('[data-bp]').value)||0,bw=el.querySelector('[data-bw]').value.trim();
+      S.scores[t]=(S.scores[t]||0)+p+bp;if(bp){S.bonus=S.bonus||[];S.bonus.push({t,p:bp,why:bw||'Điểm thưởng',q:S.idx+1})}out.push(`${esc(t)} +${p}`+(bp?` (thưởng ${bp>0?'+':''}${bp}${bw?': '+esc(bw):''})`:''))});
+    S.done[r.id]=out.length?order().find(t=>sub[t].ok&&!sub[t].late):'-';S.shown[r.id]=true;clearInterval(timer);timer=null;render();setDial();
+    dlg.innerHTML=`<h2>${out.length?'Kết quả câu '+(S.idx+1):'Không đội nào được điểm'}</h2><p class="big">${esc(r.ans.toUpperCase())}</p>${out.map(x=>`<p class="msg ok" style="text-align:center;margin:6px 0">${x}</p>`).join('')}<div class="acts"><button id="x2">Xem lại hình</button><button class="go" id="nx">${S.idx<S.rounds.length-1?'Câu tiếp theo':'Kết thúc trận'}</button></div>`;
+    dlg.querySelector('#x2').onclick=closeDlg;dlg.querySelector('#nx').onclick=()=>{closeDlg();S.idx<S.rounds.length-1?go(S.idx+1):summary()}};
+  dlg.querySelector('#x').onclick=closeDlg;paint();const f=rows.find(el=>!sub[S.teams[+el.dataset.t]]);(f||rows[0])?.querySelector('[data-a]').focus()}
 function summary(){const rows=S.teams.map((t,i)=>({t,i,p:S.scores[t]||0})).sort((a,b)=>b.p-a.p);const top=rows.slice(0,3),order=[top[1],top[0],top[2]].filter(Boolean),h={0:220,1:170,2:130};
-  sWin();openDlg(`<h2>Tổng kết</h2><div class="pod">${order.map(x=>{const rank=rows.indexOf(x);return `<div class="t${x.i%8}" style="height:${h[rank]}px"><b>${esc(x.t)}</b><span>${x.p}</span><small>Hạng ${rank+1}</small></div>`}).join('')}</div>${rows.length>3?`<p class="small" style="text-align:center">${rows.slice(3).map((x,k)=>`Hạng ${k+4}: ${esc(x.t)} (${x.p})`).join(' · ')}</p>`:''}${canBook()?`<p class="small" id="eg" style="text-align:center">${S.ended?'Trận này đã được cộng điểm tích luỹ.':'Bấm "Kết thúc trận" để cộng điểm tích luỹ cho từng học sinh lớp '+esc(S.cls)+'. Mỗi bạn nhận đúng số điểm cuối của đội mình.'}</p>`:''}<p class="small" style="text-align:center">Đã giải ${Object.keys(S.done).filter(k=>S.rounds.some(r=>r.id===k)).length}/${S.rounds.length} câu đố.</p><div class="acts">${canBook()&&!S.ended?'<button class="pink" id="eb">Kết thúc trận và cộng điểm tích luỹ</button>':''}<button class="go" id="x">Đóng</button></div>`);dlg.querySelector('#x').onclick=closeDlg;
+  sWin();openDlg(`<h2>Tổng kết</h2><div class="pod">${order.map(x=>{const rank=rows.indexOf(x);return `<div class="t${x.i%8}" style="height:${h[rank]}px"><b>${esc(x.t)}</b><span>${x.p}</span><small>Hạng ${rank+1}</small></div>`}).join('')}</div>${rows.length>3?`<p class="small" style="text-align:center">${rows.slice(3).map((x,k)=>`Hạng ${k+4}: ${esc(x.t)} (${x.p})`).join(' · ')}</p>`:''}${canBook()?`<p class="small" id="eg" style="text-align:center">${S.ended?'Trận này đã được cộng điểm tích luỹ.':'Bấm "Kết thúc trận" để cộng điểm tích luỹ cho từng học sinh lớp '+esc(S.cls)+'. Mỗi bạn nhận đúng số điểm cuối của đội mình.'}</p>`:''}${(S.bonus||[]).length?`<p class="small" style="text-align:center">Điểm thưởng: ${S.bonus.map(b=>`${esc(b.t)} ${b.p>0?'+':''}${b.p} (câu ${b.q}: ${esc(b.why)})`).join(' · ')}</p>`:''}<p class="small" style="text-align:center">Đã giải ${Object.keys(S.done).filter(k=>S.rounds.some(r=>r.id===k)).length}/${S.rounds.length} câu đố.</p><div class="acts">${canBook()&&!S.ended?'<button class="pink" id="eb">Kết thúc trận và cộng điểm tích luỹ</button>':''}<button class="go" id="x">Đóng</button></div>`);dlg.querySelector('#x').onclick=closeDlg;
   const eb=dlg.querySelector('#eb');if(eb)eb.onclick=async()=>{eb.disabled=true;const m=dlg.querySelector('#eg');m.textContent='Đang cộng điểm tích luỹ…';try{const r=await endGame();
     if(!r)m.textContent='Trận này đã được cộng điểm tích luỹ.';else if(r.none){m.textContent='Chưa có đội nào ghi điểm nên chưa có đội thắng.';eb.disabled=false;return}
     else m.textContent=`Đã cộng điểm tích luỹ cho ${r.ghi} học sinh.`+(r.khongThay&&r.khongThay.length?' Không tìm thấy trong danh sách gốc: '+r.khongThay.join(', ')+'.':'');eb.remove()}catch(e){m.textContent=so.explain(e);S.ended=false;save();eb.disabled=false}}}
@@ -1362,7 +1393,7 @@ async function readXlsx(f){const X=await loadX(),wb=X.read(await f.arrayBuffer()
 function split(names,k){const a=names.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}k=Math.max(2,Math.min(8,k));return Array.from({length:k},(_,t)=>`Đội ${t+1}: `+a.filter((_,i)=>i%k===t).join(', '))}
 const teamLines=c=>c.length<=8?c.slice():split(c,S.k);
 function parseTeams(txt){const teams=[],members={};txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const m=l.match(/^([^:]+):(.*)$/);const n=(m?m[1]:l).trim();if(!n||teams.includes(n))return;teams.push(n);if(m&&m[2].trim())members[n]=m[2].split(',').map(x=>x.trim()).filter(Boolean)});return{teams:teams.slice(0,8),members}}
-function useClass(c){if(!S.classes[c])return;S.cls=c;const p=parseTeams(teamLines(S.classes[c]).join('\n'));Object.assign(S,p,{ended:false,scores:{},done:{},open:{},hintOn:{},shown:{},idx:0});resetT();render()}
+function useClass(c){if(!S.classes[c])return;S.cls=c;const p=parseTeams(teamLines(S.classes[c]).join('\n'));Object.assign(S,p,{ended:false,scores:{},subs:{},bonus:[],done:{},open:{},hintOn:{},shown:{},idx:0});resetT();render()}
 const nameToAns=f=>f.replace(/\.[^.]+$/,'').replace(/[_\-]+/g,' ').replace(/^\s*\d+[\s.)]*/,'').trim().toUpperCase();
 function settings(tab=0){
   let D=S.rounds.map(r=>({...r,src:srcOf(r),orig:true}));let sample=S.sample;
@@ -1422,7 +1453,7 @@ function settings(tab=0){
     const keep=new Set(D.map(r=>r.id));for(const r of S.rounds)if(!keep.has(r.id)&&!r.id.startsWith('s'))await delImg(r.id);
     const keepScore=g('#sK').checked;
     Object.assign(S,{classes:C,cls:cur,k:K,members,rounds:D.map(({id,ans,hint})=>({id,ans:ans.trim(),hint:(hint||'').trim()})),teams,sample,secs:Math.max(5,Math.min(600,parseInt(g('#sS').value)||30)),pts:Math.max(1,parseInt(g('#sP').value)||10),pen:Math.max(0,parseInt(g('#sN').value)||0),idx:0});
-    if(!keepScore)Object.assign(S,{ended:false,scores:{},done:{},open:{},hintOn:{},shown:{}});
+    if(!keepScore)Object.assign(S,{ended:false,scores:{},subs:{},bonus:[],done:{},open:{},hintOn:{},shown:{}});
     closeDlg();resetT();render()};
 }
 
@@ -1443,7 +1474,7 @@ addEventListener('hashchange',fromHash);
 if(so){so.onStatus(st=>{$('#soBox').hidden=false;$('#soSt').textContent='Sổ điểm: '+st.message+(st.pending?` (còn ${st.pending} dòng chờ gửi)`:'');$('#soRe').hidden=!(st.pending>0&&st.state!=='saving')});$('#soRe').onclick=()=>so.flush()}
 $('#clsSel').onchange=e=>{const c=e.target.value,has=Object.values(S.scores).some(Boolean);if(!has)return useClass(c);
   openDlg(`<h2>Chuyển sang lớp ${esc(c)}?</h2><p>Điểm của ván đang chơi sẽ về 0 và các câu đố được che lại.</p><div class="acts"><button id="x">Không</button><button class="go" id="ok">Chuyển lớp</button></div>`,render);dlg.querySelector('#x').onclick=closeDlg;dlg.querySelector('#ok').onclick=()=>{onClose=null;closeDlg();useClass(c)}};
-$('#bReset').onclick=()=>{openDlg(`<h2>Chơi lại từ đầu?</h2><p>Điểm các đội về 0, mọi câu đố được che lại. Hình, đáp án và tên đội vẫn giữ nguyên.</p><div class="acts"><button id="x">Không</button><button class="go" id="ok">Chơi lại</button></div>`);dlg.querySelector('#x').onclick=closeDlg;dlg.querySelector('#ok').onclick=()=>{Object.assign(S,{ended:false,scores:{},done:{},open:{},hintOn:{},shown:{},idx:0});closeDlg();resetT();render()}};
+$('#bReset').onclick=()=>{openDlg(`<h2>Chơi lại từ đầu?</h2><p>Điểm các đội về 0, mọi câu đố được che lại. Hình, đáp án và tên đội vẫn giữ nguyên.</p><div class="acts"><button id="x">Không</button><button class="go" id="ok">Chơi lại</button></div>`);dlg.querySelector('#x').onclick=closeDlg;dlg.querySelector('#ok').onclick=()=>{Object.assign(S,{ended:false,scores:{},subs:{},bonus:[],done:{},open:{},hintOn:{},shown:{},idx:0});closeDlg();resetT();render()}};
 $('#bShow').onclick=()=>{document.body.classList.toggle('show');$('#bShow').textContent=document.body.classList.contains('show')?'Thoát trình chiếu':'Trình chiếu'};
 $('#bFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(_){}};
 $('#bSound').onclick=()=>{S.sound=!S.sound;render()};
