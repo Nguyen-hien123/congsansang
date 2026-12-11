@@ -1092,7 +1092,8 @@ MAN.gvTroChoi = () => {
       try { localStorage.setItem("css-trochoi-nap", JSON.stringify({ game: g.ma, text, so, don: g.kieu === "cap" ? "cặp" : "câu hỏi", nguon: tenBai, ts: Date.now() })); } catch (e) {}
     }
     // điện thoại, máy tính bảng: mở ngay trong trang (nút ‹ Trò chơi đưa về); máy tính: mở thẻ mới
-    moTroChoi("tro-choi/" + g.ma + "/");
+    const lop = lopTroChoi();   // chọn sẵn lớp đang dạy (lớp vừa điểm danh) trong trò chơi
+    moTroChoi("tro-choi/" + g.ma + "/" + (lop ? "#lop-" + foldTC(lop).replace(/[^a-z0-9]/g, "") : ""));
   });
 };
 
@@ -2922,7 +2923,7 @@ MAN.gv = (giu) => {
   if (!laCo) {
     return MAN.vao("gv");
   }
-  if (giu !== true) { lopBaiDay(); ptChon = { lop: "", bai: 0, tuChon: false }; ptThang = thangVN(); ptTheoLop(); }
+  if (giu !== true) { ptChon = { lop: lopBaiDay().lop, bai: 0, tuChon: false }; ptThang = thangVN(); ptTheoLop(); }
   app.innerHTML = dau("📊 Phân tích", "Câu sai nhiều nhất · tác động · ghép đội · AI cho cô") + `<div id="tkLop"></div>
   <div class="the"><b>Lớp phân tích</b> <select id="locLop" style="width:auto"><option value="">— Chọn lớp —</option>${Object.keys(kho.lop).filter(l => kho.lop[l].day).sort().map(l => `<option ${l === ptChon.lop ? "selected" : ""}>${esc(l)}</option>`).join("")}<option value="*" ${ptChon.lop === "*" ? "selected" : ""}>Tất cả lớp</option></select>
   <b style="margin-left:8px">Bài</b> <select id="locBai" style="width:auto;max-width:100%"><option value="">— Chọn bài —</option>${D.bai.map(b => `<option value="${b.id}" ${b.id === ptChon.bai ? "selected" : ""}>Bài ${b.id}. ${esc(b.ten)}</option>`).join("")}</select>
@@ -3486,7 +3487,20 @@ function theTaiLieu(){
 // Lưu bằng tro-choi/diem-danh.js (máy này + trang "Điểm danh" của Sổ điểm). Trong ngày, em vắng P và cúp không tham gia
 // trò chơi, quay chọn, chia đội / nhóm, cộng điểm; em trễ vẫn có mặt. Cũng ghi vào kho.vang (mã HS = STT) để 👀 Theo dõi,
 // Mảnh ghép – Bể cá, trừ điểm dùng chung. Giao việc vẫn gửi cả lớp.
-const DD = () => window.CSSDiemDanh, LS_DD_TRANG = "css-diemdanh-trang", LS_DD_CHON = "css-diemdanh-chon";
+const DD = () => window.CSSDiemDanh, LS_DD_TRANG = "css-diemdanh-trang", LS_DD_CHON = "css-diemdanh-chon", LS_LOP_MD = "css-lop-mac-dinh";
+// Lưu điểm danh xong: lớp vừa điểm danh thành lớp đang dạy (📍), mọi thẻ của cô chọn sẵn lớp này, nhớ qua lần tải lại.
+// Cô tự chọn lớp khác ở thẻ nào thì dùng lớp đó, đến lần điểm danh sau lại về lớp vừa điểm danh.
+function datLopMacDinh(lop){
+  try { localStorage.setItem(LS_LOP_MD, lop); } catch (e) {}
+  const lk = ddLopKho(lop); if (!lk) return;
+  kho.lop[lk].day = true; lopBaiDay(); kho.dangDay.lop = lk; ghiKho(); capNhatDH();
+}
+// tên lớp để mở trò chơi (#lop-…): đúng tên trang trên Sổ điểm khi lớp đang dạy là lớp vừa điểm danh
+function lopTroChoi(){
+  const d = lopBaiDay().lop; let md = "";
+  try { md = localStorage.getItem(LS_LOP_MD) || ""; } catch (e) {}
+  return md && DD() && ddLopKho(md) === d ? md : d;
+}
 let ddDs = null, ddTT = {}, ddLuuRoi = true;
 function ddTrangCache(){ try { return JSON.parse(localStorage.getItem(LS_DD_TRANG) || "[]"); } catch (e) { return []; } }
 function ddLopKho(lop){ const f = DD().foldLop; return Object.keys(kho.lop).find(l => f(l) === f(lop)) || ""; }
@@ -3527,7 +3541,7 @@ function ddVe(){
 }
 function ddLuu(){
   const lop = $("#ddLop").value; if (!lop || !ddDs) return;
-  const e = DD().luu(lop, ddTT, ddDs.length); ddLuuRoi = true;
+  const e = DD().luu(lop, ddTT, ddDs.length); ddLuuRoi = true; datLopMacDinh(lop);
   // mã HS = HS + số thứ tự trong danh sách → điểm danh vắng của 👀 Theo dõi, Mảnh ghép – Bể cá
   const lk = ddLopKho(lop);
   if (lk) { const v = kho.vang = kho.vang || {}, ds = ddDs.map((t, i) => ["P", "C"].includes(ddTT[t]) ? maSo(i + 1) : "").filter(Boolean); if (ds.length) v[lk + "|" + homNay()] = ds; else delete v[lk + "|" + homNay()]; ghiKho(); }
@@ -3583,7 +3597,7 @@ MAN.gvLop = () => {
   if (laQL()) { app.innerHTML = lopCuaQL(); return ganLopQL(); }
   const ls = Object.keys(kho.lop).sort();
   app.innerHTML = dau("🏫 Lớp của tôi", "Điểm danh · chọn lớp đang dạy · sĩ số · quân bài của từng em") + theDiemDanh() + theTaiLieu() + (!gvThu && hanChung ? `<div class="the nho-chu">📅 Học sinh mọi lớp dùng app đến hết ngày <b>${ngayHan(hanChung)}</b> (hạn chung, sửa trong <b>nguon/lien_ket.json</b>). Gia hạn hoặc khoá riêng một lớp: Google Sheet → menu <b>Cổng sẵn sàng</b> → <b>➕ Cấp / gia hạn quyền cho lớp học sinh</b>.</div>` : "") + (gvThu ? `<div class="the" style="border:2px solid #7c3aed;background:#f5f3ff"><b>🧪 Hướng dẫn nhanh cho thầy cô dùng thử</b><ol class="nho-chu" style="margin:6px 0 0 18px;padding:0"><li>Nhập <b>sĩ số</b> lớp ${gvThu.lop.map(esc).join(", ")} bên dưới → bấm <b>🔑 Mật khẩu học sinh</b> → in phiếu, phát cho người học (mỗi người một mã HS01, HS02…).</li><li>Người học mở app → <b>Em là học sinh</b> → nhập lớp, mã, mật khẩu trên phiếu.</li><li>Vào <b>📣 Giao việc</b> chọn bài, hạn → tin giao việc có sẵn mã PIN của bài.</li><li>Vào <b>👀 Theo dõi</b>, <b>📊 Phân tích</b> xem kết quả tự về; bấm quân bài để nhắc riêng.</li></ol></div>` : "") + `
-  <div class="the td"><b>🎒 Trải nghiệm như học sinh (chế độ thử)</b><p class="mo nho-chu">Cô làm đủ 4 bước, cổng, thách đấu, sổ câu sai, Hỏi AI, phản tư như một em. Mọi bài mở sẵn; kết quả chỉ lưu trên máy cô, <b>không</b> gửi về Google Sheet, không lên bảng xếp hạng.</p><div class="hang"><select id="thuLop" style="width:auto">${(ls.length ? ls : ["10A1"]).map(l => `<option>${esc(l)}</option>`).join("")}</select><button class="nut cam" id="vaoThu">🎒 Vào thử</button></div></div>
+  <div class="the td"><b>🎒 Trải nghiệm như học sinh (chế độ thử)</b><p class="mo nho-chu">Cô làm đủ 4 bước, cổng, thách đấu, sổ câu sai, Hỏi AI, phản tư như một em. Mọi bài mở sẵn; kết quả chỉ lưu trên máy cô, <b>không</b> gửi về Google Sheet, không lên bảng xếp hạng.</p><div class="hang"><select id="thuLop" style="width:auto">${(ls.length ? ls : ["10A1"]).map(l => `<option ${l === lopBaiDay().lop ? "selected" : ""}>${esc(l)}</option>`).join("")}</select><button class="nut cam" id="vaoThu">🎒 Vào thử</button></div></div>
   ${theCongTac()}<div class="the"><b>Thêm lớp</b><div class="hang" style="margin-top:8px"><input type="text" id="tLop" placeholder="VD 10A3" style="width:110px" maxlength="8"><input type="number" id="tSiSo" placeholder="Sĩ số" style="width:100px" min="1" max="60"><button class="nut nho" id="themLop">Thêm</button></div>
   <p class="mo nho-chu">Mã học sinh = HS + số thứ tự trong danh sách lớp của cô (em số 7 → HS07). App tự gán mỗi em một quân bài tây: HS01 = A♠ … HS13 = K♠, HS14 = A♥ … HS52 = K♣. Không cần đưa họ tên lên app.</p></div>
   ${ls.length ? ls.map(l => { const x = kho.lop[l], nop = dsKho(l).length; return `<div class="the"><div class="hang" style="justify-content:space-between"><label class="hang" style="gap:8px;font-weight:800;font-size:18px"><input type="checkbox" data-day="${esc(l)}" ${x.day ? "checked" : ""} style="width:22px;height:22px"> ${esc(l)}</label>
@@ -3620,7 +3634,7 @@ function theNhinBang(){
   const ls = Object.keys(kho.lop).filter(l => kho.lop[l].day).sort(), dang = Object.keys(kho.bang || {}).filter(l => kho.bang[l].bat);
   if (!D.guiVe || !ls.length) return "";
   return `<div class="the" style="border:2px solid #0e7490;background:#ecfeff"><b>📺 Nhìn lên bảng</b><p class="mo nho-chu" style="margin:4px 0">Máy học sinh đang mở app sẽ hiện màn che “Em nhìn lên bảng” sau vài giây (cần mạng). Không khoá được máy; em nào rời app lúc này, app ghi lại.</p>
-  <div class="hang"><select id="nbLop" style="width:auto">${ls.map(l => `<option ${dang.includes(l) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select><input type="text" id="nbNd" maxlength="400" placeholder="Lời nhắn hiện trên máy HS (không bắt buộc), VD: Cả lớp nhìn lên màn chiếu, cô chữa câu 3" style="flex:1;min-width:200px"></div>
+  <div class="hang"><select id="nbLop" style="width:auto">${ls.map(l => `<option ${(dang.length ? dang.includes(l) : l === lopBaiDay().lop) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select><input type="text" id="nbNd" maxlength="400" placeholder="Lời nhắn hiện trên máy HS (không bắt buộc), VD: Cả lớp nhìn lên màn chiếu, cô chữa câu 3" style="flex:1;min-width:200px"></div>
   <div class="hang" style="margin-top:8px"><button type="button" class="nut" id="nbBat">📺 Bật nhìn lên bảng</button><button type="button" class="nut phu" id="nbTat">▶ Cho làm tiếp</button></div>
   <div id="nbTT" class="nho-chu" style="margin-top:6px">${dang.length ? `🔴 Đang bật cho lớp <b>${dang.map(esc).join(", ")}</b>` : "⚪ Đang tắt"}</div></div>`;
 }
@@ -3679,11 +3693,11 @@ function ganGiaoTC(){
   };
 }
 MAN.gvViec = () => {
-  const ls = Object.keys(kho.lop).filter(l => kho.lop[l].day).sort(), pin = layPin();
+  const ls = Object.keys(kho.lop).filter(l => kho.lop[l].day).sort(), pin = layPin(), lopMD = lopBaiDay().lop;
   const mac = new Date(Date.now() + 86400000); mac.setHours(21, 0, 0, 0);
   const iso = new Date(mac.getTime() - mac.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   app.innerHTML = dau("📣 Giao việc", "Chọn lớp, bài, hạn hoàn thành Cổng sẵn sàng") + theNhinBang() + `
-  <div class="the">${ls.length ? `<div class="hang" style="justify-content:space-between"><b>Lớp</b><span class="hang" style="gap:6px"><button class="nut phu nho" id="boChon">☐ Bỏ chọn tất cả</button><button class="nut phu nho" id="chonHet">☑ Chọn tất cả</button></span></div><div class="hang" style="margin:6px 0 10px">${ls.map(l => `<label class="chip" style="padding:8px 12px;font-size:15px"><input type="checkbox" data-gl="${esc(l)}" checked> ${esc(l)}</label>`).join("")}</div><p class="mo nho-chu" id="demLop" style="margin:-4px 0 8px"></p>` : '<div class="loi">Cô thêm lớp ở mục 🏫 Lớp trước nhé.</div>'}
+  <div class="the">${ls.length ? `<div class="hang" style="justify-content:space-between"><b>Lớp</b><span class="hang" style="gap:6px"><button class="nut phu nho" id="boChon">☐ Bỏ chọn tất cả</button><button class="nut phu nho" id="chonHet">☑ Chọn tất cả</button></span></div><div class="hang" style="margin:6px 0 10px">${ls.map(l => `<label class="chip" style="padding:8px 12px;font-size:15px"><input type="checkbox" data-gl="${esc(l)}" ${!lopMD || l === lopMD ? "checked" : ""}> ${esc(l)}</label>`).join("")}</div><p class="mo nho-chu" id="demLop" style="margin:-4px 0 8px"></p>` : '<div class="loi">Cô thêm lớp ở mục 🏫 Lớp trước nhé.</div>'}
   <label class="nh" for="gBai">Bài</label><select id="gBai"><option value="">— Chọn bài cần giao —</option>${D.bai.map(b => `<option value="${b.id}">Bài ${b.id}. ${esc(b.ten)}</option>`).join("")}</select>
   <label class="nh" for="gHan">Hạn hoàn thành</label><input type="datetime-local" id="gHan" value="${iso}">
   <label class="nh" for="gNote">Lời dặn thêm (không bắt buộc)</label><input type="text" id="gNote" maxlength="120" placeholder="VD: làm xong nhớ phản tư rồi nộp QR cho cô">
@@ -3979,7 +3993,7 @@ MAN.lapTrinh = ({ id, nv }) => {
 function veLTGV(){
   const v = $("#ltGV"); if (!v || !D.lapTrinh || !coBat("lt")) { if (v) v.innerHTML = ""; return; }
   const baiCo = Object.keys(D.lapTrinh).map(Number), ls = Object.keys(kho.lop).filter(l => kho.lop[l].day).sort();
-  v.innerHTML = `<div class="the"><b>💻 Bài lập trình</b><div class="hang" style="margin-top:8px"><select id="ltLop" style="width:auto"><option value="">— Chọn lớp —</option>${ls.map(l => `<option>${esc(l)}</option>`).join("")}</select><select id="ltBai" style="width:auto">${baiCo.map(i => `<option value="${i}">Bài ${i}</option>`).join("")}</select><button type="button" class="nut nho" id="ltXem">Xem bài đã nộp</button></div><div id="ltBang"></div></div>`;
+  v.innerHTML = `<div class="the"><b>💻 Bài lập trình</b><div class="hang" style="margin-top:8px"><select id="ltLop" style="width:auto"><option value="">— Chọn lớp —</option>${ls.map(l => `<option ${l === lopBaiDay().lop ? "selected" : ""}>${esc(l)}</option>`).join("")}</select><select id="ltBai" style="width:auto">${baiCo.map(i => `<option value="${i}">Bài ${i}</option>`).join("")}</select><button type="button" class="nut nho" id="ltXem">Xem bài đã nộp</button></div><div id="ltBang"></div></div>`;
   $("#ltXem").onclick = () => {
     const lop = $("#ltLop").value, bai = +$("#ltBai").value, w = $("#ltBang"), nv = D.lapTrinh[bai]; if (!lop) return bao("Cô chọn lớp trước nhé");
     w.innerHTML = '<p class="mo">Đang lấy từ Google Sheet…</p>';
@@ -4216,7 +4230,7 @@ MAN.gvThu = () => {
   const lsThu = Object.keys(kho.lop).filter(l => kho.lop[l].day).sort(), baiMoi = baiDaGiao("");
   app.innerHTML = dau("📥 Thu bài", "Đặt giờ thu · chụp / chọn ảnh QR, hoặc dán mã học sinh gửi") + `
   <div class="the"><b>⏰ Đặt giờ thu bài</b>
-  <div class="hang" style="margin-top:8px"><select id="thuLop" style="width:auto"><option value="">— Chọn lớp —</option>${lsThu.map(l => `<option>${esc(l)}</option>`).join("")}</select><select id="thuBai" style="width:auto;max-width:100%"><option value="">— Chọn bài —</option>${D.bai.map(b => `<option value="${b.id}" ${b.id === baiMoi ? "selected" : ""}>Bài ${b.id}. ${esc(b.ten)}</option>`).join("")}</select><input type="time" id="thuGio" style="width:auto"><button class="nut nho" id="thuDat">Đặt giờ</button><button class="nut phu nho" id="thuNgay">Thu ngay</button></div>
+  <div class="hang" style="margin-top:8px"><select id="thuLop" style="width:auto"><option value="">— Chọn lớp —</option>${lsThu.map(l => `<option ${l === lopBaiDay().lop ? "selected" : ""}>${esc(l)}</option>`).join("")}</select><select id="thuBai" style="width:auto;max-width:100%"><option value="">— Chọn bài —</option>${D.bai.map(b => `<option value="${b.id}" ${b.id === baiMoi ? "selected" : ""}>Bài ${b.id}. ${esc(b.ten)}</option>`).join("")}</select><input type="time" id="thuGio" style="width:auto"><button class="nut nho" id="thuDat">Đặt giờ</button><button class="nut phu nho" id="thuNgay">Thu ngay</button></div>
   <p class="mo nho-chu">Đến giờ, app thống kê những gì các em làm <b>trước giờ thu</b>. Các em vẫn mở được app, phần làm sau giờ không được tính.</p></div>
   <div id="thuDS"></div><div id="ltGV"></div>
   <div class="the"><b>📷 Ảnh mã QR</b><p class="mo nho-chu">Chụp màn hình mục “🏅 Minh chứng” trên điện thoại học sinh, hoặc lưu các ảnh QR các em gửi qua Zalo rồi chọn <b>nhiều ảnh một lúc</b>.</p>
