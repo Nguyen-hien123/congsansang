@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>/* Tương thích máy cũ (iPhone iOS 12+, Android WebView cũ): hàm phụ cho ?? và ?. + vài hàm mới */function _nn(a,f){return a!=null?a:f()}function _oc(v,f){return v==null?void 0:f(v)}(function(){var at=function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return i<0||i>=this.length?void 0:this[i]};[Array.prototype,String.prototype].forEach(function(p){if(!p.at)Object.defineProperty(p,"at",{value:at,writable:true,configurable:true})});if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(e){o[e[0]]=e[1]});return o};if(typeof globalThis==="undefined")window.globalThis=window;if(!window.ResizeObserver)window.ResizeObserver=function(cb){var els=[],last=[];function chk(){var ch=[];els.forEach(function(e,i){var r=e.getBoundingClientRect();if(r.width!==last[i][0]||r.height!==last[i][1]){last[i]=[r.width,r.height];ch.push({target:e,contentRect:r})}});if(ch.length)cb(ch)}var t=setInterval(chk,400);addEventListener("resize",chk);this.observe=function(e){els.push(e);last.push([-1,-1]);setTimeout(chk,0)};this.unobserve=function(e){var i=els.indexOf(e);if(i>=0){els.splice(i,1);last.splice(i,1)}};this.disconnect=function(){els=[];last=[];clearInterval(t)}}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bài 21 - Câu lệnh lặp while</title>
 <style>
@@ -65,7 +66,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
 .expr{font-family:Consolas,monospace;font-size:clamp(20px,3.4vw,30px);font-weight:700;margin:8px 0 2px;overflow-wrap:anywhere}
 .expr .r{color:var(--blue)}
 .lst{font-family:Consolas,monospace;font-size:17px;background:var(--yel2);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
-.fig{position:relative;min-height:170px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:170px;margin-top:10px}.fig>svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .err{color:var(--bad);font-weight:600}
 .fb{border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:500}
 .fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}
@@ -537,7 +538,7 @@ $('#smAuto').onclick=()=>{if(auto){stopAuto();return}if(cur===steps.length-1)cur
   auto=setInterval(()=>go(1),[0,1600,1100,750,450,150][+$('#smSp').value])};
 $('#smSp').oninput=()=>{$('#smSpv').textContent=$('#smSp').value;if(auto){stopAuto();$('#smAuto').click()}};
 $('#smN').oninput=()=>{$('#smNv').textContent=$('#smN').value;stopAuto();build()};
-function pick(id,n){P=PROGS.find(p=>p.id===id)||P;const sl=$('#smN');sl.min=P.min;sl.max=P.max;sl.value=n??P.n;$('#smNv').textContent=sl.value;
+function pick(id,n){P=PROGS.find(p=>p.id===id)||P;const sl=$('#smN');sl.min=P.min;sl.max=P.max;sl.value=_nn(n,()=>(P.n));$('#smNv').textContent=sl.value;
   $('#smNl').textContent=P.nl;
   $('#smTask').style.borderColor=getComputedStyle(document.querySelector('.l'+P.lv)).backgroundColor;
   $('#smTask').innerHTML=`<span class="tag l${P.lv}">${LV[P.lv]}</span><span class="src">${P.lv?'SGK Tin học 10 KNTT · ':''}${esc(P.src)}</span><p>${esc(P.task)}</p>`;

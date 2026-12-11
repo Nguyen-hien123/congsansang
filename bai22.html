@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>/* Tương thích máy cũ (iPhone iOS 12+, Android WebView cũ): hàm phụ cho ?? và ?. + vài hàm mới */function _nn(a,f){return a!=null?a:f()}function _oc(v,f){return v==null?void 0:f(v)}(function(){var at=function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return i<0||i>=this.length?void 0:this[i]};[Array.prototype,String.prototype].forEach(function(p){if(!p.at)Object.defineProperty(p,"at",{value:at,writable:true,configurable:true})});if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(e){o[e[0]]=e[1]});return o};if(typeof globalThis==="undefined")window.globalThis=window;if(!window.ResizeObserver)window.ResizeObserver=function(cb){var els=[],last=[];function chk(){var ch=[];els.forEach(function(e,i){var r=e.getBoundingClientRect();if(r.width!==last[i][0]||r.height!==last[i][1]){last[i]=[r.width,r.height];ch.push({target:e,contentRect:r})}});if(ch.length)cb(ch)}var t=setInterval(chk,400);addEventListener("resize",chk);this.observe=function(e){els.push(e);last.push([-1,-1]);setTimeout(chk,0)};this.unobserve=function(e){var i=els.indexOf(e);if(i>=0){els.splice(i,1);last.splice(i,1)}};this.disconnect=function(){els=[];last=[];clearInterval(t)}}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bài 22 - Kiểu dữ liệu danh sách</title>
 <style>
@@ -65,7 +66,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
 .expr{font-family:Consolas,monospace;font-size:clamp(20px,3.4vw,30px);font-weight:700;margin:8px 0 2px;overflow-wrap:anywhere}
 .expr .r{color:var(--blue)}
 .lst{font-family:Consolas,monospace;font-size:17px;background:var(--yel2);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
-.fig{position:relative;min-height:170px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:170px;margin-top:10px}.fig>svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .err{color:var(--bad);font-weight:600}
 .fb{border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:500}
 .fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}
@@ -566,7 +567,7 @@ function render(){
   $('#vars').innerHTML=sc.map(([k,x])=>`<div class="var${k===s.ch?' chg':''}"><b>${esc(k)}</b><span>${esc(rp(x))}</span></div>`).join('')||'<span style="color:var(--mute)">(chưa có biến nào)</span>';
   const o=$('#out');o.textContent=s.out.replace(/\n$/,'')+(s.err?(s.out?'\n':'')+'IndexError: list index out of range':'');o.classList.toggle('e',!!s.err);o.scrollTop=1e6;
   $('#trace').innerHTML=`<thead><tr>${P.tr.map(t=>`<th>${esc(t[1])}</th>`).join('')}</tr></thead><tbody>`+
-   (s.rows.length?s.rows.map((r,j)=>`<tr class="${j===s.rows.length-1&&!s.end?'now':''}">${P.tr.map(([k])=>{const x=r[k];return typeof x==='boolean'?`<td class="${x?'t':'f'}">${x?'Đúng':'Sai'}</td>`:`<td>${esc(x??'')}</td>`}).join('')}</tr>`).join(''):`<tr><td colspan="${P.tr.length}" style="text-align:center;color:var(--mute)">Chưa có dòng nào</td></tr>`)+'</tbody>';
+   (s.rows.length?s.rows.map((r,j)=>`<tr class="${j===s.rows.length-1&&!s.end?'now':''}">${P.tr.map(([k])=>{const x=r[k];return typeof x==='boolean'?`<td class="${x?'t':'f'}">${x?'Đúng':'Sai'}</td>`:`<td>${esc(_nn(x,()=>('')))}</td>`}).join('')}</tr>`).join(''):`<tr><td colspan="${P.tr.length}" style="text-align:center;color:var(--mute)">Chưa có dòng nào</td></tr>`)+'</tbody>';
   const scr=$('#trace').parentElement,tr=$('#trace tr.now');if(tr)scr.scrollTop=tr.offsetTop-scr.clientHeight/2;
   $('#smPrev').disabled=cur===0;$('#smNext').disabled=cur===steps.length-1;
   if(cur===steps.length-1)stopAuto();
@@ -580,7 +581,7 @@ $('#smAuto').onclick=()=>{if(auto){stopAuto();return}if(cur===steps.length-1)cur
 $('#smSp').oninput=()=>{$('#smSpv').textContent=$('#smSp').value;if(auto){stopAuto();$('#smAuto').click()}};
 $('#smN').oninput=()=>{$('#smNv').textContent=$('#smN').value;stopAuto();build()};
 function pick(id,n){P=PROGS.find(p=>p.id===id)||P;const s=$('#smN');
-  $('#smNw').hidden=!P.nl;if(P.nl){s.min=P.min;s.max=P.max;s.value=n??P.n;$('#smNv').textContent=s.value;$('#smNl').textContent=P.nl}
+  $('#smNw').hidden=!P.nl;if(P.nl){s.min=P.min;s.max=P.max;s.value=_nn(n,()=>(P.n));$('#smNv').textContent=s.value;$('#smNl').textContent=P.nl}
   $('#smTask').style.borderColor=getComputedStyle(document.querySelector('.l'+P.lv)).backgroundColor;
   $('#smTask').innerHTML=`<span class="tag l${P.lv}">${LV[P.lv]}</span><span class="src">${P.lv?'SGK Tin học 10 KNTT · ':''}${esc(P.src)}</span><p>${esc(P.task)}</p>`;
   $$('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===P.id));stopAuto();build()}

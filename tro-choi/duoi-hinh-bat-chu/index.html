@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>/* Tương thích máy cũ (iPhone iOS 12+, Android WebView cũ): hàm phụ cho ?? và ?. + vài hàm mới */function _nn(a,f){return a!=null?a:f()}function _oc(v,f){return v==null?void 0:f(v)}(function(){var at=function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return i<0||i>=this.length?void 0:this[i]};[Array.prototype,String.prototype].forEach(function(p){if(!p.at)Object.defineProperty(p,"at",{value:at,writable:true,configurable:true})});if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(e){o[e[0]]=e[1]});return o};if(typeof globalThis==="undefined")window.globalThis=window;if(!window.ResizeObserver)window.ResizeObserver=function(cb){var els=[],last=[];function chk(){var ch=[];els.forEach(function(e,i){var r=e.getBoundingClientRect();if(r.width!==last[i][0]||r.height!==last[i][1]){last[i]=[r.width,r.height];ch.push({target:e,contentRect:r})}});if(ch.length)cb(ch)}var t=setInterval(chk,400);addEventListener("resize",chk);this.observe=function(e){els.push(e);last.push([-1,-1]);setTimeout(chk,0)};this.unobserve=function(e){var i=els.indexOf(e);if(i>=0){els.splice(i,1);last.splice(i,1)}};this.disconnect=function(){els=[];last=[];clearInterval(t)}}})()</script>
 <!-- NAP-CAU-HOI --><script src="../so-diem-web.js" data-gia-lap></script>
 <script src="../diem-danh.js" data-tro-choi data-key="duoi-hinh-bat-chu-v1"></script>
 <script src="../ve-cong.js"></script>
@@ -48,11 +49,11 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padd
 .dots button.cur{background:var(--sun);color:var(--cink);border-color:var(--sun)}
 .row{display:flex;gap:18px;align-items:center;justify-content:center;width:100%}
 .frame{position:relative;flex:0 1 auto;width:min(100%,calc((100svh - var(--off)) * var(--ar,1.5)));aspect-ratio:var(--ar,1.5);border-radius:18px;overflow:hidden;background:#fffaf0;box-shadow:0 0 0 6px #082826,0 0 0 9px var(--sun)}
-.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
-.cover{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#124b48 0 22px,#0f4240 22px 44px);color:var(--ink);font:800 clamp(24px,4vw,48px)/1.1 "Baloo 2",sans-serif;text-align:center;padding:16px;border:0;border-radius:0;transition:opacity .5s}
+.frame img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;display:block}
+.cover{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#124b48 0 22px,#0f4240 22px 44px);color:var(--ink);font:800 clamp(24px,4vw,48px)/1.1 "Baloo 2",sans-serif;text-align:center;padding:16px;border:0;border-radius:0;transition:opacity .5s}
 .cover.off{opacity:0;pointer-events:none}
 .dial{flex:none;width:clamp(86px,9vw,124px);aspect-ratio:1;position:relative;display:grid;place-items:center}
-.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dial svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;transform:rotate(-90deg)}
 .dial b{position:relative;font:800 clamp(34px,4vw,54px)/1 "Baloo 2",sans-serif}
 .dial.warn b{color:var(--coral)}
 .dial.warn{animation:pulse 1s infinite}
@@ -91,7 +92,7 @@ aside{display:flex;flex-direction:column;gap:14px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 body.show aside .hide-show,body.show .tools .hide-show{display:none}
 body.show{--off:280px}
-.veil{position:fixed;inset:0;background:rgba(4,22,21,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.veil{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(4,22,21,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .veil.on{display:flex}
 .dlg{background:var(--card);color:var(--cink);border-radius:20px;width:min(820px,100%);max-height:calc(100% - 8px);overflow:auto;padding:clamp(18px,3vw,32px);box-shadow:0 0 0 6px var(--sun)}
 .dlg h2{font:800 clamp(24px,3vw,32px)/1.1 "Baloo 2",sans-serif;margin:0 0 10px}
@@ -236,7 +237,7 @@ body.show{--off:280px}
   }
 
   /* ---------- CSS ---------- */
-  var CSS = '.qhs-veil{color-scheme:light;position:fixed;inset:0;z-index:2147483000;background:rgba(10,20,30,.72);display:grid;place-items:center;padding:12px;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#1d1a14}' +
+  var CSS = '.qhs-veil{color-scheme:light;position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:rgba(10,20,30,.72);display:grid;place-items:center;padding:12px;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#1d1a14}' +
     '.qhs-box{background:#fffaf0;border-radius:22px;width:min(1100px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px}' +
     '.qhs-box h2{margin:0;font-family:"Baloo 2",system-ui,sans-serif;font-size:1.7rem;line-height:1.1}' +
     '.qhs-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.qhs-left{font-size:.95rem;background:#e8dcc2;border-radius:999px;padding:4px 12px}.qhs-hd .qhs-x{margin-left:auto}' +
@@ -628,7 +629,7 @@ body.show{--off:280px}
     '#dh-pan ol{margin:0;padding-left:22px;font-size:15px}#dh-pan li{margin:2px 0}#dh-pan li b{color:#ffc83d}#dh-pan li button{background:none;color:#ff9e8a;padding:0 4px;font-size:13px}' +
     '#dh-pan.mini{width:auto;padding:4px 10px 6px}#dh-pan.mini .dh-t{font-size:34px;margin:0}#dh-pan.mini .dh-bar,#dh-pan.mini .dh-row,#dh-pan.mini .dh-st,#dh-pan.mini .dh-fin,#dh-pan.mini .dh-hd span{display:none}' +
     '#dh-pan.mini .dh-hd{justify-content:flex-end}' +
-    '.dh-veil{position:fixed;inset:0;z-index:2147482500;background:rgba(5,25,26,.72);display:flex;align-items:center;justify-content:center;padding:16px}' +
+    '.dh-veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482500;background:rgba(5,25,26,.72);display:flex;align-items:center;justify-content:center;padding:16px}' +
     '.dh-box{background:#fffaf0;color:#1d1a14;border-radius:22px;border:4px solid #ffc83d;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.5);font-family:"Be Vietnam Pro",system-ui,sans-serif}' +
     '.dh-box h2{font-family:"Baloo 2",system-ui,sans-serif;margin:0 0 8px;font-size:26px;color:#0c5a5a}' +
     '.dh-box p{margin:6px 0}.dh-box .dh-note{font-size:14px;color:#6b604b}' +
@@ -983,7 +984,7 @@ body.show{--off:280px}
 
   /* ---------- giao diện ---------- */
   var CSS = "" +
-    ".ncg-ov{position:fixed;inset:0;z-index:2147483300;background:rgba(6,40,44,.92);backdrop-filter:blur(4px);display:flex;flex-direction:column;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#fff}" +
+    ".ncg-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483300;background:rgba(6,40,44,.92);backdrop-filter:blur(4px);display:flex;flex-direction:column;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#fff}" +
     ".ncg-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:rgba(0,0,0,.25);border-bottom:2px solid rgba(255,255,255,.12)}" +
     ".ncg-top h2{font-family:'Baloo 2',system-ui,sans-serif;font-size:24px;margin:0 10px 0 0;line-height:1.1}" +
     ".ncg-top select,.ncg-ov button,.ncg-ov input{font:inherit}" +
@@ -1645,7 +1646,7 @@ body.show{--off:280px}
 <script>
 {
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(_nn(s,()=>(''))).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='duoi-hinh-bat-chu-v1';
 const so=window.SoDiem?SoDiem.create({game:'Đuổi hình bắt chữ'}):null;
 
@@ -1708,7 +1709,7 @@ function render(){
   renderHint();
   $('#worth').textContent=solved?'✓':worth(r);
   $('#worthNote').textContent=!r?'':solved?(solved==='-'?'Không đội nào đoán được câu này.':`${solved} đã giành câu này.`):`Mỗi chữ được mở trừ ${S.pen} điểm. Đã mở ${op.length} chữ.`;
-  $('#teams').innerHTML=S.teams.map((t,i)=>`<div class="team t${i%8}"><div class="nm">${esc(t)}</div><div class="sc">${S.scores[t]||0}</div>${S.members&&S.members[t]?.length?`<div class="mb">${esc(S.members[t].join(', '))}</div>`:''}${(()=>{const b=(S.bonus||[]).filter(x=>x.t===t);return b.length?`<div class="mb">Thưởng: ${b.map(x=>`${x.p>0?'+':''}${x.p} (${esc(x.why)})`).join(', ')}</div>`:''})()}<div class="bt"><button class="win" data-w="${i}" ${solved||!r?'disabled':''}>Trả lời đúng</button><button data-a="${i}" data-d="-1" aria-label="Trừ 1 điểm ${esc(t)}">−1</button><button data-a="${i}" data-d="1" aria-label="Cộng 1 điểm ${esc(t)}">+1</button></div></div>`).join('');
+  $('#teams').innerHTML=S.teams.map((t,i)=>`<div class="team t${i%8}"><div class="nm">${esc(t)}</div><div class="sc">${S.scores[t]||0}</div>${S.members&&_oc(S.members[t],_o13=>_o13.length)?`<div class="mb">${esc(S.members[t].join(', '))}</div>`:''}${(()=>{const b=(S.bonus||[]).filter(x=>x.t===t);return b.length?`<div class="mb">Thưởng: ${b.map(x=>`${x.p>0?'+':''}${x.p} (${esc(x.why)})`).join(', ')}</div>`:''})()}<div class="bt"><button class="win" data-w="${i}" ${solved||!r?'disabled':''}>Trả lời đúng</button><button data-a="${i}" data-d="-1" aria-label="Trừ 1 điểm ${esc(t)}">−1</button><button data-a="${i}" data-d="1" aria-label="Cộng 1 điểm ${esc(t)}">+1</button></div></div>`).join('');
   const ck=Object.keys(S.classes||{});$('#clsBar').hidden=!ck.length;$('#clsSel').innerHTML=(S.cls?'':'<option value="">Chọn lớp…</option>')+ck.map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('');
   ['#bHint','#bLetter','#bReveal','#bCheck','#bTime'].forEach(s=>$(s).disabled=!r||!!solved);
   $('#bHint').disabled=!r||!r.hint||!!S.hintOn[r.id]||!!solved;
@@ -1768,7 +1769,7 @@ function check(){const r=R();if(!r||S.done[r.id])return;S.subs=S.subs||{};const 
     S.done[r.id]=out.length?order().find(t=>sub[t].ok&&!sub[t].late):'-';S.shown[r.id]=true;clearInterval(timer);timer=null;render();setDial();
     dlg.innerHTML=`<h2>${out.length?'Kết quả câu '+(S.idx+1):'Không đội nào được điểm'}</h2><p class="big">${esc(r.ans.toUpperCase())}</p>${out.map(x=>`<p class="msg ok" style="text-align:center;margin:6px 0">${x}</p>`).join('')}<div class="acts"><button id="x2">Xem lại hình</button><button class="go" id="nx">${S.idx<S.rounds.length-1?'Câu tiếp theo':'Kết thúc trận'}</button></div>`;
     dlg.querySelector('#x2').onclick=closeDlg;dlg.querySelector('#nx').onclick=()=>{closeDlg();S.idx<S.rounds.length-1?go(S.idx+1):summary()}};
-  dlg.querySelector('#x').onclick=closeDlg;paint();const f=rows.find(el=>!sub[S.teams[+el.dataset.t]]);(f||rows[0])?.querySelector('[data-a]').focus()}
+  dlg.querySelector('#x').onclick=closeDlg;paint();const f=rows.find(el=>!sub[S.teams[+el.dataset.t]]);_oc((f||rows[0]),_o14=>_o14.querySelector('[data-a]').focus())}
 function summary(){const rows=S.teams.map((t,i)=>({t,i,p:S.scores[t]||0})).sort((a,b)=>b.p-a.p);const top=rows.slice(0,3),order=[top[1],top[0],top[2]].filter(Boolean),h={0:220,1:170,2:130};
   sWin();openDlg(`<h2>Tổng kết</h2><div class="pod">${order.map(x=>{const rank=rows.indexOf(x);return `<div class="t${x.i%8}" style="height:${h[rank]}px"><b>${esc(x.t)}</b><span>${x.p}</span><small>Hạng ${rank+1}</small></div>`}).join('')}</div>${rows.length>3?`<p class="small" style="text-align:center">${rows.slice(3).map((x,k)=>`Hạng ${k+4}: ${esc(x.t)} (${x.p})`).join(' · ')}</p>`:''}${canBook()?`<p class="small" id="eg" style="text-align:center">${S.ended?'Trận này đã được cộng điểm tích luỹ.':'Bấm "Kết thúc trận" để cộng điểm tích luỹ cho từng học sinh lớp '+esc(S.cls)+'. Mỗi bạn nhận đúng số điểm cuối của đội mình.'}</p>`:''}${(S.bonus||[]).length?`<p class="small" style="text-align:center">Điểm thưởng: ${S.bonus.map(b=>`${esc(b.t)} ${b.p>0?'+':''}${b.p} (câu ${b.q}: ${esc(b.why)})`).join(' · ')}</p>`:''}<p class="small" style="text-align:center">Đã giải ${Object.keys(S.done).filter(k=>S.rounds.some(r=>r.id===k)).length}/${S.rounds.length} câu đố.</p><div class="acts">${canBook()&&!S.ended?'<button class="pink" id="eb">Kết thúc trận và cộng điểm tích luỹ</button>':''}<button class="go" id="x">Đóng</button></div>`);dlg.querySelector('#x').onclick=closeDlg;
   const eb=dlg.querySelector('#eb');if(eb)eb.onclick=async()=>{eb.disabled=true;const m=dlg.querySelector('#eg');m.textContent='Đang cộng điểm tích luỹ…';try{const r=await endGame();
@@ -1826,7 +1827,7 @@ function settings(tab=0){
   g('#fAdd').onchange=async e=>{const fs=[...e.target.files];let ok=0;for(const f of fs){try{D.push({id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ans:nameToAns(f.name),hint:'',src:await shrink(f),orig:false});ok++}catch(_){}}sample=false;list();sm.className='msg ok';sm.textContent=`Đã thêm ${ok} hình. Cô kiểm tra lại đáp án từng câu nhé.`;e.target.value=''};
   g('#useS').onclick=()=>{D=SAMPLES.map(s=>({...s,orig:true}));sample=true;list()};
   g('#clr').onclick=()=>{D=[];sample=false;list()};
-  g('#sT').value=S.teams.map(t=>S.members&&S.members[t]?.length?t+': '+S.members[t].join(', '):t).join('\n');const ti=()=>{const n=parseTeams(g('#sT').value).teams.length;g('#tInfo').textContent=n+' đội.'+(n<2||n>8?' Cần từ 2 đến 8 đội.':'')};ti();g('#sT').oninput=ti;
+  g('#sT').value=S.teams.map(t=>S.members&&_oc(S.members[t],_o15=>_o15.length)?t+': '+S.members[t].join(', '):t).join('\n');const ti=()=>{const n=parseTeams(g('#sT').value).teams.length;g('#tInfo').textContent=n+' đội.'+(n<2||n>8?' Cần từ 2 đến 8 đội.':'')};ti();g('#sT').oninput=ti;
   const C=JSON.parse(JSON.stringify(S.classes||{}));let cur=S.cls&&C[S.cls]?S.cls:'',K=S.k||4;
   const fill=()=>{if(!cur)return;const c=C[cur];g('#sT').value=(c.length<=8?c:split(c,K)).join('\n');ti()};
   const cls=()=>{const ks=Object.keys(C);g('#kBar').hidden=!(cur&&C[cur].length>8);g('#sK2').value=K;
@@ -1892,8 +1893,8 @@ async function start(d){
   for(const r of S.rounds)if(!r.id.startsWith('s')&&!IMG[r.id]){const v=await getImg(r.id);if(v)IMG[r.id]=v}
   render();
 }
-window.claude?.hot?.snapshot?.(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+_oc(window.claude,_o16=>_oc(_o16.hot,_o17=>_oc(_o17,_o18=>_oc(_o18.snapshot,_o19=>_o18.snapshot(()=>S)))));
+_oc(window.claude,_o20=>_oc(_o20.hot,_o21=>_o21.ready))?window.claude.hot.ready(start):start(_nn(_oc(window.claude,_o22=>_oc(_o22.hot,_o23=>_o23.data)),()=>({})));
 
 try{QuayHS.hookSo(so,'duoi-hinh-bat-chu')}catch(_){}
 /* Nút quay chọn học sinh (QuayHS) */

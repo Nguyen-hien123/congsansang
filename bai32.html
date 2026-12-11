@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>/* Tương thích máy cũ (iPhone iOS 12+, Android WebView cũ): hàm phụ cho ?? và ?. + vài hàm mới */function _nn(a,f){return a!=null?a:f()}function _oc(v,f){return v==null?void 0:f(v)}(function(){var at=function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return i<0||i>=this.length?void 0:this[i]};[Array.prototype,String.prototype].forEach(function(p){if(!p.at)Object.defineProperty(p,"at",{value:at,writable:true,configurable:true})});if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(e){o[e[0]]=e[1]});return o};if(typeof globalThis==="undefined")window.globalThis=window;if(!window.ResizeObserver)window.ResizeObserver=function(cb){var els=[],last=[];function chk(){var ch=[];els.forEach(function(e,i){var r=e.getBoundingClientRect();if(r.width!==last[i][0]||r.height!==last[i][1]){last[i]=[r.width,r.height];ch.push({target:e,contentRect:r})}});if(ch.length)cb(ch)}var t=setInterval(chk,400);addEventListener("resize",chk);this.observe=function(e){els.push(e);last.push([-1,-1]);setTimeout(chk,0)};this.unobserve=function(e){var i=els.indexOf(e);if(i>=0){els.splice(i,1);last.splice(i,1)}};this.disconnect=function(){els=[];last=[];clearInterval(t)}}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bài 32 - Ôn tập lập trình Python</title>
 <style>
@@ -65,7 +66,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
 .expr{font-family:Consolas,monospace;font-size:clamp(20px,3.4vw,30px);font-weight:700;margin:8px 0 2px;overflow-wrap:anywhere}
 .expr .r{color:var(--blue)}
 .lst{font-family:Consolas,monospace;font-size:17px;background:var(--yel2);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
-.fig{position:relative;min-height:170px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:170px;margin-top:10px}.fig>svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .err{color:var(--bad);font-weight:600}
 .fb{border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:500}
 .fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}
@@ -423,7 +424,7 @@ function parse(src){
   const is=(t,v)=>{const k=pk();return k.t===t&&(v===undefined||k.v===v)};
   const err=(m,k=pk(),t='SyntaxError')=>{const e=new PyErr(t,m,k.l);e.col=k.c;throw e};
   const want=(t,v,m)=>{if(!is(t,v))err(m||(v===':'?"expected ':'":'invalid syntax'));return nx()};
-  const txt=(a,b)=>a.l===b.l?lines[a.l].slice(a.c,b.e??b.c):lines[a.l].slice(a.c).trim()+' …';
+  const txt=(a,b)=>a.l===b.l?lines[a.l].slice(a.c,_nn(b.e,()=>(b.c))):lines[a.l].slice(a.c).trim()+' …';
   function block(){want('NL',undefined,"expected ':'");if(!is('IND'))err('expected an indented block',pk(),'IndentationError');nx();const b=[];while(!is('DED')&&!is('EOF'))b.push(stmt());if(is('DED'))nx();return b}
   function stmt(){
     const k=pk(),l=k.l;if(k.t==='IND')err('unexpected indent',k,'IndentationError');
@@ -556,7 +557,7 @@ function run(src,o={}){
       case 'str':return A.length?str(A[0]):'';
       case 'bool':return truthy(A[0]);
       case 'abs':{const x=A[0];if(!isNum(x))E('TypeError',`bad operand type for abs(): '${tn(x)}'`);return mk(Math.abs(nv(x)),x instanceof F)}
-      case 'range':{const a=A.map(x=>toInt(x));let [s,e,st]=a.length===1?[0,a[0],1]:[a[0],a[1],a[2]??1];if(st===0)E('ValueError','range() arg 3 must not be zero');const r=[];if(st>0)for(let i=s;i<e;i+=st)r.push(i);else for(let i=s;i>e;i+=st)r.push(i);
+      case 'range':{const a=A.map(x=>toInt(x));let [s,e,st]=a.length===1?[0,a[0],1]:[a[0],a[1],_nn(a[2],()=>(1))];if(st===0)E('ValueError','range() arg 3 must not be zero');const r=[];if(st>0)for(let i=s;i<e;i+=st)r.push(i);else for(let i=s;i>e;i+=st)r.push(i);
         return {range:r,txt:'range('+a.join(', ')+')'}}
       case 'list':return A.length?iter(A[0]).slice():[];
       case 'sum':{let t=0,fl=false;for(const x of iter(A[0])){if(!isNum(x))E('TypeError',`unsupported operand type(s) for +: 'int' and '${tn(x)}'`);t+=nv(x);fl=fl||x instanceof F}return mk(t,fl)}
@@ -656,7 +657,7 @@ function run(src,o={}){
     switch(s.k){
       case 'def':{const fn=new Fn(s);fn.defs=s.ps.map(p=>p.d?ev(p.d):undefined);setv(s.name,fn);rec(s.l,`Định nghĩa hàm ${s.name}(${s.ps.map(p=>p.n).join(', ')}). Máy chỉ ghi nhớ hàm, CHƯA chạy các lệnh trong thân hàm.`);return}
       case 'expr':{lastInput=null;lastCall=null;const v=ev(s.e);
-        let m;if(isCall(s.e,'print')){const t=out.split('\n');m=`In ra màn hình: ${t[t.length-2]??''}`;if(s.e.kw.end)m=`In ra màn hình (không xuống dòng vì end=${repr(ev(s.e.kw.end))}).`}
+        let m;if(isCall(s.e,'print')){const t=out.split('\n');m=`In ra màn hình: ${_nn(t[t.length-2],()=>(''))}`;if(s.e.kw.end)m=`In ra màn hình (không xuống dòng vì end=${repr(ev(s.e.kw.end))}).`}
         else if(userCall(s.e))m=`Đã chạy xong lời gọi ${s.e.src}${v!==null?`, giá trị trả về ${vs(v)} không được dùng đến`:''}.`;
         else if(s.e.k==='call'&&s.e.f.k==='attr')m=`Thực hiện ${s.e.src}${s.e.f.a.k==='name'&&Array.isArray(safe(s.e.f.a))?`: ${s.e.f.a.n} = ${vs(safe(s.e.f.a))}`:''}.`;
         else m=`Tính ${s.e.src} = ${vs(v)}.`;
@@ -696,7 +697,7 @@ function run(src,o={}){
   let result='ok';
   try{tree=parse(src)}catch(x){
     if(!(x instanceof PyErr))throw x;
-    const L=lines[x.line]??'';const caret=' '.repeat(4+Math.max(0,(x.col??0)-(L.length-L.trimStart().length)))+'^';
+    const L=_nn(lines[x.line],()=>(''));const caret=' '.repeat(4+Math.max(0,(_nn(x.col,()=>(0)))-(L.length-L.trimStart().length)))+'^';
     const err=`  File "main.py", line ${x.line+1}\n    ${L.trim()}\n${caret}\n${x.t}: ${x.m}`;
     steps.push({line:x.line,msg:`⚠ Lỗi cú pháp (${x.t}) ở dòng ${x.line+1}: ${EXPL[x.t]}. Python kiểm tra cú pháp TRƯỚC khi chạy nên chưa lệnh nào được thực hiện.`,fr:snap(),out:'',ch:null,err,rows:0,end:false});
     steps.push({line:-1,msg:'Chương trình không chạy được vì lỗi cú pháp. Hãy sửa dòng bị báo lỗi rồi chạy lại.',fr:snap(),out:'',ch:null,err,rows:0,end:true});
@@ -797,7 +798,7 @@ function render(){
   if(P.tr){const rows=RES.rows.slice(0,s.rows);
     $('#trLbl').textContent=P.bp!=null?`Bảng theo dõi giá trị các biến mỗi lần dừng ở điểm dừng (dòng ${P.bp+1})`:P.trLine!=null?`Bảng theo dõi (ghi sau mỗi lần chạy dòng ${P.trLine+1})`:'Bảng theo dõi giá trị các biến';
     $('#trace').innerHTML=`<thead><tr><th>#</th>${P.tr.map(t=>`<th>${esc(t[1])}</th>`).join('')}</tr></thead><tbody>`+
-     (rows.length?rows.map((r,j)=>`<tr class="${j===rows.length-1&&!s.end?'now':''}"><td>${j+1}</td>${P.tr.map(([k])=>`<td>${esc(r[k]??'')}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${P.tr.length+1}" style="text-align:center;color:var(--mute)">Chưa có dòng nào</td></tr>`)+'</tbody>';
+     (rows.length?rows.map((r,j)=>`<tr class="${j===rows.length-1&&!s.end?'now':''}"><td>${j+1}</td>${P.tr.map(([k])=>`<td>${esc(_nn(r[k],()=>('')))}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${P.tr.length+1}" style="text-align:center;color:var(--mute)">Chưa có dòng nào</td></tr>`)+'</tbody>';
     const scr=$('#trace').parentElement,tr=$('#trace tr.now');if(tr)scr.scrollTop=tr.offsetTop-scr.clientHeight/2}
   $('#smPrev').disabled=cur===0;$('#smNext').disabled=cur===steps.length-1;$('#smBp').hidden=P.bp==null;$('#smBp').disabled=cur===steps.length-1;
   if(cur===steps.length-1)stopAuto();
@@ -821,7 +822,7 @@ function initSim(first){
 }
 function inpTxt(n){if(!P.inp)return '';const a=P.inp(n);return a.length?`Dữ liệu em nhập (máy gõ sẵn): ${a.map(x=>`<code>${esc(x)}</code>`).join(' rồi ')}`:''}
 function pick(id,n){P=PROGS.find(p=>p.id===id)||P;const s=$('#smN');
-  $('#smNw').hidden=!P.nl;if(P.nl){s.min=P.min;s.max=P.max;s.value=n??P.n;$('#smNv').textContent=P.nv?P.nv(+s.value):s.value;$('#smNl').textContent=P.nl}
+  $('#smNw').hidden=!P.nl;if(P.nl){s.min=P.min;s.max=P.max;s.value=_nn(n,()=>(P.n));$('#smNv').textContent=P.nv?P.nv(+s.value):s.value;$('#smNl').textContent=P.nl}
   $('#smInp').innerHTML=inpTxt(+s.value);$('#smInp').hidden=!P.inp;
   $('#smTask').style.borderColor=getComputedStyle(document.querySelector('.l'+P.lv)).backgroundColor;
   $('#smTask').innerHTML=`<span class="tag l${P.lv}">${LV[P.lv]}</span><span class="src">${P.lv?'SGK Tin học 10 KNTT · ':''}${esc(P.src)}</span><p>${P.task}</p>`;
