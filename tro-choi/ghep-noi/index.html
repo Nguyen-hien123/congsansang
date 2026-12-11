@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>/* Tương thích máy cũ (iPhone iOS 12+, Android WebView cũ): hàm phụ cho ?? và ?. + vài hàm mới */function _nn(a,f){return a!=null?a:f()}function _oc(v,f){return v==null?void 0:f(v)}(function(){var at=function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return i<0||i>=this.length?void 0:this[i]};[Array.prototype,String.prototype].forEach(function(p){if(!p.at)Object.defineProperty(p,"at",{value:at,writable:true,configurable:true})});if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(e){o[e[0]]=e[1]});return o};if(typeof globalThis==="undefined")window.globalThis=window;if(!window.ResizeObserver)window.ResizeObserver=function(cb){var els=[],last=[];function chk(){var ch=[];els.forEach(function(e,i){var r=e.getBoundingClientRect();if(r.width!==last[i][0]||r.height!==last[i][1]){last[i]=[r.width,r.height];ch.push({target:e,contentRect:r})}});if(ch.length)cb(ch)}var t=setInterval(chk,400);addEventListener("resize",chk);this.observe=function(e){els.push(e);last.push([-1,-1]);setTimeout(chk,0)};this.unobserve=function(e){var i=els.indexOf(e);if(i>=0){els.splice(i,1);last.splice(i,1)}};this.disconnect=function(){els=[];last=[];clearInterval(t)}}})()</script>
 <!-- NAP-CAU-HOI --><script src="../so-diem-web.js" data-gia-lap></script>
 <script src="../diem-danh.js" data-tro-choi data-key="ghep-noi-v1"></script>
 <script src="../ve-cong.js"></script>
@@ -56,7 +57,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padd
 .card.ok{background:var(--mint)!important;cursor:default}
 .card.no{background:var(--coral)!important;animation:shake .45s}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+svg.wires{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
 .tip{font-size:14px;color:var(--ink);margin:0;text-shadow:0 1px 3px #000}
 aside{display:flex;flex-direction:column;gap:14px}
 .panel{background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:14px}
@@ -77,7 +78,7 @@ ol.lb span:last-child{font-weight:700;white-space:nowrap;font-variant-numeric:ta
 body.show aside,body.show .tools .hide-show{display:none}
 body.show main{grid-template-columns:minmax(0,1fr)}
 body.show .card{min-height:clamp(60px,9vh,110px);font-size:clamp(18px,2.2vw,30px)}
-.veil{position:fixed;inset:0;background:rgba(4,22,21,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.veil{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(4,22,21,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .veil.on{display:flex}
 .dlg{background:var(--card);color:var(--cink);border-radius:20px;width:min(760px,100%);max-height:calc(100% - 8px);overflow:auto;padding:clamp(18px,3vw,32px);box-shadow:0 0 0 6px var(--sun)}
 .dlg h2{font:800 clamp(24px,3vw,32px)/1.1 "Baloo 2",sans-serif;margin:0 0 10px}
@@ -215,7 +216,7 @@ table.key td:first-child{font-weight:700}
   }
 
   /* ---------- CSS ---------- */
-  var CSS = '.qhs-veil{color-scheme:light;position:fixed;inset:0;z-index:2147483000;background:rgba(10,20,30,.72);display:grid;place-items:center;padding:12px;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#1d1a14}' +
+  var CSS = '.qhs-veil{color-scheme:light;position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:rgba(10,20,30,.72);display:grid;place-items:center;padding:12px;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#1d1a14}' +
     '.qhs-box{background:#fffaf0;border-radius:22px;width:min(1100px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px}' +
     '.qhs-box h2{margin:0;font-family:"Baloo 2",system-ui,sans-serif;font-size:1.7rem;line-height:1.1}' +
     '.qhs-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.qhs-left{font-size:.95rem;background:#e8dcc2;border-radius:999px;padding:4px 12px}.qhs-hd .qhs-x{margin-left:auto}' +
@@ -606,7 +607,7 @@ table.key td:first-child{font-weight:700}
     '#dh-pan ol{margin:0;padding-left:22px;font-size:15px}#dh-pan li{margin:2px 0}#dh-pan li b{color:#ffc83d}#dh-pan li button{background:none;color:#ff9e8a;padding:0 4px;font-size:13px}' +
     '#dh-pan.mini{width:auto;padding:4px 10px 6px}#dh-pan.mini .dh-t{font-size:34px;margin:0}#dh-pan.mini .dh-bar,#dh-pan.mini .dh-row,#dh-pan.mini .dh-st,#dh-pan.mini .dh-fin,#dh-pan.mini .dh-hd span{display:none}' +
     '#dh-pan.mini .dh-hd{justify-content:flex-end}' +
-    '.dh-veil{position:fixed;inset:0;z-index:2147482500;background:rgba(5,25,26,.72);display:flex;align-items:center;justify-content:center;padding:16px}' +
+    '.dh-veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482500;background:rgba(5,25,26,.72);display:flex;align-items:center;justify-content:center;padding:16px}' +
     '.dh-box{background:#fffaf0;color:#1d1a14;border-radius:22px;border:4px solid #ffc83d;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.5);font-family:"Be Vietnam Pro",system-ui,sans-serif}' +
     '.dh-box h2{font-family:"Baloo 2",system-ui,sans-serif;margin:0 0 8px;font-size:26px;color:#0c5a5a}' +
     '.dh-box p{margin:6px 0}.dh-box .dh-note{font-size:14px;color:#6b604b}' +
@@ -1290,7 +1291,7 @@ table.key td:first-child{font-weight:700}
 <script>
 {
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(_nn(s,()=>(''))).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='ghep-noi-v1';
 const so=window.SoDiem?SoDiem.create({game:'Ghép nối'}):null;
 const clsName=c=>String(c).replace(/\s+/g,' ').trim();
@@ -1552,7 +1553,7 @@ async function readClasses(file){
   const low=s=>s.toLowerCase().normalize('NFC').trim(),out={};
   const add=(c,n)=>{c=clsName(c);n=n.replace(/\s+/g,' ').trim();if(c&&n)(out[c]=out[c]||[]).push(n)};
   for(const[sn,raw]of sheets){
-    let rows=raw.map(r=>r.map(c=>String(c??'').trim()));if(!rows.some(r=>r.some(Boolean)))continue;
+    let rows=raw.map(r=>r.map(c=>String(_nn(c,()=>(''))).trim()));if(!rows.some(r=>r.some(Boolean)))continue;
     const hi=rows.slice(0,10).findIndex(r=>r.some(c=>/(^|\s)tên|^họ$|học sinh|^đội/i.test(low(c))));
     let pick,lop=-1,title='';
     if(hi>=0){const h=rows[hi].map(low);

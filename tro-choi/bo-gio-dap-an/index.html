@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>/* Tương thích máy cũ (iPhone iOS 12+, Android WebView cũ): hàm phụ cho ?? và ?. + vài hàm mới */function _nn(a,f){return a!=null?a:f()}function _oc(v,f){return v==null?void 0:f(v)}(function(){var at=function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return i<0||i>=this.length?void 0:this[i]};[Array.prototype,String.prototype].forEach(function(p){if(!p.at)Object.defineProperty(p,"at",{value:at,writable:true,configurable:true})});if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(e){o[e[0]]=e[1]});return o};if(typeof globalThis==="undefined")window.globalThis=window;if(!window.ResizeObserver)window.ResizeObserver=function(cb){var els=[],last=[];function chk(){var ch=[];els.forEach(function(e,i){var r=e.getBoundingClientRect();if(r.width!==last[i][0]||r.height!==last[i][1]){last[i]=[r.width,r.height];ch.push({target:e,contentRect:r})}});if(ch.length)cb(ch)}var t=setInterval(chk,400);addEventListener("resize",chk);this.observe=function(e){els.push(e);last.push([-1,-1]);setTimeout(chk,0)};this.unobserve=function(e){var i=els.indexOf(e);if(i>=0){els.splice(i,1);last.splice(i,1)}};this.disconnect=function(){els=[];last=[];clearInterval(t)}}})()</script>
 <!-- NAP-CAU-HOI --><script src="../so-diem-web.js" data-gia-lap></script>
 <script src="../diem-danh.js" data-tro-choi data-key="bo-gio-dap-an-v1"></script>
 <script src="../ve-cong.js"></script>
@@ -38,8 +39,8 @@ h1 small{display:block;font:600 14px/1.3 "Be Vietnam Pro",sans-serif;color:var(-
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;padding:16px max(2vw,16px) 20px}
 .wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
 .stage{position:relative;width:min(100%,calc((100svh - var(--off)) * 16 / 9));aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1d6e69 0%,#0a2f2d 70%);box-shadow:0 0 0 6px #082826,0 0 0 9px var(--sun);touch-action:none;user-select:none;-webkit-user-select:none}
-.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.55;filter:saturate(.8)}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.stage video{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.55;filter:saturate(.8)}
+.stage canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:4}
 .qbar{position:absolute;left:3%;right:3%;top:3%;z-index:2;background:rgba(255,250,240,.95);color:var(--cink);border-radius:14px;padding:.5em .9em;font:700 clamp(14px,2.3vw,30px)/1.25 "Be Vietnam Pro",sans-serif;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.25)}
 .qbar small{display:block;font:800 .6em/1.2 "Baloo 2",sans-serif;color:#8a6d1c}
 .item{position:absolute;left:0;top:0;z-index:3;width:var(--iw,19%);aspect-ratio:1.25;border-radius:48% 48% 40% 40%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 12px;color:var(--cink);text-align:center;cursor:grab;box-shadow:inset 0 -10px 0 rgba(0,0,0,.18),inset 0 8px 0 rgba(255,255,255,.35),0 8px 14px rgba(0,0,0,.3);transition:filter .2s,opacity .3s}
@@ -58,10 +59,10 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;padd
 .basket{position:absolute;left:37%;width:26%;bottom:2%;height:24%;z-index:2;pointer-events:none}
 .basket svg{width:100%;height:100%;display:block;overflow:visible}
 .basket.glow svg{filter:drop-shadow(0 0 14px var(--sun))}
-.flash{position:absolute;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none}
+.flash{position:absolute;top:0;right:0;bottom:0;left:0;z-index:6;display:grid;place-items:center;pointer-events:none}
 .flash p{margin:0;padding:.3em .8em;border-radius:18px;font:800 clamp(26px,5.5vw,72px)/1.1 "Baloo 2",sans-serif;background:var(--card);box-shadow:0 0 0 6px currentColor;text-align:center}
 .flash .ok{color:#1f8a3c}.flash .no{color:#c8371e}.flash .tm{color:#b06d00}
-.cover{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:5%;text-align:center;background:rgba(8,40,38,.82)}
+.cover{position:absolute;top:0;right:0;bottom:0;left:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:5%;text-align:center;background:rgba(8,40,38,.82)}
 .cover h2{font:800 clamp(28px,5vw,60px)/1.05 "Baloo 2",sans-serif;margin:0}
 .cover p{margin:0;max-width:640px;color:var(--mute);font-size:clamp(14px,1.6vw,18px)}
 .cover .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -92,7 +93,7 @@ body.show main{grid-template-columns:minmax(0,1fr)}
 body.show{--off:130px}
 .hud{display:none;position:absolute;right:2%;bottom:3%;z-index:2;background:rgba(8,40,38,.8);border-radius:14px;padding:6px 14px;font:800 clamp(16px,2.4vw,30px)/1.2 "Baloo 2",sans-serif;text-align:right}
 body.show .hud{display:block}
-.veil{position:fixed;inset:0;background:rgba(4,22,21,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.veil{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(4,22,21,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .veil.on{display:flex}
 .dlg{background:var(--card);color:var(--cink);border-radius:20px;width:min(760px,100%);max-height:calc(100% - 8px);overflow:auto;padding:clamp(18px,3vw,32px);box-shadow:0 0 0 6px var(--sun)}
 .dlg h2{font:800 clamp(24px,3vw,32px)/1.1 "Baloo 2",sans-serif;margin:0 0 10px}
@@ -218,7 +219,7 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
   }
 
   /* ---------- CSS ---------- */
-  var CSS = '.qhs-veil{color-scheme:light;position:fixed;inset:0;z-index:2147483000;background:rgba(10,20,30,.72);display:grid;place-items:center;padding:12px;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#1d1a14}' +
+  var CSS = '.qhs-veil{color-scheme:light;position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:rgba(10,20,30,.72);display:grid;place-items:center;padding:12px;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#1d1a14}' +
     '.qhs-box{background:#fffaf0;border-radius:22px;width:min(1100px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px}' +
     '.qhs-box h2{margin:0;font-family:"Baloo 2",system-ui,sans-serif;font-size:1.7rem;line-height:1.1}' +
     '.qhs-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.qhs-left{font-size:.95rem;background:#e8dcc2;border-radius:999px;padding:4px 12px}.qhs-hd .qhs-x{margin-left:auto}' +
@@ -609,7 +610,7 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
     '#dh-pan ol{margin:0;padding-left:22px;font-size:15px}#dh-pan li{margin:2px 0}#dh-pan li b{color:#ffc83d}#dh-pan li button{background:none;color:#ff9e8a;padding:0 4px;font-size:13px}' +
     '#dh-pan.mini{width:auto;padding:4px 10px 6px}#dh-pan.mini .dh-t{font-size:34px;margin:0}#dh-pan.mini .dh-bar,#dh-pan.mini .dh-row,#dh-pan.mini .dh-st,#dh-pan.mini .dh-fin,#dh-pan.mini .dh-hd span{display:none}' +
     '#dh-pan.mini .dh-hd{justify-content:flex-end}' +
-    '.dh-veil{position:fixed;inset:0;z-index:2147482500;background:rgba(5,25,26,.72);display:flex;align-items:center;justify-content:center;padding:16px}' +
+    '.dh-veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482500;background:rgba(5,25,26,.72);display:flex;align-items:center;justify-content:center;padding:16px}' +
     '.dh-box{background:#fffaf0;color:#1d1a14;border-radius:22px;border:4px solid #ffc83d;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.5);font-family:"Be Vietnam Pro",system-ui,sans-serif}' +
     '.dh-box h2{font-family:"Baloo 2",system-ui,sans-serif;margin:0 0 8px;font-size:26px;color:#0c5a5a}' +
     '.dh-box p{margin:6px 0}.dh-box .dh-note{font-size:14px;color:#6b604b}' +
@@ -964,7 +965,7 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
 
   /* ---------- giao diện ---------- */
   var CSS = "" +
-    ".ncg-ov{position:fixed;inset:0;z-index:2147483300;background:rgba(6,40,44,.92);backdrop-filter:blur(4px);display:flex;flex-direction:column;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#fff}" +
+    ".ncg-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483300;background:rgba(6,40,44,.92);backdrop-filter:blur(4px);display:flex;flex-direction:column;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#fff}" +
     ".ncg-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:rgba(0,0,0,.25);border-bottom:2px solid rgba(255,255,255,.12)}" +
     ".ncg-top h2{font-family:'Baloo 2',system-ui,sans-serif;font-size:24px;margin:0 10px 0 0;line-height:1.1}" +
     ".ncg-top select,.ncg-ov button,.ncg-ov input{font:inherit}" +
@@ -1643,7 +1644,7 @@ pre.tpl{background:#f1e8d4;border-radius:10px;padding:10px 12px;font-size:14px;o
 <script>
 {
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(_nn(s,()=>(''))).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='bo-gio-dap-an-v1';
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
@@ -1874,7 +1875,7 @@ function end(){
   syncEnd(rows).then(t=>{const n=$('#endNote');if(n)n.textContent=t});
 }
 let fT=null;function flash(h,ms){$('#flash').innerHTML=h;clearTimeout(fT);if(h&&ms)fT=setTimeout(()=>$('#flash').innerHTML='',ms)}
-$('#cover').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='go')start();if(a==='cam')camera()});
+$('#cover').addEventListener('click',e=>{const a=_oc(e.target.closest('[data-a]'),_o1=>_o1.dataset.a);if(a==='go')start();if(a==='cam')camera()});
 
 /* ---------- mouse / touch ---------- */
 let mHeld=null;
@@ -1913,7 +1914,7 @@ function loop(now){
   lastT=vid.currentTime;let res;try{res=landmarker.detectForVideo(vid,now)}catch(_){return}
   const seen=new Set();items.forEach(it=>it.el.classList.remove('hover'));
   (res.landmarks||[]).forEach((lm,i)=>{
-    const key=(res.handedness?.[i]?.[0]?.categoryName||'')+i;seen.add(key);
+    const key=(_oc(res.handedness,_o2=>_oc(_o2[i],_o3=>_oc(_o3[0],_o4=>_o4.categoryName)))||'')+i;seen.add(key);
     const P=lm.map(toStage),size=D(lm[0],lm[9])||.1,pinch=D(lm[4],lm[8])/size;
     let h=hands.get(key);if(!h){h={x:0,y:0,grab:false,held:null,dw:null,dt:0,pts:P,miss:0};hands.set(key,h)}
     const tip=S.mode==='pinch'?{x:(P[4].x+P[8].x)/2,y:(P[4].y+P[8].y)/2}:P[8];

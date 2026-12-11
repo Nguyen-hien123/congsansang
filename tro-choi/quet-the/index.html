@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>/* Tương thích máy cũ (iPhone iOS 12+, Android WebView cũ): hàm phụ cho ?? và ?. + vài hàm mới */function _nn(a,f){return a!=null?a:f()}function _oc(v,f){return v==null?void 0:f(v)}(function(){var at=function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return i<0||i>=this.length?void 0:this[i]};[Array.prototype,String.prototype].forEach(function(p){if(!p.at)Object.defineProperty(p,"at",{value:at,writable:true,configurable:true})});if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(e){o[e[0]]=e[1]});return o};if(typeof globalThis==="undefined")window.globalThis=window;if(!window.ResizeObserver)window.ResizeObserver=function(cb){var els=[],last=[];function chk(){var ch=[];els.forEach(function(e,i){var r=e.getBoundingClientRect();if(r.width!==last[i][0]||r.height!==last[i][1]){last[i]=[r.width,r.height];ch.push({target:e,contentRect:r})}});if(ch.length)cb(ch)}var t=setInterval(chk,400);addEventListener("resize",chk);this.observe=function(e){els.push(e);last.push([-1,-1]);setTimeout(chk,0)};this.unobserve=function(e){var i=els.indexOf(e);if(i>=0){els.splice(i,1);last.splice(i,1)}};this.disconnect=function(){els=[];last=[];clearInterval(t)}}})()</script>
 <script src="../ve-cong.js" data-goc="../../"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
@@ -21,8 +22,8 @@
   #tt.cham { background: #713f12; }
   #tt.loi { background: #7f1d1d; }
   #khung { position: relative; margin: 8px 14px 0; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; max-height: 58vh; width: calc(100% - 28px); }
-  #khung video, #khung canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  #moCam { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; }
+  #khung video, #khung canvas { position: absolute; top:0;right:0;bottom:0;left:0; width: 100%; height: 100%; object-fit: contain; }
+  #moCam { position: absolute; top:0;right:0;bottom:0;left:0; margin: auto; width: max-content; height: max-content; }
   button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 10px 16px; background: var(--xanh); color: #fff; cursor: pointer; }
   button.phu { background: #334155; }
   .hang { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 14px; }

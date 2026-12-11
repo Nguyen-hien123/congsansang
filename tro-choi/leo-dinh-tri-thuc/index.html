@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>/* Tương thích máy cũ (iPhone iOS 12+, Android WebView cũ): hàm phụ cho ?? và ?. + vài hàm mới */function _nn(a,f){return a!=null?a:f()}function _oc(v,f){return v==null?void 0:f(v)}(function(){var at=function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return i<0||i>=this.length?void 0:this[i]};[Array.prototype,String.prototype].forEach(function(p){if(!p.at)Object.defineProperty(p,"at",{value:at,writable:true,configurable:true})});if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(e){o[e[0]]=e[1]});return o};if(typeof globalThis==="undefined")window.globalThis=window;if(!window.ResizeObserver)window.ResizeObserver=function(cb){var els=[],last=[];function chk(){var ch=[];els.forEach(function(e,i){var r=e.getBoundingClientRect();if(r.width!==last[i][0]||r.height!==last[i][1]){last[i]=[r.width,r.height];ch.push({target:e,contentRect:r})}});if(ch.length)cb(ch)}var t=setInterval(chk,400);addEventListener("resize",chk);this.observe=function(e){els.push(e);last.push([-1,-1]);setTimeout(chk,0)};this.unobserve=function(e){var i=els.indexOf(e);if(i>=0){els.splice(i,1);last.splice(i,1)}};this.disconnect=function(){els=[];last=[];clearInterval(t)}}})()</script>
 <!-- NAP-CAU-HOI --><script src="../so-diem-web.js" data-gia-lap></script>
 <script src="../diem-danh.js" data-tro-choi data-key="leo-dinh-tri-thuc-v1"></script>
 <script src="../ve-cong.js"></script>
@@ -48,7 +49,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;padd
 .life button{background:var(--bg2);color:var(--ink);border:2px solid var(--sun);border-radius:999px;min-width:64px;font:800 18px/1 "Baloo 2",sans-serif;padding:0 14px}
 .life button.used{border-color:var(--line);text-decoration:line-through;opacity:.45}
 .clock{--p:1;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 26px/1 "Baloo 2",sans-serif;background:conic-gradient(var(--sun) calc(var(--p)*360deg),#082826 0);position:relative}
-.clock::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--bg)}
+.clock::before{content:"";position:absolute;top:6px;right:6px;bottom:6px;left:6px;border-radius:50%;background:var(--bg)}
 .clock span{position:relative}
 .clock.low{background:conic-gradient(var(--coral) calc(var(--p)*360deg),#082826 0)}
 .qcard{background:var(--card);color:var(--cink);border-radius:22px;padding:clamp(18px,3vw,34px);box-shadow:0 0 0 6px #082826,0 0 0 9px var(--sun);min-height:clamp(150px,30vh,320px);display:flex;flex-direction:column;justify-content:center}
@@ -88,7 +89,7 @@ ol.lb li{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;bord
 ol.lb span:last-child{font-weight:700;white-space:nowrap}
 .note{font-size:13px;color:var(--mute);margin:6px 0 0}
 body.show aside .panel,body.show .tools .hide-show{display:none}
-.veil{position:fixed;inset:0;background:rgba(4,22,21,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.veil{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(4,22,21,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .veil.on{display:flex}
 .dlg{background:var(--card);color:var(--cink);border-radius:20px;width:min(760px,100%);max-height:calc(100% - 8px);overflow:auto;padding:clamp(18px,3vw,32px);box-shadow:0 0 0 6px var(--sun)}
 .dlg h2{font:800 clamp(24px,3vw,32px)/1.1 "Baloo 2",sans-serif;margin:0 0 10px}
@@ -255,7 +256,7 @@ pre.scr{max-height:180px;overflow:auto;white-space:pre-wrap;font-size:12px}
   }
 
   /* ---------- CSS ---------- */
-  var CSS = '.qhs-veil{color-scheme:light;position:fixed;inset:0;z-index:2147483000;background:rgba(10,20,30,.72);display:grid;place-items:center;padding:12px;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#1d1a14}' +
+  var CSS = '.qhs-veil{color-scheme:light;position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:rgba(10,20,30,.72);display:grid;place-items:center;padding:12px;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#1d1a14}' +
     '.qhs-box{background:#fffaf0;border-radius:22px;width:min(1100px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px}' +
     '.qhs-box h2{margin:0;font-family:"Baloo 2",system-ui,sans-serif;font-size:1.7rem;line-height:1.1}' +
     '.qhs-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.qhs-left{font-size:.95rem;background:#e8dcc2;border-radius:999px;padding:4px 12px}.qhs-hd .qhs-x{margin-left:auto}' +
@@ -646,7 +647,7 @@ pre.scr{max-height:180px;overflow:auto;white-space:pre-wrap;font-size:12px}
     '#dh-pan ol{margin:0;padding-left:22px;font-size:15px}#dh-pan li{margin:2px 0}#dh-pan li b{color:#ffc83d}#dh-pan li button{background:none;color:#ff9e8a;padding:0 4px;font-size:13px}' +
     '#dh-pan.mini{width:auto;padding:4px 10px 6px}#dh-pan.mini .dh-t{font-size:34px;margin:0}#dh-pan.mini .dh-bar,#dh-pan.mini .dh-row,#dh-pan.mini .dh-st,#dh-pan.mini .dh-fin,#dh-pan.mini .dh-hd span{display:none}' +
     '#dh-pan.mini .dh-hd{justify-content:flex-end}' +
-    '.dh-veil{position:fixed;inset:0;z-index:2147482500;background:rgba(5,25,26,.72);display:flex;align-items:center;justify-content:center;padding:16px}' +
+    '.dh-veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482500;background:rgba(5,25,26,.72);display:flex;align-items:center;justify-content:center;padding:16px}' +
     '.dh-box{background:#fffaf0;color:#1d1a14;border-radius:22px;border:4px solid #ffc83d;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.5);font-family:"Be Vietnam Pro",system-ui,sans-serif}' +
     '.dh-box h2{font-family:"Baloo 2",system-ui,sans-serif;margin:0 0 8px;font-size:26px;color:#0c5a5a}' +
     '.dh-box p{margin:6px 0}.dh-box .dh-note{font-size:14px;color:#6b604b}' +
@@ -1299,7 +1300,7 @@ pre.scr{max-height:180px;overflow:auto;white-space:pre-wrap;font-size:12px}
 <script>
 {
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(_nn(s,()=>(''))).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='leo-dinh-tri-thuc-v1';
 const PTS=[10,20,30,50,100,150,200,300,500,700,1000,1500,2000,3000,5000];
 const L='ABCD';
@@ -1529,13 +1530,13 @@ async function readForm(){
   return rows||[];
 }
 function scoreForm(rows){
-  const h=(rows[0]||[]).map(x=>String(x??'').trim()),iL=h.findIndex(x=>/^lớp$/i.test(x)),iN=h.map((x,i)=>/^họ và tên/i.test(x)?i:-1).filter(i=>i>=0);
+  const h=(rows[0]||[]).map(x=>String(_nn(x,()=>(''))).trim()),iL=h.findIndex(x=>/^lớp$/i.test(x)),iN=h.map((x,i)=>/^họ và tên/i.test(x)?i:-1).filter(i=>i>=0);
   const iQ=h.map((x,i)=>{const m=x.match(/^Câu\s*(\d+)\./i);return m?[i,+m[1]-1]:null}).filter(Boolean);
   const seen={},out=[];
   for(const r of rows.slice(Math.max(1,S.gf.startRow||1))){
-    const ten=iN.map(i=>String(r[i]??'').trim()).find(Boolean),lop=String(r[iL]??'').trim();if(!ten)continue;
+    const ten=iN.map(i=>String(_nn(r[i],()=>(''))).trim()).find(Boolean),lop=String(_nn(r[iL],()=>(''))).trim();if(!ten)continue;
     const id=lop+'|'+ten;if(seen[id])continue;seen[id]=1;
-    let pts=0,ok=0;for(const[i,k]of iQ){const a=String(r[i]??'').trim().charAt(0).toUpperCase();const key=S.gf.keys[k];if(key&&a&&'ABCD'.indexOf(a)===key.k){ok++;pts+=PTS[Math.min(k,PTS.length-1)]}}
+    let pts=0,ok=0;for(const[i,k]of iQ){const a=String(_nn(r[i],()=>(''))).trim().charAt(0).toUpperCase();const key=S.gf.keys[k];if(key&&a&&'ABCD'.indexOf(a)===key.k){ok++;pts+=PTS[Math.min(k,PTS.length-1)]}}
     out.push({ten,lop,ok,pts});
   }
   return out;
@@ -1655,7 +1656,7 @@ async function exportXlsx(classes){
     X.utils.book_append_sheet(wb,ws,nm)}
   const data=X.write(wb,{bookType:'xlsx',type:'array'}),d=new Date();
   const fname='Diem-'+(S.name||'Leo dinh tri thuc').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').replace(/[^\w]+/g,'-')+'-'+classes.join('_').replace(/[^\w]+/g,'')+'-'+d.getDate()+'-'+(d.getMonth()+1)+'-'+d.getFullYear()+'.xlsx';
-  let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(_){}
+  let dl=null;try{dl=await _oc(window.claude,_o41=>_oc(_o41,_o42=>_oc(_o42.use,_o43=>_o42.use('downloads'))))}catch(_){}
   if(!dl){msg('Máy này chưa cho tải file. Cô bấm "Sao chép kết quả" rồi dán vào Excel nhé.');return}
   try{await dl.save({filename:fname,data});msg('Đã lưu file '+fname)}catch(e){msg(e&&e.code==='declined'?'Cô đã hủy lưu file.':e&&e.code==='rate_limited'?'Đang có một hộp lưu file mở, cô thử lại sau giây lát.':'Không lưu được file ('+(e&&e.code||'lỗi')+').')}
 }
@@ -1770,7 +1771,7 @@ function closeDlg(){veil.classList.remove('on');dlg.innerHTML='';const f=onClose
 veil.addEventListener('click',e=>{if(e.target===veil)closeDlg()});
 document.addEventListener('keydown',e=>{
   if(veil.classList.contains('on')){if(e.key==='Escape')closeDlg();return}
-  if(S.phase!=='ask'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;
+  if(S.phase!=='ask'||/INPUT|TEXTAREA|SELECT/.test(_oc(document.activeElement,_o44=>_o44.tagName)))return;
   const k='abcd'.indexOf(e.key.toLowerCase());
   if(k>=0&&!S.hide.includes(k)){S.sel=k;sTick();render()}else if(e.key==='Enter'&&S.sel>=0){e.preventDefault();lock()}
 });
@@ -1798,8 +1799,8 @@ async function readXlsx(f){
   for(const nm of wb.SheetNames){const rows=X.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:'',raw:false});const before=JSON.stringify(out);
     SoDiem.parseRosterRows(rows,nm.trim(),out);
     if(JSON.stringify(out)===before&&rows.length){/* không có tiêu đề: lấy cột nhiều chữ nhất */
-      const w=Math.max(...rows.map(r=>r.length));let best=-1,bc=0;for(let c=0;c<w;c++){const n=rows.filter(r=>/[^\d\s.,]/.test(String(r[c]??''))).length;if(n>bc){bc=n;best=c}}
-      if(best>=0){const l=rows.slice(1).map(r=>String(r[best]??'').trim()).filter(x=>x&&/[^\d\s.,]/.test(x));if(l.length)out[nm.trim()]=[...new Set(l)]}}}
+      const w=Math.max(...rows.map(r=>r.length));let best=-1,bc=0;for(let c=0;c<w;c++){const n=rows.filter(r=>/[^\d\s.,]/.test(String(_nn(r[c],()=>(''))))).length;if(n>bc){bc=n;best=c}}
+      if(best>=0){const l=rows.slice(1).map(r=>String(_nn(r[best],()=>(''))).trim()).filter(x=>x&&/[^\d\s.,]/.test(x));if(l.length)out[nm.trim()]=[...new Set(l)]}}}
   return out;
 }
 function settings(tab=0){
@@ -1913,8 +1914,8 @@ function start(d){
   hashLop();render();
   if(S.phase==='over'&&!S.res||/^c/.test(S.phase)&&!S.cls){S.phase='intro';render()}
 }
-window.claude?.hot?.snapshot?.(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+_oc(window.claude,_o45=>_oc(_o45.hot,_o46=>_oc(_o46,_o47=>_oc(_o47.snapshot,_o48=>_o47.snapshot(()=>S)))));
+_oc(window.claude,_o49=>_oc(_o49.hot,_o50=>_o50.ready))?window.claude.hot.ready(start):start(_nn(_oc(window.claude,_o51=>_oc(_o51.hot,_o52=>_o52.data)),()=>({})));
 
 try{QuayHS.hookSo(so,'leo-dinh-tri-thuc')}catch(_){}
 /* Nút quay chọn học sinh (QuayHS) */
