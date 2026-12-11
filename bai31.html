@@ -15,6 +15,8 @@
 --blue:light-dark(#2f6aa6,#5f9be0);--blue2:light-dark(#dfeaf7,#1d3350);--yel:#ffd43b;--yel2:light-dark(#fff4c4,#3d3413);--acc:light-dark(#e8492a,#ff7a5c);
 --ok:light-dark(#1f8a4c,#4fd08a);--okbg:light-dark(#e3f6ea,#123524);--bad:light-dark(#c0392b,#ff8a7a);--badbg:light-dark(#fde7e4,#3a1915);
 --line:light-dark(#d5dfeb,#2a3a4f);--code:#132033;--codeink:#e6edf6}
+/* Máy cũ (Chrome/WebView Android < 123, Samsung Internet cũ, iOS < 17.5) không hiểu light-dark(): dùng màu cố định để chữ, nút, thanh thẻ không bị mất */
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#f4f7fb;--card:#ffffff;--ink:#14202e;--mute:#5a6878;--blue:#2f6aa6;--blue2:#dfeaf7;--yel2:#fff4c4;--acc:#e8492a;--ok:#1f8a4c;--okbg:#e3f6ea;--bad:#c0392b;--badbg:#fde7e4;--line:#d5dfeb}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1622;--card:#16212f;--ink:#e7eef7;--mute:#9fb0c3;--blue:#5f9be0;--blue2:#1d3350;--yel2:#3d3413;--acc:#ff7a5c;--ok:#4fd08a;--okbg:#123524;--bad:#ff8a7a;--badbg:#3a1915;--line:#2a3a4f}}:root[data-theme=dark]{--bg:#0e1622;--card:#16212f;--ink:#e7eef7;--mute:#9fb0c3;--blue:#5f9be0;--blue2:#1d3350;--yel2:#3d3413;--acc:#ff7a5c;--ok:#4fd08a;--okbg:#123524;--bad:#ff8a7a;--badbg:#3a1915;--line:#2a3a4f}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
