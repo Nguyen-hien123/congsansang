@@ -1594,7 +1594,7 @@ function buocPhanTu(b, nd){
   <input type="text" id="raQ" maxlength="200" placeholder="Câu hỏi" value="${esc(p.ra ? p.ra.q : "")}" style="margin-bottom:6px">
   <input type="text" id="raD" maxlength="90" placeholder="Đáp án ĐÚNG" value="${esc(p.ra ? p.ra.d : "")}" style="margin-bottom:6px;border-color:#86efac">
   ${[0, 1, 2].map(i => `<input type="text" id="raS${i}" maxlength="90" placeholder="Phương án sai ${i + 1}" value="${esc(p.ra ? p.ra.s[i] : "")}" style="margin-bottom:6px">`).join("")}</details>
-  <p></p>${x.pt ? `<p class="mo nho-chu">✅ Em đã gửi phản tư bài này cho cô. Mỗi bài chỉ gửi 1 lần.</p><button class="nut phu rong" id="luu">✅ Đã gửi phản tư</button>` : '<button class="nut rong" id="luu">Lưu phản tư</button>'}<div id="kqpt"></div></div>`;
+  <p></p>${x.pt ? `<p class="mo nho-chu">✅ Em đã gửi phản tư bài này cho cô. Mỗi bài chỉ gửi 1 lần.</p>${x.pt.xl ? `<div class="loi">⚠️ Phản tư này còn chỗ chưa rõ (${esc(x.pt.xl)}) nên <b>app chưa cộng điểm phản tư</b>. Cô sẽ đọc và có thể hỏi lại em. Bài sau em viết cụ thể, gõ có dấu để được cộng điểm nhé.</div>` : ""}<button class="nut phu rong" id="luu">✅ Đã gửi phản tư</button>` : '<button class="nut rong" id="luu">Lưu phản tư</button>'}<div id="kqpt"></div></div>`;
   let tt = p.tt, lanBam = 0, lanSai = 0, guiLuon = false;
   const MUC_PT = ["hoc", "bk", "dung", "hoi"];
   MUC_PT.forEach(f => { $("#" + f).oninput = () => { $("#" + f).classList.remove("o-loi"); $("#g_" + f).textContent = ""; }; });
@@ -1617,11 +1617,12 @@ function buocPhanTu(b, nd){
       $("#guiLuon").onclick = () => { guiLuon = true; $("#luu").onclick(); };
       return;
     }
-    x.pt = { tt, hoc: v("hoc"), bk: v("bk"), dung: v("dung"), hoi: v("hoi") }; if (ra) x.pt.ra = ra; if (xemLai) x.pt.xl = xemLai; else congXP("phantu", XP.phantu);
+    x.pt = { tt, hoc: v("hoc"), bk: v("bk"), dung: v("dung"), hoi: v("hoi") }; if (ra) x.pt.ra = ra; if (xemLai) { x.pt.xl = xemLai; bao("Đã gửi. App chưa cộng điểm phản tư vì còn chỗ chưa rõ"); } else congXP("phantu", XP.phantu);
     const nut = $("#luu"); nut.textContent = "✅ Đã gửi phản tư"; nut.classList.add("phu");
     ghi(); ghiNgay(b.id);
     { const r = x.pt.ra; guiVe("Phản tư", [ngayGio(), ma, hs().lop, b.id, b.ten, x.cao, x.dau == null ? "" : x.dau, sanSang(b.id) ? "Có" : "Chưa", tt, x.pt.hoc, x.pt.bk, x.pt.dung, x.pt.hoi, r ? r.q : "", r ? r.d : "", r ? r.s.join(" | ") : "", x.pt.xl || ""]); }
-    $("#kqpt").innerHTML = sanSang(b.id) ? `<div class="ok-hop">✅ <b>Em đã SẴN SÀNG cho buổi học kế tiếp!</b> Hộ chiếu của em vừa được đóng tem Bài ${b.id}. Kết quả đã tự gửi về cô. Em có thể vào 🏅 Minh chứng để lưu ảnh minh chứng buổi học.</div><p></p><div class="hang"><button class="nut" id="xemHC">🛂 Xem hộ chiếu</button><button class="nut phu" id="ve">Về danh sách bài</button></div>` : `<div class="loi">Đã lưu phản tư. Em cần đạt từ ${D.nguong}/10 ở Cổng kiểm tra để được tính là sẵn sàng.</div>`;
+    const baoXL = x.pt.xl ? `<div class="loi">⚠️ <b>Đã gửi phản tư, nhưng app chưa cộng điểm phản tư</b> vì còn chỗ chưa rõ: ${esc(x.pt.xl)}. Cô sẽ đọc và có thể hỏi lại em. Bài sau em viết cụ thể, gõ có dấu để được cộng điểm nhé.</div>` : "";
+    $("#kqpt").innerHTML = baoXL + (sanSang(b.id) ? `<div class="ok-hop">✅ <b>Em đã SẴN SÀNG cho buổi học kế tiếp!</b> Hộ chiếu của em vừa được đóng tem Bài ${b.id}. Kết quả đã tự gửi về cô. Em có thể vào 🏅 Minh chứng để lưu ảnh minh chứng buổi học.</div><p></p><div class="hang"><button class="nut" id="xemHC">🛂 Xem hộ chiếu</button><button class="nut phu" id="ve">Về danh sách bài</button></div>` : `<div class="loi">Đã lưu phản tư. Em cần đạt từ ${D.nguong}/10 ở Cổng kiểm tra để được tính là sẵn sàng.</div>`);
     if ($("#ve")) $("#ve").onclick = () => di("nha");
     if ($("#xemHC")) $("#xemHC").onclick = () => di("hochieu");
   };
