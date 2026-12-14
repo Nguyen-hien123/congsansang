@@ -233,12 +233,19 @@ header.dau{flex-wrap:wrap}.dd-hang{flex-basis:100%;display:flex;gap:6px;align-it
 .vd-nhom{border:1px solid var(--vien);border-left:6px solid var(--m);border-radius:12px;padding:10px 12px;margin-top:10px;background:#fff}
 @media print{nav.day,.toast,header.dau .lui,.khong-in{display:none!important}body{background:#fff}.the{box-shadow:none;break-inside:avoid}}
 @media (max-width:420px){.buoc button{font-size:11px}.diem{font-size:40px}}
-.ctd-hs{display:flex;flex-wrap:wrap;margin:6px -3px 0}
+.ctd-hs{display:flex;flex-wrap:wrap;margin:8px -3px 0}
 .ctd-hs button{margin:3px;min-width:54px;min-height:38px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-weight:700;font-size:14px;cursor:pointer}
 .ctd-hs button[aria-pressed="true"]{background:#0d9488;border-color:#0d9488;color:#fff}
-.ctd-hs button.vang{opacity:.45;text-decoration:line-through}
+.ctd-hs button.vang{opacity:.6;text-decoration:line-through}
 .ctd-dau[aria-pressed="false"]{background:#e2e8f0;color:#334155}
 .ctd-dau[data-dau="-1"][aria-pressed="true"]{background:#dc2626}
+.ctd-mas{display:flex;flex-wrap:wrap;margin:4px -2px 0}
+.ctd-ma{margin:2px;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:3px 6px;font-size:13px;cursor:pointer;color:inherit}
+.ctd-ma:hover,.ctd-nhom:hover{border-color:#0d9488;background:#f0fdfa}
+.ctd-nhom{display:block;margin-top:6px;border:1px dashed #0d9488;background:#fff;color:#0f766e;border-radius:8px;padding:4px 8px;font-size:13px;font-weight:700;cursor:pointer}
+#ctdNoi{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10001;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
+.ctd-hop{background:#fff;color:#0f172a;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 16px 18px;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+@media (min-width:700px){#ctdNoi{align-items:center}.ctd-hop{border-radius:16px}}
 .ctd-nho{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:1px 6px;font-size:12px;cursor:pointer;margin-left:2px}
 </style>
 </head>
@@ -2300,12 +2307,13 @@ function theThongKe(){
   dsKho(lop).forEach(o => du[o.ma] = o);
   const qua = [], chua = [], chuaVao = [];
   ro.forEach(m => { const o = du[m]; if (!o) chuaVao.push(m); else if (o.b[bai] && o.b[bai].r) qua.push(m); else chua.push(m); });
-  const o1 = (ic, ten, ds, mau, giai) => `<div class="tk-o" style="--m:${mau}"><div class="tk-so">${ds.length}</div><div class="tk-ten">${ic} ${ten}</div><div class="mo nho-chu">${giai}</div>${ds.length ? `<details class="nho-chu"><summary>Xem mã</summary>${ds.join(" · ")}</details>` : ""}</div>`;
+  const o1 = (ic, ten, ds, mau, giai, loai) => `<div class="tk-o" style="--m:${mau}"><div class="tk-so">${ds.length}</div><div class="tk-ten">${ic} ${ten}</div><div class="mo nho-chu">${giai}</div>${ds.length ? `<details class="nho-chu"><summary>Xem mã</summary>${maCTD(lop, ds, loai)}</details>` : ""}</div>`;
   return `<div class="the tk-the"><div class="hang" style="justify-content:space-between"><b>📊 Lớp ${esc(lop)} · Bài ${bai}. ${esc(b ? b.ten : "")}</b><span class="mo nho-chu">${kho._layLuc ? "Google Sheet lúc " + new Date(kho._layLuc).toTimeString().slice(0, 5) + " " + new Date(kho._layLuc).toLocaleDateString("vi-VN") : "chưa lấy Google Sheet"} · sĩ số ${ro.length}</span></div>
-  <div class="tk-luoi">${o1("✅", "Qua cổng", qua, "#16a34a", `đạt từ ${D.nguong}/10 + phản tư`)}${o1("⏳", "Chưa qua", chua, "#d97706", "đã vào app, chưa sẵn sàng bài này")}${o1("🚫", "Chưa đăng nhập", chuaVao, "#dc2626", "Sheet chưa có dữ liệu của em")}${o1("🏠", "Vắng hôm nay", [...vg], "#7c3aed", "theo điểm danh của cô")}</div>
+  <div class="tk-luoi">${o1("✅", "Qua cổng", qua, "#16a34a", `đạt từ ${D.nguong}/10 + phản tư`, "qua")}${o1("⏳", "Chưa qua", chua, "#d97706", "đã vào app, chưa sẵn sàng bài này", "chua")}${o1("🚫", "Chưa đăng nhập", chuaVao, "#dc2626", "Sheet chưa có dữ liệu của em", "chuaVao")}${o1("🏠", "Vắng hôm nay", [...vg], "#7c3aed", "theo điểm danh của cô", "vang")}</div>
+  ${laCo && !laQL() ? `<p class="mo nho-chu" style="margin:6px 0 0">⭐ Bấm “Xem mã” rồi bấm vào mã một em (hoặc nút cả nhóm) để cộng / trừ điểm kèm lí do.</p><div id="soCong"></div>` : ""}
   ${ro.length ? "" : '<p class="sai-hop nho-chu">Lớp chưa có sĩ số — cô nhập ở mục 🏫 Lớp.</p>'}</div>`;
 }
-const veTK = () => { const v = $("#tkLop"); if (v) v.innerHTML = ptDu() && ptChon.lop !== "*" ? theThongKe() : ""; };
+const veTK = () => { const v = $("#tkLop"); if (v) { v.innerHTML = ptDu() && ptChon.lop !== "*" ? theThongKe() : ""; veSoCong(); } };
 
 // ───── ĐỒNG HỒ BẤM GIỜ + CHUÔNG (nổi ở góc màn hình, luôn nằm trên cả màn chiếu quy trình)
 let amCtx = null;
@@ -2458,7 +2466,6 @@ function veSoTru(){
 // Nếu đã nối Sổ điểm Google, ghi thêm từng dòng vào trang "Nhật ký điểm cô ghi" để cô xem lại (trang này không cộng vào tổng lần nữa).
 const TB_CO = "Điểm cô ghi", NK_CO = "Nhật ký điểm cô ghi", CTD_TOI_DA = 200;
 const LY_CTD = [["🤝", "Hợp tác học tập", 1], ["🛂", "Đạt 1 tem", 1], ["🌸", "Đạt gói đặc biệt", 1], ["🚪", "Chưa qua cổng", -1]];
-let ctdChon = { lop: "", ds: [] };   // các em đang chọn (giữ khi vẽ lại thẻ)
 const ndDiemCo = (d, ly) => `${d > 0 ? "➕" : "➖"} Cô ${d > 0 ? "cộng" : "trừ"} ${Math.abs(d)} ⭐ điểm tích luỹ · Lí do: ${ly}. ${d > 0 ? "Cô ghi nhận em, cố gắng tiếp nhé!" : "Em xem lại và cố gắng hơn nhé, cô tin em làm được!"}`;
 // số ⭐ của một tin "Điểm cô ghi": ưu tiên trường diem, không có thì đọc từ nội dung (Apps Script cũ chỉ giữ nội dung)
 function diemTinCo(t){
@@ -2467,69 +2474,73 @@ function diemTinCo(t){
   const m = String(t.nd || "").match(/Cô (cộng|trừ) (\d{1,3}) ⭐/);
   return m && +m[2] <= CTD_TOI_DA ? (m[1] === "cộng" ? 1 : -1) * +m[2] : 0;
 }
-function theCongDiem(){
-  const { lop } = lopBaiDay();
-  return `<div class="the khong-in ${laQL() ? "an" : ""}" id="ctdThe"><b>⭐ Cộng / trừ điểm kèm lí do</b> <span class="mo nho-chu">(lớp ${esc(lop)} · điểm tích luỹ ⭐ của học sinh, em thấy ở 🔔 Thông báo)</span>
-  <p class="nh" style="margin:10px 0 4px">1. Chọn học sinh</p>
-  <div class="hang" style="gap:6px"><button type="button" class="nut nho phu" id="ctdCa">Chọn cả lớp</button><button type="button" class="nut nho phu" id="ctdBo">Bỏ chọn</button><span class="mo nho-chu" id="ctdDem"></span></div>
-  <div class="ctd-hs" id="ctdHS"></div>
-  <p class="nh" style="margin:10px 0 4px">2. Cộng hay trừ, bao nhiêu ⭐</p>
-  <div class="hang" style="gap:6px"><button type="button" class="nut nho ctd-dau" data-dau="1" aria-pressed="true">➕ Cộng</button><button type="button" class="nut nho ctd-dau" data-dau="-1" aria-pressed="false">➖ Trừ</button>
-  <input type="number" id="ctdSo" min="1" max="${CTD_TOI_DA}" inputmode="numeric" placeholder="số ⭐" aria-label="Số điểm" style="width:80px;font-size:16px">
-  ${[1, 2, 5, 10, 20].map(n => `<button type="button" class="nut nho phu" data-ctdso="${n}">${n}</button>`).join("")}</div>
-  <p class="nh" style="margin:10px 0 4px">3. Lí do</p>
-  <div class="hang" style="gap:6px">${LY_CTD.map((x, i) => `<button type="button" class="chip ctd-ly" data-ctdly="${i}">${x[0]} ${esc(x[1])}</button>`).join("")}</div>
-  <input type="text" id="ctdLy" maxlength="120" placeholder="Hoặc cô gõ lí do khác…" style="margin-top:6px;font-size:16px">
-  <div class="hang" style="margin-top:10px"><button type="button" class="nut" id="ctdNut">✔ Ghi điểm</button></div>
-  ${D.guiVe ? "" : '<p class="sai-hop nho-chu">Cần gắn link Google Sheet để gửi điểm tới app của các em.</p>'}
-  <p class="mo nho-chu" style="margin:6px 0 0">App của từng em tự cộng / trừ khi em mở app có mạng, và báo lí do ở 🔔 Thông báo. Ghi nhầm thì bấm Huỷ ở sổ bên dưới.</p>
-  <p class="nho-chu" id="ctdTT" style="margin:6px 0 0"></p>
-  <div id="soCong"></div></div>`;
+// Bảng nổi cộng / trừ điểm: mở khi cô bấm mã HS hoặc nút "cả nhóm" ở thống kê lớp, bảng Tham gia, bảng kết quả.
+// Lí do điền sẵn theo nhóm em đang nằm trong (cô sửa được). nhom: { lop, ds, ly, dau }
+const CTD_NHOM = {
+  qua: ["Đạt 1 tem", 1], chua: ["Chưa qua cổng", -1], chuaVao: ["Chưa vào app làm bài", -1], vang: ["", 1],
+  db: ["Đạt gói đặc biệt", 1], san: ["Gửi bài lên sàn thách đấu", 1], nhan: ["Nhận thách đấu của bạn", 1], kq: ["", 1]
+};
+let ctdDS = {}, ctdDem = 0;   // nhóm đang hiện trên màn hình: { khoá: { lop, ds, loai } }
+// mã HS bấm được + nút cả nhóm; dùng trong <details> "Xem mã"
+function maCTD(lop, ds, loai){
+  if (!laCo || laQL() || !ds.length) return ds.join(" · ");
+  const k = "n" + (++ctdDem); ctdDS[k] = { lop, ds: ds.slice(), loai };
+  return `<div class="ctd-mas">${ds.map(m => `<button type="button" class="ctd-ma" data-ctdk="${k}" data-ctdm="${esc(m)}" title="Cộng / trừ điểm ${esc(m)}">${esc(m)}</button>`).join("")}</div>`
+    + (ds.length > 1 ? `<button type="button" class="ctd-nhom" data-ctdk="${k}">⭐± Cộng / trừ cả ${ds.length} em</button>` : "");
 }
-function ganCongDiem(){
-  if (!$("#ctdNut")) return;
-  const { lop } = lopBaiDay(), ro = rosterLop(lop).sort((a, c) => (parseInt(a.slice(2)) || 999) - (parseInt(c.slice(2)) || 999)), vg = vangHom(lop);
-  if (ctdChon.lop !== lop) ctdChon = { lop, ds: [] };
-  ctdChon.ds = ctdChon.ds.filter(m => ro.includes(m));
-  let dau = 1;
-  const veHS = () => {
-    $("#ctdHS").innerHTML = ro.length ? ro.map(m => `<button type="button" data-ctdhs="${esc(m)}" aria-pressed="${ctdChon.ds.includes(m)}" class="${vg.has(m) ? "vang" : ""}" title="${vg.has(m) ? "Vắng hôm nay" : ""}">${esc(m)}</button>`).join("") : '<span class="mo nho-chu">Lớp chưa có sĩ số. Cô nhập sĩ số ở thẻ Lớp.</span>';
-    $("#ctdDem").textContent = ctdChon.ds.length ? "Đã chọn " + ctdChon.ds.length + " em" : "";
-  };
-  const veDau = () => document.querySelectorAll("#ctdThe .ctd-dau").forEach(b => b.setAttribute("aria-pressed", +b.dataset.dau === dau ? "true" : "false"));
-  $("#ctdHS").onclick = e => {
-    const b = e.target.closest("[data-ctdhs]"); if (!b) return; const m = b.dataset.ctdhs, i = ctdChon.ds.indexOf(m);
-    if (i < 0) ctdChon.ds.push(m); else ctdChon.ds.splice(i, 1); veHS();
-  };
-  $("#ctdCa").onclick = () => { ctdChon.ds = ro.filter(m => !vg.has(m)); veHS(); };
-  $("#ctdBo").onclick = () => { ctdChon.ds = []; veHS(); };
-  document.querySelectorAll("#ctdThe .ctd-dau").forEach(b => b.onclick = () => { dau = +b.dataset.dau; veDau(); });
-  document.querySelectorAll("#ctdThe [data-ctdso]").forEach(b => b.onclick = () => { $("#ctdSo").value = b.dataset.ctdso; });
-  document.querySelectorAll("#ctdThe [data-ctdly]").forEach(b => b.onclick = () => {
-    const x = LY_CTD[+b.dataset.ctdly]; $("#ctdLy").value = x[1]; dau = x[2]; veDau();
-    document.querySelectorAll("#ctdThe .ctd-ly").forEach(c => c.classList.toggle("xanh", c === b));
-  });
-  $("#ctdLy").oninput = () => document.querySelectorAll("#ctdThe .ctd-ly").forEach(c => c.classList.toggle("xanh", LY_CTD[+c.dataset.ctdly][1] === $("#ctdLy").value.trim()));
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-ctdk]"); if (!b) return;
+  const n = ctdDS[b.dataset.ctdk]; if (!n) return;
+  e.preventDefault(); moCongDiem(n.lop, b.dataset.ctdm ? [b.dataset.ctdm] : n.ds, n.loai);
+});
+function moCongDiem(lop, ds, loai){
+  const g = CTD_NHOM[loai] || ["", 1], vg = vangHom(lop), chon = new Set(ds);
+  let dau = g[1], w = $("#ctdNoi"); if (w) w.remove();
+  w = document.createElement("div"); w.id = "ctdNoi"; w.className = "khong-in"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Cộng / trừ điểm");
+  w.innerHTML = `<div class="ctd-hop"><div class="hang" style="justify-content:space-between"><b>⭐ Cộng / trừ điểm · lớp ${esc(lop)}</b><button type="button" class="nut nho phu" id="ctdDong" aria-label="Đóng">✕</button></div>
+  <div class="ctd-hs" id="ctdHS">${ds.map(m => `<button type="button" data-ctdhs="${esc(m)}" aria-pressed="true" class="${vg.has(m) ? "vang" : ""}" title="${vg.has(m) ? "Vắng hôm nay" : "Bấm để bỏ chọn"}">${esc(m)}</button>`).join("")}</div>
+  ${ds.length > 1 ? '<p class="mo nho-chu" style="margin:2px 0 0">Bấm vào mã để bỏ bớt em không tính.</p>' : ""}
+  <div class="hang" style="gap:6px;margin-top:10px"><button type="button" class="nut nho ctd-dau" data-dau="1">➕ Cộng</button><button type="button" class="nut nho ctd-dau" data-dau="-1">➖ Trừ</button>
+  <input type="number" id="ctdSo" min="1" max="${CTD_TOI_DA}" inputmode="numeric" placeholder="số ⭐" aria-label="Số điểm" style="width:76px;font-size:16px">
+  ${[1, 2, 5, 10].map(n => `<button type="button" class="nut nho phu" data-ctdso="${n}">${n}</button>`).join("")}</div>
+  <div class="hang" style="gap:6px;margin-top:10px">${LY_CTD.map((x, i) => `<button type="button" class="chip ctd-ly" data-ctdly="${i}">${x[0]} ${esc(x[1])}</button>`).join("")}</div>
+  <input type="text" id="ctdLy" maxlength="120" placeholder="Lí do (cô gõ hoặc chọn ở trên)" value="${esc(g[0])}" style="margin-top:6px;font-size:16px">
+  <div class="hang" style="margin-top:10px"><button type="button" class="nut" id="ctdNut">✔ Ghi điểm</button></div>
+  ${D.guiVe ? "" : '<p class="sai-hop nho-chu">Cần gắn link Google Sheet để gửi điểm tới app của các em.</p>'}</div>`;
+  document.body.appendChild(w);
+  const veDau = () => w.querySelectorAll(".ctd-dau").forEach(b => b.setAttribute("aria-pressed", +b.dataset.dau === dau ? "true" : "false"));
+  const veLy = () => w.querySelectorAll(".ctd-ly").forEach(c => c.classList.toggle("xanh", LY_CTD[+c.dataset.ctdly][1] === $("#ctdLy").value.trim()));
+  const dong = () => w.remove();
+  $("#ctdDong").onclick = dong;
+  w.onclick = e => { if (e.target === w) dong(); };
+  $("#ctdHS").onclick = e => { const b = e.target.closest("[data-ctdhs]"); if (!b) return; const m = b.dataset.ctdhs; if (chon.has(m)) chon.delete(m); else chon.add(m); b.setAttribute("aria-pressed", chon.has(m) ? "true" : "false"); };
+  w.querySelectorAll(".ctd-dau").forEach(b => b.onclick = () => { dau = +b.dataset.dau; veDau(); });
+  w.querySelectorAll("[data-ctdso]").forEach(b => b.onclick = () => { $("#ctdSo").value = b.dataset.ctdso; });
+  w.querySelectorAll("[data-ctdly]").forEach(b => b.onclick = () => { const x = LY_CTD[+b.dataset.ctdly]; $("#ctdLy").value = x[1]; dau = x[2]; veDau(); veLy(); });
+  $("#ctdLy").oninput = veLy;
   $("#ctdNut").onclick = () => {
-    const so = Math.round(+$("#ctdSo").value), ly = $("#ctdLy").value.trim().replace(/\s+/g, " "), ds = ctdChon.ds.slice();
-    if (!ds.length) return bao("Cô chọn học sinh trước nhé");
+    const so = Math.round(+$("#ctdSo").value), ly = $("#ctdLy").value.trim().replace(/\s+/g, " "), dsChon = ds.filter(m => chon.has(m));
+    if (!dsChon.length) return bao("Cô chọn ít nhất một em nhé");
     if (!(so >= 1 && so <= CTD_TOI_DA)) return bao(`Cô gõ số điểm từ 1 đến ${CTD_TOI_DA} nhé`);
     if (!ly) return bao("Cô chọn hoặc gõ lí do nhé");
-    congTruDiem(lop, ds, dau * so, ly);
+    $("#ctdNut").disabled = true;
+    congTruDiem(lop, dsChon, dau * so, ly).then(ok => { if (ok) dong(); else if ($("#ctdNut")) $("#ctdNut").disabled = false; });
   };
-  veHS(); veSoCong();
+  veDau(); veLy();
+  setTimeout(() => { const o = $("#ctdSo"); if (o && !laDienThoai()) o.focus(); }, 50);
 }
 function congTruDiem(lop, ds, d, ly, huy){
   const bai = lopBaiDay().bai;
-  if (!huy && !confirm(`${d > 0 ? "Cộng" : "Trừ"} ${Math.abs(d)} ⭐ điểm tích luỹ\nLí do: ${ly}\nLớp ${lop}: ${ds.join(", ")} (${ds.length} em)\n\nBấm OK để ghi — app của từng em tự ${d > 0 ? "cộng" : "trừ"} khi nhận tin.`)) return;
   const nd = huy ? huy.nd : ndDiemCo(d, ly);
   return dangTB(ds.map(m => ({ lop, ma: m, loai: TB_CO, nd, bai, diem: d }))).then(ok => {
-    if (!ok) return;
+    if (!ok) return false;
     const t = Date.now();
     if (huy) huy.e.hoan = t;
-    else { (kho.congTru = kho.congTru || []).push({ id: "ctd" + t, t, lop, bai, ds, d, ly }); kho.congTru = kho.congTru.slice(-300); ctdChon.ds = []; }
-    ghiKho(); veSoCong(); if (!huy && $("#ctdHS")) ganCongDiem();
+    else { (kho.congTru = kho.congTru || []).push({ id: "ctd" + t, t, lop, bai, ds, d, ly }); kho.congTru = kho.congTru.slice(-300); }
+    ghiKho(); veSoCong();
+    if (!huy) bao(`${d > 0 ? "➕ Đã cộng" : "➖ Đã trừ"} ${Math.abs(d)} ⭐ cho ${ds.length} em · ${ly}`);
     ghiNhatKyCo(lop, ds, d, huy ? huy.ly : ly);
+    return true;
   });
 }
 function huyCongDiem(id){
@@ -2542,7 +2553,7 @@ function huyCongDiem(id){
 // ghi vào Sổ điểm Google (nếu đã nối) để cô xem lại; lỗi thì chỉ báo nhỏ, điểm của em vẫn đã gửi
 async function ghiNhatKyCo(lop, ds, d, ly){
   if (!SDW() || !SDW().cauHinh()) return;
-  const tt = (s, loi) => { const n = $("#ctdTT"); if (n) { n.textContent = s; n.style.color = loi ? "#b91c1c" : ""; } };
+  const tt = s => bao(s);
   try {
     const p = await SDW().goi("get_spreadsheet"), dau = ["Thời gian", "Lớp", "Mã HS", "Học sinh", "Điểm ⭐", "Lí do"];
     if (!(p.sheets || []).some(s => s.properties.title === NK_CO)) await SDW().goi("update_spreadsheet", { requests: [{ addSheet: { properties: { title: NK_CO } } }] });
@@ -2552,21 +2563,14 @@ async function ghiNhatKyCo(lop, ds, d, ly){
     const dong = ds.map(m => [gio, lop, m, ten[m] || "", d, an(ly)]), tat = n ? dong : [dau].concat(dong), r1 = n ? n + 1 : 1;
     await SDW().goi("update_values", { range: qTab(NK_CO) + "!A" + r1 + ":F" + (r1 + tat.length - 1), values: tat, value_input_option: "USER_ENTERED" });
     tt(`📒 Đã ghi ${ds.length} dòng vào trang “${NK_CO}” của Sổ điểm.`);
-  } catch (e) { tt(`Điểm đã gửi tới app các em, nhưng chưa ghi được vào Sổ điểm: ${(e && e.message) || e}`, 1); }
+  } catch (e) { tt(`Điểm đã gửi tới app các em, nhưng chưa ghi được vào Sổ điểm: ${(e && e.message) || e}`); }
 }
 function veSoCong(){
   const v = $("#soCong"); if (!v) return; const { lop } = lopBaiDay(), hn = homNay();
   const ds = (kho.congTru || []).filter(e => e.lop === lop && new Date(e.t + 7 * 36e5).toISOString().slice(0, 10) === hn).reverse();
-  v.innerHTML = ds.length ? `<p class="nh" style="margin:10px 0 4px">Sổ cộng / trừ điểm hôm nay · lớp ${esc(lop)}</p>${ds.map(e => `<div class="dk nho-chu"><b>${new Date(e.t).toTimeString().slice(0, 5)}</b> · ${esc(e.ly)} · <b style="color:${e.d > 0 ? "var(--xanh)" : "var(--do)"}">${e.d > 0 ? "+" : "−"}${Math.abs(e.d)} ⭐</b> × ${e.ds.length}: ${e.ds.join(", ")} ${e.hoan ? '<span class="chip">đã huỷ</span>' : `<button type="button" class="nut nho phu" data-ctdhuy="${e.id}">↩️ Huỷ</button>`}</div>`).join("")}` : "";
+  v.innerHTML = ds.length ? `<details style="margin-top:8px"><summary class="nho-chu" style="font-weight:700;cursor:pointer">📒 Sổ cộng / trừ điểm hôm nay · lớp ${esc(lop)} (${ds.length} lần)</summary>${ds.map(e => `<div class="dk nho-chu"><b>${new Date(e.t).toTimeString().slice(0, 5)}</b> · ${esc(e.ly)} · <b style="color:${e.d > 0 ? "var(--xanh)" : "var(--do)"}">${e.d > 0 ? "+" : "−"}${Math.abs(e.d)} ⭐</b> × ${e.ds.length}: ${e.ds.join(", ")} ${e.hoan ? '<span class="chip">đã huỷ</span>' : `<button type="button" class="nut nho phu" data-ctdhuy="${e.id}">↩️ Huỷ</button>`}</div>`).join("")}</details>` : "";
   v.querySelectorAll("[data-ctdhuy]").forEach(b => b.onclick = () => huyCongDiem(b.dataset.ctdhuy));
 }
-// bấm ⭐ ở bảng học sinh: chọn em đó trong thẻ cộng / trừ điểm rồi cuộn tới
-function chonCongDiem(m){
-  const { lop } = lopBaiDay(); if (ctdChon.lop !== lop) ctdChon = { lop, ds: [] };
-  if (!ctdChon.ds.includes(m)) ctdChon.ds.push(m);
-  ganCongDiem(); const t = $("#ctdThe"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
 // ───── VINH DANH THÁNG: tổng hợp từ Google Sheet theo nhóm đối tượng cô tích chọn → nhất, nhì, ba → in giấy chứng nhận
 // danh: danh hiệu trên giấy · pc: phẩm chất được ghi nhận (gắn 4T) · hv: hoa văn chìm thiết bị số · bh: biểu tượng chính · nhat: nền nhạt
 const NHOM_VD = {
@@ -3104,14 +3108,14 @@ function veThamGia(ep){
       });
       return { b, gom };
     });
-    const o = (dem, co) => {
+    const o = (dem, co, loai) => {
       if (!co) return "—";
       const ma = Object.keys(dem).sort((a, c) => a.localeCompare(c, "vi", { numeric: true })), luot = ma.reduce((a, m) => a + dem[m], 0);
       if (!ma.length) return `0${siso ? "/" + siso : ""}`;
-      return `<b>${ma.length}</b>${siso ? "/" + siso : ""}${luot ? `<div class="mo nho-chu">${luot} lượt</div>` : ""}<details class="nho-chu" style="text-align:left"><summary>Xem mã</summary>${ma.join(" · ")}</details>`;
+      return `<b>${ma.length}</b>${siso ? "/" + siso : ""}${luot ? `<div class="mo nho-chu">${luot} lượt</div>` : ""}<details class="nho-chu" style="text-align:left"><summary>Xem mã</summary>${chon ? maCTD(chon, ma, loai) : ma.join(" · ")}</details>`;
     };
     v.innerHTML = `<div class="the"><div class="hang" style="justify-content:space-between"><b>🎯 Tham gia · Bài ${ptChon.bai} · ${chon ? "Lớp " + esc(chon) : "Tất cả lớp"}</b>${D.guiVe ? '<button class="nut phu nho" id="tgMoi">🔄 Cập nhật</button>' : ""}</div>
-    <div class="cuon"><table class="bang" style="margin-top:8px"><tr><th style="text-align:left">Bài</th><th>🌸 Luyện gói đặc biệt</th><th>⚔️ Gửi bài lên sàn</th><th>🤝 Nhận thách đấu</th></tr>${hang.map(h => `<tr><td style="text-align:left">Bài ${h.b.id}. ${esc(h.b.ten)}</td><td>${o(h.gom.db, true)}</td><td>${o(h.gom.san, coTD)}</td><td>${o(h.gom.nhan, coTD)}</td></tr>`).join("")}</table></div>
+    <div class="cuon"><table class="bang" style="margin-top:8px"><tr><th style="text-align:left">Bài</th><th>🌸 Luyện gói đặc biệt</th><th>⚔️ Gửi bài lên sàn</th><th>🤝 Nhận thách đấu</th></tr>${hang.map(h => `<tr><td style="text-align:left">Bài ${h.b.id}. ${esc(h.b.ten)}</td><td>${o(h.gom.db, true, "db")}</td><td>${o(h.gom.san, coTD, "san")}</td><td>${o(h.gom.nhan, coTD, "nhan")}</td></tr>`).join("")}</table></div>
     <p class="mo nho-chu">Số đậm là số học sinh, mỗi em chỉ tính 1 lần; “lượt” là tổng số lần làm. Một em có thể vừa lên sàn vừa nhận thách đấu nên không cộng các cột với nhau.</p>
     ${coTD ? "" : `<p class="sai-hop nho-chu">Dấu — là chưa có số liệu ${navigator.onLine ? "từ Google Sheet: cô dán Apps Script bản mới, chọn Phiên bản mới rồi bấm 🔄 Cập nhật." : "vì máy đang mất mạng."}</p>`}</div>`;
     if ($("#tgMoi")) $("#tgMoi").onclick = () => veThamGia(true);
@@ -3131,7 +3135,6 @@ MAN.gv = (giu) => {
   <p class="mo nho-chu" style="margin:6px 0 0">${ptChon.bai && !ptChon.tuChon ? "App hiện sẵn bài giao gần nhất. " : ""}Chỉ hiện dữ liệu của bài này. Muốn xem bài khác, cô chọn lại bài.</p>
   <details style="margin-top:8px"><summary class="nho-chu">Dán thêm mã báo cáo (nếu có)</summary><textarea id="dan" style="min-height:90px" placeholder="CSS1:... hoặc CSS2:..."></textarea></details><p></p><p></p><div class="hang">${D.guiVe ? '<button class="nut cam" id="layGS">📥 Lấy kết quả từ Google Sheet</button>' : ""}<button class="nut" id="th">Tổng hợp</button><button class="nut phu" id="csv">Tải bảng CSV</button></div></div><div id="tgBai"></div><div id="thangHS"></div><div id="kqgv"></div>
   ${theMGBC()}
-  ${theCongDiem()}
   ${theTruDiem()}
   <div class="the khong-in ${laQL() ? "an" : ""}"><b>🎫 Kiểm tra vé chuyên gia</b><div class="hang" style="margin-top:8px"><input type="text" id="vMa" placeholder="Mã HS" style="width:90px"><input type="number" id="vBai" placeholder="Bài" style="width:70px"><input type="number" id="vDiem" placeholder="Điểm" style="width:80px"><input type="text" id="vMaVe" placeholder="Mã vé" style="width:100px"><button class="nut nho" id="vKT">Kiểm tra</button></div><div id="vKQ"></div></div>
   ${theKTDH()}
@@ -3145,7 +3148,7 @@ MAN.gv = (giu) => {
   };
   let ds = [];
   ganMGBC(); ganKTDH(); const ddCu = Object.assign({}, lopBaiDay());
-  ganDangDay(() => { const d = lopBaiDay(); if (d.bai !== ddCu.bai) { ptChon.bai = d.bai; ptChon.tuChon = true; } if (d.lop !== ddCu.lop) { ptChon.lop = d.lop; ptTheoLop(); } MAN.gv(true); }); ganCongDiem(); ganTruDiem(); hienDongHo();
+  ganDangDay(() => { const d = lopBaiDay(); if (d.bai !== ddCu.bai) { ptChon.bai = d.bai; ptChon.tuChon = true; } if (d.lop !== ddCu.lop) { ptChon.lop = d.lop; ptTheoLop(); } MAN.gv(true); }); ganTruDiem(); hienDongHo();
   layTuSheet(() => { veTK(); veThamGia(); if (ptDu() && $("#th")) tong(); }); veTK(); veThamGia();
   $("#vKT").onclick = () => { const ok = maVe($("#vMa").value.trim().toUpperCase(), +$("#vBai").value, +$("#vDiem").value) === $("#vMaVe").value.trim().toUpperCase(); $("#vKQ").innerHTML = ok ? '<div class="ok-hop">✅ Vé hợp lệ.</div>' : '<div class="sai-hop">❌ Vé không khớp — cô xem lại mã HS, số bài, điểm.</div>'; };
   if (!window._ganChep) { window._ganChep = 1; document.addEventListener("click", e => { const c = e.target.closest && e.target.closest("[data-chep]"); if (c) saoChep(decodeURIComponent(c.dataset.chep)); }); }
@@ -3181,12 +3184,11 @@ MAN.gv = (giu) => {
     });
     s = phanTacDong(ds, ptChon.bai) + s;
     $("#kqgv").innerHTML = s;
-    const coCTD = !!$("#ctdThe") && !$("#ctdThe").classList.contains("an") && ptChon.lop === lopBaiDay().lop;
-    document.querySelectorAll("#kqgv td:first-child").forEach(td => { const m = td.textContent; if (/^HS\d+$/.test(m)) td.innerHTML = veBai(m) + " " + m + (coCTD ? ` <button type="button" class="ctd-nho khong-in" data-ctdma="${m}" title="Cộng / trừ điểm ${m}" aria-label="Cộng / trừ điểm ${m}">⭐±</button>` : ""); });
+    const coCTD = laCo && !laQL() && ptChon.lop !== "*", kCTD = "n" + (++ctdDem); if (coCTD) ctdDS[kCTD] = { lop: ptChon.lop, ds: ds.map(o => o.ma), loai: "kq" };
+    document.querySelectorAll("#kqgv td:first-child").forEach(td => { const m = td.textContent; if (/^HS\d+$/.test(m)) td.innerHTML = veBai(m) + " " + m + (coCTD ? ` <button type="button" class="ctd-nho khong-in" data-ctdk="${kCTD}" data-ctdm="${m}" title="Cộng / trừ điểm ${m}" aria-label="Cộng / trừ điểm ${m}">⭐±</button>` : ""); });
   };
   // bấm mã ở bảng và các mục phân tích để xem tên
   $("#kqgv").addEventListener("click", e => {
-    const ct = e.target.closest && e.target.closest("[data-ctdma]"); if (ct) return chonCongDiem(ct.dataset.ctdma);
     const o = e.target.closest("td:first-child, .chip"); if (!o || e.target.closest("button, a, summary")) return;
     const m = (o.textContent.match(/HS\d{1,4}/) || [])[0]; if (!m) return;
     const hang = o.closest("tr"), l = hang && hang.cells[1] && /^1[0-2][A-Z]/.test(hang.cells[1].textContent.trim()) ? hang.cells[1].textContent.trim() : ptChon.lop !== "*" ? ptChon.lop : "";
