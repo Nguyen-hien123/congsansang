@@ -76,6 +76,7 @@ label.nh{display:block;font-weight:600;margin:10px 0 6px}
 .bang th{background:#e6f4f2}
 .bang tr.moi td{background:#fef9c3}
 .cuon{overflow-x:auto}
+.goiy{color:#b45309;font-size:14px;margin:4px 2px 6px}.goiy:empty{display:none}textarea.o-loi{border-color:var(--cam);background:#fffbeb}
 .loi{background:#fff7ed;border-left:4px solid var(--cam);padding:10px 12px;border-radius:10px;margin-top:10px;font-size:15px}
 .ok-hop{background:#ecfdf5;border-left:4px solid var(--xanh);padding:10px 12px;border-radius:10px;margin-top:10px}
 .sai-hop{background:#fef2f2;border-left:4px solid var(--do);padding:10px 12px;border-radius:10px;margin-top:10px}
@@ -375,7 +376,7 @@ const tienDo = id => { const x = bh(id), b = D.bai.find(b => b.id === id); let d
 const ngayGio = () => new Date().toLocaleString("vi-VN", { hour12: false });
 const COT = {
   "Khảo sát": ["Thời gian", "Mã HS", "Lớp", "Lần", "C1 Đọc SGK trước giờ", "C2 Hiểu bài trên lớp", "C3 Tự tin phát biểu nhóm", "C4 Thấy Tin học thú vị", "C5 Dùng AI đúng cách", "Điều em thích", "Góp ý", "C6 Hỏi AI giúp tự tìm chỗ sai", "AI đã giúp em điều gì"],
-  "Phản tư": ["Thời gian", "Mã HS", "Lớp", "Bài", "Tên bài", "Điểm cao nhất", "Điểm lượt đầu", "Sẵn sàng", "Tự tin (1-5)", "Điều học được", "Băn khoăn", "Vận dụng", "Hỏi cô", "Câu tự ra", "Đáp án đúng", "Phương án sai"],
+  "Phản tư": ["Thời gian", "Mã HS", "Lớp", "Bài", "Tên bài", "Điểm cao nhất", "Điểm lượt đầu", "Sẵn sàng", "Tự tin (1-5)", "Điều học được", "Băn khoăn", "Vận dụng", "Hỏi cô", "Câu tự ra", "Đáp án đúng", "Phương án sai", "Cần xem lại"],
   "Cổng": ["Thời gian", "Mã HS", "Lớp", "Bài", "Tên bài", "Lượt", "Điểm", "Điểm cao nhất", "Số câu sai", "Câu sai", "Số lần rời app", "Số giây rời app"],
   "Mã báo cáo": ["Thời gian", "Mã HS", "Lớp", "Mã báo cáo (app tự cập nhật)"],
   "Hỏi AI": ["Thời gian", "Mã HS", "Lớp", "Bài", "Câu hỏi", "Việc em làm", "Kết quả"],
@@ -1516,33 +1517,110 @@ function cham(b, nd, de){
 }
 
 // ── BƯỚC 4: Phản tư
+// ───── KIỂM TRA PHẢN TƯ: nhắc nhẹ khi viết qua loa, gõ bừa, không dấu, viết tắt (chạy được trên iOS 12, Android cũ: không dùng \p{}, lookbehind)
+const KTPT = (() => {
+  const VIET = "àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ";
+  const reTu = new RegExp("[a-z0-9" + VIET + "]+", "g"), reDau = new RegExp("[" + VIET + "]");
+  const KHONG_DAU = { "đ": "d" };
+  "aàáạảãâầấậẩẫăằắặẳẵ|eèéẹẻẽêềếệểễ|iìíịỉĩ|oòóọỏõôồốộổỗơờớợởỡ|uùúụủũưừứựửữ|yỳýỵỷỹ".split("|").forEach(g => { for (let i = 1; i < g.length; i++) KHONG_DAU[g[i]] = g[0]; });
+  const boDau = t => { let s = ""; for (let i = 0; i < t.length; i++) s += KHONG_DAU[t[i]] || t[i]; return s; };
+  // âm tiết tiếng Việt (đã bỏ dấu): phụ âm đầu + vần + âm cuối
+  const reAmTiet = /^(ngh|ng|nh|ch|gh|gi|kh|ph|qu|th|tr|b|c|d|g|h|k|l|m|n|p|r|s|t|v|x)?[aeiouy]{1,3}(ng|nh|ch|c|m|n|p|t)?$/;
+  const tap = s => { const o = {}; s.split(" ").forEach(w => { if (w) o[w] = 1; }); return o; };
+  // từ tiếng Anh, lệnh Python, tên phần mềm hay gặp trong bài (không phải gõ bừa)
+  const NGOAI = tap("python list len del append insert remove pop sort sorted reverse range for while if else elif print input int float str bool true false def return idle code codex code google internet wifi virus worm trojan spyware keylogger backdoor rootkit malware hacker email gmail mail link web website online offline facebook messenger zalo tiktok youtube app apps game file scan windows defender inkscape gimp vector bitmap pixel logo ai chatgpt gemini chatbot smartphone laptop password index string split join find upper lower count max min sum abs type module import math random function bug debug test error syntaxerror nameerror typeerror indexerror valueerror zerodivisionerror local global none break continue and or not in is copy clear extend replace format online meet word excel powerpoint photoshop illustrator coreldraw html css javascript java scratch pascal cmd ok coding logic lôgic algorithm wifi mxh fb tin chat online data shopee lazada spam teams class");
+  // viết tắt kiểu tin nhắn
+  const TAT = tap("ko k chx ch chs kh khg kg hk hok hong khum dc đc đk dk bt bik bjt j z vs vc vk ng nhg lm mk mik e kbt ntn r cx cg ms đg trc thg ctr dsach csong cntt mtinh btap lquan kthuc kgian bth nma nhma mn ae ak hc hs bn kq hiu iu");
+  // câu kiểu “không có”, “em chịu”, “ok”
+  const reKhong = /^(da |dạ |thưa cô |em |e )?(hiện tại |hiện )?(em )?((không|ko|k|kh|khg|kg|hong|hông|khum|chưa|chua|khong|ko co|kco)( có| co| cos| bt| biết| biet| rõ| ro| hiểu| hieu)?( gì| gi| j| câu hỏi| cau hoi| băn khoăn| ban khoan)?( cả| ạ| a| nữa| ak)*|chịu|chiu|ok|oke|okay|có|co|rồi|roi|hết|het|bình thường|binh thuong|tất cả|tat ca)( ạ| a| cô| ak| ah)*$/;
+  // từ chung chung, không nói lên điều cụ thể
+  const CHUNG = tap("em e mình tôi học hoc được đc dc biết biet thêm them cách cach các cac những nhung nhiều nhieu rất rat về ve kiến kien thức thuc bài bai hiểu hieu rõ ro hơn hon là la và va của cua cho trong khi để de vào vao với voi có co một mot hay hiệu hữu ích bổ cũng thì rồi nữa nhất quan trọng điều việc viec làm lam áp ap dụng dung sử dùng vận cuộc sống đời thực tế hàng ngày hằng học tập tin môn lập trình máy tính công nghệ thông ứng nhau ra sao như nào thế gì nó này đó lớp cô bạn ạ a kĩ kỹ năng tốt giỏi lắm quá vui nhanh code python ngày nay sau tương lai nhiều sẽ yêu thích viết đã đang");
+  const tach = t => (t.toLowerCase().match(reTu) || []);
+  // trả về danh sách lỗi của một mục: { ma, loi } ; ma: trong | khong | bua | dau | tat | chung
+  function mot(t, bat, tieuDe, goiY){
+    t = (t || "").trim(); const tu = tach(t), chu = tu.filter(w => /[a-zđ]/.test(boDau(w)));
+    const chuan = tu.join(" ");
+    if (!chu.length) return bat ? [{ ma: "trong", loi: "Mục này em cần viết vài chữ nhé." }] : [];
+    if (reKhong.test(chuan)) return bat ? [{ ma: "khong", loi: "Mục này em cần trả lời thật, không ghi “không có”, “ok” hay “chịu” nhé. Em nhớ lại một điều nhỏ thôi cũng được." }] : [];
+    // gõ bừa: nhiều “từ” không phải tiếng Việt, không phải lệnh hay từ tiếng Anh quen thuộc; hoặc lặp kiểu hihihi, =))))
+    let bua = 0, viet = 0, coDau = 0, tat = [];
+    chu.forEach(w => {
+      const b = boDau(w);
+      if (TAT[w] || TAT[b]) { tat.push(w); return; }
+      if (NGOAI[w] || NGOAI[b]) return;
+      if (/(.)\1\1/.test(b) || /(..+)\1\1/.test(b) || (!reAmTiet.test(b) && b.length >= 3)) { bua++; return; }
+      if (reAmTiet.test(b)) { viet++; if (reDau.test(w)) coDau++; }
+    });
+    const ra = [];
+    if (bua && bua * 2 >= chu.length - tat.length) return [{ ma: "bua", loi: "Chữ này hình như gõ nhầm hoặc gõ bừa. Em viết lại thành câu có nghĩa nhé." }];
+    if (viet >= 2 && (coDau === 0 || (viet >= 5 && coDau * 5 < viet))) ra.push({ ma: "dau", loi: "Em gõ tiếng Việt có dấu nhé (bật bộ gõ Telex hoặc VNI trên bàn phím)." });
+    else if (tat.length) ra.push({ ma: "tat", loi: "Em viết đủ chữ, đừng viết tắt (" + tat.slice(0, 3).join(", ") + ") nhé." });
+    if (tieuDe) {
+      // bỏ từ chung chung và từ có sẵn trong tên bài: còn lại ít nhất 2 từ mới là cụ thể
+      const ten = {}; tach(tieuDe).forEach(w => { ten[w] = 1; ten[boDau(w)] = 1; });
+      const cuThe = chu.filter(w => !CHUNG[w] && !ten[w] && !ten[boDau(w)] && !TAT[w]);
+      if (cuThe.length < 2) ra.push({ ma: "chung", loi: goiY });
+    }
+    return ra;
+  }
+  // p = { hoc, bk, dung, hoi }, tenBai = tên bài học → { hoc: [...], bk: [...], ... }
+  function kiem(p, tenBai){
+    const ten = tenBai || " ";
+    const r = {
+      hoc: mot(p.hoc, true, ten, "Em nêu cụ thể một lệnh, một khái niệm hay một điều em mới hiểu ra trong bài, đừng chỉ chép lại tên bài nhé."),
+      bk: mot(p.bk, false),
+      dung: mot(p.dung, true, ten, "Em nêu một việc cụ thể em làm được nhờ bài này: làm gì, cho ai hoặc với cái gì."),
+      hoi: mot(p.hoi, false)
+    };
+    // chép một câu vào nhiều mục
+    const n = s => tach(s || "").join(" ");
+    if (n(p.hoc) && n(p.hoc) === n(p.dung) && !r.dung.length) r.dung.push({ ma: "chep", loi: "Mục 3 đang giống hệt mục 1. Mỗi mục là một câu hỏi khác nhau em nhé." });
+    if (n(p.bk) && (n(p.bk) === n(p.hoc) || n(p.bk) === n(p.dung)) && !r.bk.length) r.bk.push({ ma: "chep", loi: "Mục 2 đang giống mục khác. Em ghi điều em còn chưa chắc, hoặc để trống nếu không có." });
+    return r;
+  }
+  return { kiem, mot, boDau };
+})();
+const TEN_LOI_PT = { trong: "để trống", khong: "trả lời cho có", bua: "gõ bừa", dau: "không dấu", tat: "viết tắt", chung: "chung chung", chep: "chép giống mục khác" };
 function buocPhanTu(b, nd){
   const x = bh(b.id), p = x.pt || { tt: 0, hoc: "", bk: "", hoi: "", dung: "" };
-  nd.innerHTML = `<div class="the"><b>🪞 Phản tư sau bài học</b><p class="mo nho-chu">Viết ngắn, thật lòng. Cô đọc để biết cần giảng lại chỗ nào. <b>Không ghi họ tên, số điện thoại.</b></p>
+  nd.innerHTML = `<div class="the"><b>🪞 Phản tư sau bài học</b><p class="mo nho-chu">Viết ngắn, thật lòng, <b>gõ có dấu</b> và nêu điều <b>cụ thể</b> (một lệnh, một khái niệm, một ví dụ). Cô đọc để biết cần giảng lại chỗ nào. <b>Không ghi họ tên, số điện thoại.</b></p>
   <label class="nh">Em tự tin với bài này ở mức nào?</label><div class="sao" id="sao">${[1,2,3,4,5].map(i => `<button data-s="${i}" class="${i <= p.tt ? "bat" : ""}" aria-label="${i} sao">★</button>`).join("")}</div>
-  <label class="nh" for="hoc">1. Điều quan trọng nhất em học được</label><textarea id="hoc" maxlength="300">${esc(p.hoc)}</textarea>
-  <label class="nh" for="bk">2. Điều em còn băn khoăn, chưa chắc</label><textarea id="bk" maxlength="300">${esc(p.bk)}</textarea>
-  <label class="nh" for="dung">3. Em có thể dùng kiến thức này vào việc gì trong đời sống?</label><textarea id="dung" maxlength="300">${esc(p.dung)}</textarea>
-  <label class="nh" for="hoi">4. Một câu hỏi em muốn hỏi cô (nếu có)</label><textarea id="hoi" maxlength="300">${esc(p.hoi)}</textarea>
+  <label class="nh" for="hoc">1. Điều quan trọng nhất em học được</label><textarea id="hoc" maxlength="300">${esc(p.hoc)}</textarea><div class="goiy" id="g_hoc"></div>
+  <label class="nh" for="bk">2. Điều em còn băn khoăn, chưa chắc</label><textarea id="bk" maxlength="300">${esc(p.bk)}</textarea><div class="goiy" id="g_bk"></div>
+  <label class="nh" for="dung">3. Em có thể dùng kiến thức này vào việc gì trong đời sống?</label><textarea id="dung" maxlength="300">${esc(p.dung)}</textarea><div class="goiy" id="g_dung"></div>
+  <label class="nh" for="hoi">4. Một câu hỏi em muốn hỏi cô (nếu có)</label><textarea id="hoi" maxlength="300">${esc(p.hoi)}</textarea><div class="goiy" id="g_hoi"></div>
   <details style="margin-top:12px" ${p.ra ? "open" : ""}><summary><b>✍️ 5. Thử làm thầy (không bắt buộc):</b> em ra 1 câu hỏi trắc nghiệm về bài này cho các bạn</summary>
   <p class="mo nho-chu">Câu hay sẽ được cô nhờ AI phản biện rồi đưa vào Cổng kiểm tra của lớp, ghi “câu của bạn HSxx”.</p>
   <input type="text" id="raQ" maxlength="200" placeholder="Câu hỏi" value="${esc(p.ra ? p.ra.q : "")}" style="margin-bottom:6px">
   <input type="text" id="raD" maxlength="90" placeholder="Đáp án ĐÚNG" value="${esc(p.ra ? p.ra.d : "")}" style="margin-bottom:6px;border-color:#86efac">
   ${[0, 1, 2].map(i => `<input type="text" id="raS${i}" maxlength="90" placeholder="Phương án sai ${i + 1}" value="${esc(p.ra ? p.ra.s[i] : "")}" style="margin-bottom:6px">`).join("")}</details>
   <p></p>${x.pt ? `<p class="mo nho-chu">✅ Em đã gửi phản tư bài này cho cô. Mỗi bài chỉ gửi 1 lần.</p><button class="nut phu rong" id="luu">✅ Đã gửi phản tư</button>` : '<button class="nut rong" id="luu">Lưu phản tư</button>'}<div id="kqpt"></div></div>`;
-  let tt = p.tt, lanBam = 0;
+  let tt = p.tt, lanBam = 0, lanSai = 0, guiLuon = false;
+  const MUC_PT = ["hoc", "bk", "dung", "hoi"];
+  MUC_PT.forEach(f => { $("#" + f).oninput = () => { $("#" + f).classList.remove("o-loi"); $("#g_" + f).textContent = ""; }; });
   nd.querySelectorAll("#sao button").forEach(bt => bt.onclick = () => { tt = +bt.dataset.s; nd.querySelectorAll("#sao button").forEach(z => z.classList.toggle("bat", +z.dataset.s <= tt)); });
   // mỗi bài chỉ gửi phản tư 1 lần: đã gửi (kể cả lấy lại từ Sheet) thì bấm nữa chỉ nhắc, không gửi lại
   $("#luu").onclick = () => {
     if (x.pt) { lanBam++; return bao(lanBam > 2 ? `⚠️ Em đã bấm ${lanBam + 1} lần. Phản tư Bài ${b.id} đã gửi cho cô rồi, app không gửi thêm nữa.` : `⚠️ Em đã gửi phản tư Bài ${b.id} rồi. Mỗi bài chỉ gửi 1 lần nhé!`); }
     const v = id => $("#" + id).value.trim();
     if (!tt) return bao("Em chọn số sao tự tin nhé");
-    if (v("hoc").length < 5 || v("dung").length < 5) return bao("Em viết thêm ở mục 1 và mục 3 nhé");
     let ra = null; if (v("raQ") && v("raD")) { const sai = [0, 1, 2].map(i => v("raS" + i)); if (sai.some(z => !z)) return bao("Câu tự ra cần đủ 3 phương án sai nhé"); ra = { q: v("raQ"), d: v("raD"), s: sai }; }
-    x.pt = { tt, hoc: v("hoc"), bk: v("bk"), dung: v("dung"), hoi: v("hoi") }; if (ra) x.pt.ra = ra; congXP("phantu", XP.phantu);
+    // nhắc nhẹ khi viết qua loa, gõ bừa, không dấu, viết tắt; sau 2 lần nhắc em được gửi luôn, cô thấy cột “Cần xem lại”
+    const kt = KTPT.kiem({ hoc: v("hoc"), bk: v("bk"), dung: v("dung"), hoi: v("hoi") }, b.ten);
+    const coLoi = MUC_PT.filter(f => kt[f].length);
+    const xemLai = coLoi.map(f => "Mục " + (MUC_PT.indexOf(f) + 1) + ": " + kt[f].map(e => TEN_LOI_PT[e.ma]).join(", ")).join("; ");
+    MUC_PT.forEach(f => { $("#" + f).classList.toggle("o-loi", !!kt[f].length); $("#g_" + f).textContent = kt[f].map(e => "💡 " + e.loi).join(" "); });
+    if (coLoi.length && !guiLuon) {
+      lanSai++; $("#" + coLoi[0]).focus();
+      if (lanSai < 3) { $("#kqpt").innerHTML = ""; return bao("Em xem gợi ý màu cam dưới " + coLoi.map(f => "mục " + (MUC_PT.indexOf(f) + 1)).join(", ") + " nhé"); }
+      $("#kqpt").innerHTML = `<div class="loi">💡 Phản tư còn chỗ chưa rõ (${esc(xemLai)}). Em sửa theo gợi ý thì tốt nhất. Nếu em thật sự chưa viết được hơn, em vẫn gửi được: cô sẽ đọc kĩ những dòng này, và bài này chưa được cộng điểm phản tư.<div class="hang" style="margin-top:8px"><button class="nut phu" id="guiLuon">Vẫn gửi cho cô</button></div></div>`;
+      $("#guiLuon").onclick = () => { guiLuon = true; $("#luu").onclick(); };
+      return;
+    }
+    x.pt = { tt, hoc: v("hoc"), bk: v("bk"), dung: v("dung"), hoi: v("hoi") }; if (ra) x.pt.ra = ra; if (xemLai) x.pt.xl = xemLai; else congXP("phantu", XP.phantu);
     const nut = $("#luu"); nut.textContent = "✅ Đã gửi phản tư"; nut.classList.add("phu");
     ghi(); ghiNgay(b.id);
-    { const r = x.pt.ra; guiVe("Phản tư", [ngayGio(), ma, hs().lop, b.id, b.ten, x.cao, x.dau == null ? "" : x.dau, sanSang(b.id) ? "Có" : "Chưa", tt, x.pt.hoc, x.pt.bk, x.pt.dung, x.pt.hoi, r ? r.q : "", r ? r.d : "", r ? r.s.join(" | ") : ""]); }
+    { const r = x.pt.ra; guiVe("Phản tư", [ngayGio(), ma, hs().lop, b.id, b.ten, x.cao, x.dau == null ? "" : x.dau, sanSang(b.id) ? "Có" : "Chưa", tt, x.pt.hoc, x.pt.bk, x.pt.dung, x.pt.hoi, r ? r.q : "", r ? r.d : "", r ? r.s.join(" | ") : "", x.pt.xl || ""]); }
     $("#kqpt").innerHTML = sanSang(b.id) ? `<div class="ok-hop">✅ <b>Em đã SẴN SÀNG cho buổi học kế tiếp!</b> Hộ chiếu của em vừa được đóng tem Bài ${b.id}. Kết quả đã tự gửi về cô. Em có thể vào 🏅 Minh chứng để lưu ảnh minh chứng buổi học.</div><p></p><div class="hang"><button class="nut" id="xemHC">🛂 Xem hộ chiếu</button><button class="nut phu" id="ve">Về danh sách bài</button></div>` : `<div class="loi">Đã lưu phản tư. Em cần đạt từ ${D.nguong}/10 ở Cổng kiểm tra để được tính là sẵn sàng.</div>`;
     if ($("#ve")) $("#ve").onclick = () => di("nha");
     if ($("#xemHC")) $("#xemHC").onclick = () => di("hochieu");
