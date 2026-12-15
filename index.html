@@ -3215,7 +3215,8 @@ const KHOA_GV = "congsansang_tin10_gv" + (window.DATA && window.DATA.kho ? "_" +
 let kho = { lop: {}, viec: [], kq: {} }, khoaKho = KHOA_GV;
 // GV dùng thử (mã THU-XXXX do cô cấp trên Google Sheet): kho riêng, chỉ lớp được cấp, hết hạn tự đăng xuất
 let gvThu = null;
-function napKho(k){ khoaKho = k; kho = { lop: {}, viec: [], kq: {} }; try { Object.assign(kho, JSON.parse(localStorage.getItem(k) || "{}")); } catch (e) {} }
+function napKho(k){ khoaKho = k; kho = { lop: {}, viec: [], kq: {} }; try { Object.assign(kho, JSON.parse(localStorage.getItem(k) || "{}")); } catch (e) {}
+  if (kho.daDang) { delete kho.daDang; try { localStorage.setItem(k, JSON.stringify(kho)); } catch (e) {} } }   // daDang (giờ đã đăng tin cho từng em) chỉ ghi mà không nơi nào đọc, cứ dài thêm: bỏ đi cho nhẹ máy cô
 napKho(KHOA_GV);
 const ghiKho = () => { try { localStorage.setItem(khoaKho, JSON.stringify(kho)); } catch (e) { bao("Máy hết chỗ lưu — cô sao lưu rồi xoá bớt dữ liệu cũ"); } };
 
@@ -3322,7 +3323,7 @@ function dangTB(ds){
   if (!navigator.onLine) { bao("Máy cần có mạng để đăng thông báo"); return Promise.resolve(false); }
   ds = ds.map(t => Object.assign({ t: Date.now(), id: "tb" + Date.now() + Math.random().toString(36).slice(2, 6) }, t));
   return fetch(D.guiVe, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ khoa: D.guiKhoa, gv: laCo, tb: ds }) })
-    .then(() => { kho.daDang = kho.daDang || {}; ds.forEach(t => (kho.daDang[t.lop + "|" + t.ma] = kho.daDang[t.lop + "|" + t.ma] || []).push(t.t)); ghiKho(); bao(`📢 Đã đăng ${ds.length} thông báo lên app học sinh`); return true; })
+    .then(() => { bao(`📢 Đã đăng ${ds.length} thông báo lên app học sinh`); return true; })
     .catch(() => { bao("Chưa đăng được — cô thử lại khi có mạng"); return false; });
 }
 // tin "Trừ điểm" / "Hoàn điểm" của cô: app tự trừ / cộng lại điểm tích luỹ một lần cho mỗi tin
