@@ -13,6 +13,13 @@
 (function () {
   if (window.QuayHS) return;
   var LS = "quayhs.v1";
+  /* Ảnh nền Đường đua (tro-choi/anh/dua-*.jpg, cô gửi 19/12/2026). fx: chỗ vạch đích trong ảnh (px); y0..y1: dải chạy (phần của chiều cao). */
+  var BASE = (document.currentScript && document.currentScript.src || "").replace(/[^\/]*$/, "");
+  var NEN = {
+    ngua: { f: "dua-ngua.jpg", w: 1672, h: 310, fx: 1615, y0: 0.5, y1: 0.93, c: "#c99a62" },
+    ca: { f: "dua-ca.jpg", w: 1672, h: 303, fx: 1565, y0: 0.08, y1: 0.97, c: "#5bc8f5" },
+    ong: { f: "dua-ong.jpg", w: 1672, h: 311, fx: 1580, y0: 0.05, y1: 0.97, c: "#9fdcff" }
+  };
   var ANH = { ong: [], ngua: [], ca: [] };
   var ANIMALS = [
     { id: "ong", ten: "Ong", icon: "🐝" },
@@ -125,6 +132,7 @@
     '.qhs-field{width:100%;position:relative;overflow:hidden;border-radius:14px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12)}' +
     '.qhs-field.ngua{background:linear-gradient(#5fae4e 0,#5fae4e 5%,#fff 5%,#fff 6%,#c99a62 6%,#b98a54 94%,#fff 94%,#fff 95%,#5fae4e 95%)}' +
     '.qhs-field.ong{background:linear-gradient(#9fdcff,#e6f7d9)}.qhs-field.ca{background:linear-gradient(#5bc8f5,#1f6fb2)}' +
+    '.qhs-field.anh .qhs-ffin,.qhs-field.anh .qhs-fstart{display:none}' +
     '.qhs-fstart{position:absolute;top:0;bottom:0;width:4px;background:#fff;opacity:.8}' +
     '.qhs-ffin{position:absolute;top:0;bottom:0;right:10px;width:20px;z-index:3;background:repeating-conic-gradient(#1d1a14 0 25%,#fff 0 50%) 0 0/10px 10px;box-shadow:-2px 0 0 #fff,2px 0 0 #fff}' +
     '.qhs-rn{position:absolute;left:0;top:0;will-change:transform}.qhs-rn .qhs-ani{transition:transform .3s}' +
@@ -379,9 +387,20 @@
           return '<div class="qhs-rn"><span class="qhs-ani" style="width:' + aw + "px;height:" + s + 'px">' + sprite(a, i, LANE[i % LANE.length]) + '</span><span class="qhs-bub"></span></div>';
         }).join("") + "</div>";
       var F = S.querySelector(".qhs-field"), R = F.querySelectorAll(".qhs-rn"), top = a === "ngua" ? H * 0.06 : 4, bot = a === "ngua" ? H * 0.94 : H - 4;
+      var B = BASE && NEN[a];
+      if (B) {
+        /* phủ kín khung, kéo ảnh cho vạch đích trong ảnh trùng chỗ con vật về đích (cách mép phải 20px) */
+        var FW = F.clientWidth || W, k = Math.max(FW / B.w, H / B.h), bw = B.w * k, bh = B.h * k;
+        var ox = Math.max(FW - bw, Math.min(0, FW - 20 - B.fx * k)), oy = (H - bh) * 0.6, url = BASE + "anh/" + B.f;
+        F.style.background = 'url("' + url + '") ' + ox.toFixed(1) + "px " + oy.toFixed(1) + "px/" + bw.toFixed(1) + "px " + bh.toFixed(1) + "px no-repeat " + B.c;
+        var lech = Math.abs(ox + B.fx * k - (FW - 20)) > 12, im = new Image();
+        im.onload = function () { if (!lech) F.classList.add("anh"); };
+        im.src = url;
+        top = Math.max(2, B.y0 * H - s * (a === "ngua" ? 1 : 0)); bot = B.y1 * H;
+      }
       var ys = names.map(function () { return Math.round(top + Math.random() * Math.max(1, bot - top - s)); });
       Array.prototype.forEach.call(R, function (el, i) { el.style.zIndex = 10 + ys[i]; });
-      for (var d = 0; d < 6; d++) { var e = document.createElement("span"); e.className = "qhs-deco"; e.textContent = deco; e.style.left = (15 + d * 13) + "%"; e.style.top = (Math.random() * 85) + "%"; F.appendChild(e); }
+      if (!B) for (var d = 0; d < 6; d++) { var e = document.createElement("span"); e.className = "qhs-deco"; e.textContent = deco; e.style.left = (15 + d * 13) + "%"; e.style.top = (Math.random() * 85) + "%"; F.appendChild(e); }
       return { F: F, R: R, ys: ys, aw: aw, top: top, h: Math.max(1, bot - top - s) };
     }
     function put(G, f) {
