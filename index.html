@@ -967,7 +967,7 @@ async function rosterSD(){
   rosterSD.ma = {};   // { lớp: { HS07: "Họ tên" } } khi trang lớp có cột Mã HS
   const p = await SDW().goi("get_spreadsheet"), tabs = (p.sheets || []).map(s => s.properties.title), out = {};
   for (const t of tabs) {
-    if (/^(nhật ký điểm|tổng điểm|hướng dẫn|nguồn\s*-|bài nộp)/i.test(t.normalize("NFC"))) continue;
+    if (/^(nhật ký điểm|tổng điểm|hướng dẫn|nguồn\s*-|bài nộp|nội quy)/i.test(t.normalize("NFC"))) continue;
     const rows = ((await SDW().goi("get_values", { range: qTab(t) + "!A1:Z1000" })) || {}).values || [];
     for (let h = 0; h < Math.min(rows.length, 10); h++) {
       const r = (rows[h] || []).map(foldTC), iN = r.findIndex(v => /^(ho va ten|ho ten|ten hoc sinh|hoc sinh|ho va ten hoc sinh)$/.test(v)),

@@ -17,7 +17,7 @@
   var SHEET_ID = "1PjYPzHlCmRyW6_TOL3EkedZ70Xdtv-TcHI5WvNRyrEo";
   var HEAD = ["Ngày", "Lớp", "STT", "Tên HS", "Điểm danh", "Lúc", "Mốc"];   // "Tên HS": cố ý không phải "Họ và tên" để Sổ điểm không coi trang này là một lớp
   var TT = { P: "Vắng có phép", C: "Cúp tiết", T: "Đi trễ" };
-  var BO_TRANG = /^(nhật ký điểm|tổng điểm|hướng dẫn|nguồn\s*-|bài nộp|điểm danh)/i;
+  var BO_TRANG = /^(nhật ký điểm|tổng điểm|hướng dẫn|nguồn\s*-|bài nộp|điểm danh|nội quy)/i;
   var GIU_NGAY = 120;
 
   var _get = Storage.prototype.getItem, _set = Storage.prototype.setItem;
