@@ -81,6 +81,62 @@
       g.gain.exponentialRampToValueAtTime(0.0001, s + (dur || 0.08)); o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + (dur || 0.08) + 0.02);
     } catch (e) {}
   }
+  /* ---------- âm thanh kịch tính cho đường đua (tự tổng hợp, không cần tệp) ---------- */
+  var nbuf = null;
+  function A() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended" && ac.resume) ac.resume(); return ac; } catch (e) { return null; } }
+  function noiseBuf(a) { if (nbuf) return nbuf; var n = a.sampleRate, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return (nbuf = b); }
+  /* tiếng ồn qua bộ lọc: trống, chũm choẹ, tiếng vó, tiếng vỗ tay */
+  function noise(t, dur, vol, ftype, freq, q, att) {
+    var a = A(); if (!a) return;
+    try {
+      var s = a.currentTime + (t || 0), src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = noiseBuf(a); f.type = ftype || "bandpass"; f.frequency.value = freq || 1000; f.Q.value = q || 1;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol || 0.2, s + (att || 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+      src.connect(f); f.connect(g); g.connect(a.destination); src.start(s, Math.random() * 0.5); src.stop(s + dur + 0.05);
+    } catch (e) {}
+  }
+  /* một nốt trượt cao độ (tiếng lên dây hồi hộp, tiếng "uôi uôi" khi vấp) */
+  function slide(f0, f1, t, dur, vol, type, lp) {
+    var a = A(); if (!a) return;
+    try {
+      var s = a.currentTime + (t || 0), o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
+      o.type = type || "sawtooth"; o.frequency.setValueAtTime(f0, s); o.frequency.exponentialRampToValueAtTime(f1, s + dur);
+      f.type = "lowpass"; f.frequency.value = lp || 2200;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol || 0.08, s + Math.min(0.08, dur / 3)); g.gain.setValueAtTime(vol || 0.08, s + dur * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+      o.connect(f); f.connect(g); g.connect(a.destination); o.start(s); o.stop(s + dur + 0.05);
+    } catch (e) {}
+  }
+  var SFX = {
+    /* trống dồn: tiếng gõ nhanh dần, to dần, kèm tiếng lên dây cao dần */
+    roll: function (t, dur) {
+      var x = 0, n = 0;
+      while (x < dur && n < 160) { var p = x / dur; noise(t + x, 0.06, 0.05 + 0.2 * p * p, "bandpass", 180 + 120 * p, 1.2); x += 0.09 - 0.055 * p; n++; }
+      slide(110, 440, t, dur, 0.05, "sawtooth", 900); slide(165, 660, t, dur, 0.035, "square", 700);
+    },
+    /* lúc ló tên: chũm choẹ + kèn đồng (hợp âm trưởng) */
+    boom: function (t, big) {
+      noise(t, big ? 1.6 : 0.9, big ? 0.4 : 0.25, "highpass", 5000, 0.7);
+      noise(t, 0.35, 0.5, "lowpass", 120, 1);
+      [523, 659, 784, 1047].forEach(function (f, i) { slide(f, f, t + i * 0.07, big ? 0.9 : 0.5, 0.06, "sawtooth", 2600); });
+      if (big) [523, 659, 784].forEach(function (f) { slide(f * 2, f * 2, t + 0.45, 0.9, 0.04, "square", 3000); });
+    },
+    /* cả lớp vỡ òa: tiếng hò reo + vỗ tay */
+    cheer: function (t, dur) {
+      noise(t, dur, 0.12, "bandpass", 700, 0.8, 0.25); noise(t + 0.1, dur * 0.8, 0.08, "bandpass", 1400, 1.2, 0.3);
+      for (var i = 0; i < 70; i++) { var x = Math.random() * dur * Math.random(); noise(t + x, 0.03, 0.08 + Math.random() * 0.1, "bandpass", 1100 + Math.random() * 1400, 1.5); }
+    },
+    /* con dẫn đầu vấp: "uôi uôi" đi xuống */
+    trip: function (t) { slide(330, 300, t, 0.3, 0.07, "sawtooth", 1200); slide(300, 260, t + 0.32, 0.3, 0.07, "sawtooth", 1200); slide(260, 160, t + 0.64, 0.6, 0.07, "sawtooth", 1000); },
+    /* bước chạy của từng loài */
+    step: function (a, sp) {
+      if (a === "ngua") { noise(0, 0.05, 0.1 * sp, "lowpass", 380, 1); noise(0.07, 0.05, 0.08 * sp, "lowpass", 300, 1); }
+      else if (a === "ong") slide(190 + 30 * Math.random(), 210, 0, 0.12, 0.025 * sp, "sawtooth", 800);
+      else slide(300 + 200 * Math.random(), 900, 0, 0.06, 0.04 * sp, "sine", 4000);
+    },
+    /* đếm ngược 3 - 2 - 1 - chạy */
+    count: function () { noise(0, 0.12, 0.25, "lowpass", 160, 1); noise(0.45, 0.12, 0.25, "lowpass", 160, 1); slide(440, 440, 0, 0.15, 0.08, "square"); slide(440, 440, 0.45, 0.15, 0.08, "square"); slide(880, 880, 0.9, 0.35, 0.1, "square"); noise(0.9, 0.5, 0.3, "highpass", 4000, 0.7); }
+  };
+
 
   /* ---------- hình vẽ con vật (quay mặt sang phải) ---------- */
   function svgAnimal(a, c, lane) {
@@ -138,7 +194,7 @@
     '.qhs-rn{position:absolute;left:0;top:0;will-change:transform}.qhs-rn .qhs-ani{transition:transform .3s}' +
     '.qhs-ani{position:relative;flex:none;display:block}.qhs-ani .qhs-svg,.qhs-ani .qhs-img{width:100%;height:100%;display:block;object-fit:contain}' +
     '.qhs-bub{position:absolute;bottom:92%;right:0;white-space:nowrap;font:800 1.05rem "Baloo 2",system-ui,sans-serif;background:#fff;border:3px solid #ff4f8b;border-radius:999px;padding:0 12px;display:none;box-shadow:0 3px 8px rgba(0,0,0,.3)}' +
-    '.qhs-rn.vot{z-index:5000!important}.qhs-rn.dang{z-index:6000!important}.qhs-rn.vot .qhs-ani{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px #ffc83d)}.qhs-rn.vot .qhs-bub,.qhs-rn.trip .qhs-bub{display:block}' +
+    '.qhs-rn.dang{z-index:6000!important}.qhs-glow{display:none;position:absolute;left:-20%;top:-25%;width:140%;height:150%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,150,.95),rgba(255,200,61,.55) 55%,rgba(255,200,61,0))}.qhs-rn.vot .qhs-glow{display:block}.qhs-rn.vot .qhs-bub,.qhs-rn.trip .qhs-bub{display:block}' +
     '.qhs-rn.lo .qhs-bub{background:#fff7c2;border-color:#ffc83d;font-size:1.3rem;animation:qhsPop .45s both}.qhs-rn.trip .qhs-ani{transform:rotate(-24deg) translateY(6px)}.qhs-rn.trip .qhs-bub{border-color:#8a7d62;font-size:.95rem}' +
     '.qhs-rn.lose{opacity:.45}.qhs-rn.duoi .qhs-bub{bottom:auto;top:92%}' +
     '.qhs-rank{display:inline-grid;vertical-align:middle;margin:0 6px 0 -8px;width:1.5em;height:1.5em;border-radius:50%;background:#ffc83d;border:2px solid #1d1a14;place-items:center;font:800 .85em "Baloo 2",sans-serif;animation:qhsPop .4s both}' +
@@ -384,7 +440,7 @@
       var deco = a === "ca" ? "🫧" : a === "ong" ? "🌼" : "🌿";
       S.innerHTML = '<div class="qhs-field ' + a + (N > 24 ? " nhieu" : "") + '" style="height:' + H + 'px"><div class="qhs-fstart" style="left:' + (12 + aw) + 'px"></div><div class="qhs-ffin"></div>' +
         '<div class="qhs-boom" aria-live="polite"></div>' + names.map(function (n, i) {
-          return '<div class="qhs-rn"><span class="qhs-ani" style="width:' + aw + "px;height:" + s + 'px">' + sprite(a, i, LANE[i % LANE.length]) + '</span><span class="qhs-bub"></span></div>';
+          return '<div class="qhs-rn"><span class="qhs-glow" style="width:' + Math.round(aw * 1.4) + "px;height:" + Math.round(s * 1.5) + 'px;left:' + Math.round(-aw * 0.2) + "px;top:" + Math.round(-s * 0.25) + 'px"></span><span class="qhs-ani" style="width:' + aw + "px;height:" + s + 'px">' + sprite(a, i, LANE[i % LANE.length]) + '</span><span class="qhs-bub"></span></div>';
         }).join("") + "</div>";
       var F = S.querySelector(".qhs-field"), R = F.querySelectorAll(".qhs-rn"), top = a === "ngua" ? H * 0.06 : 4, bot = a === "ngua" ? H * 0.94 : H - 4;
       var B = BASE && NEN[a];
@@ -404,8 +460,10 @@
       return { F: F, R: R, ys: ys, aw: aw, top: top, h: Math.max(1, bot - top - s) };
     }
     function put(G, f) {
-      var x0 = 12, x1 = Math.max(x0 + 10, G.F.clientWidth - G.aw - 20);
-      Array.prototype.forEach.call(G.R, function (el, i) { el.style.transform = "translate(" + (x0 + (x1 - x0) * Math.max(0, Math.min(1, f(i)))).toFixed(1) + "px," + G.ys[i] + "px)"; });
+      var now = Date.now();
+      if (!G.wT || now - G.wT > 500) { G.wT = now; G.W = G.F.clientWidth; }
+      var x0 = 12, x1 = Math.max(x0 + 10, G.W - G.aw - 20);
+      Array.prototype.forEach.call(G.R, function (el, i) { el.style.transform = "translate3d(" + (x0 + (x1 - x0) * Math.max(0, Math.min(1, f(i)))).toFixed(2) + "px," + G.ys[i] + "px,0)"; });
     }
     function preview(S, r) {
       clampN();
@@ -447,23 +505,31 @@
       var cand = []; wi.forEach(function (w, i) { if (w < 0) cand.push(i); });
       var decoy = cand.length ? cand[Math.floor(Math.random() * cand.length)] : -1;
       /* b: chỗ trong đàn (-1 cuối, 1 đầu); bạn được chọn nấp ở giữa hoặc cuối đàn */
-      var P = field.map(function (n, i) { return { b: wi[i] >= 0 ? -0.8 + Math.random() * 0.9 : Math.random() * 2 - 1, f: 0.5 + Math.random() * 0.9, ph: Math.random() * 6.28 }; });
+      var P = field.map(function (n, i) { return { b: wi[i] >= 0 ? -0.8 + Math.random() * 0.9 : Math.random() * 2 - 1, f: 0.6 + Math.random() * 0.8, ph: Math.random() * 6.28 }; });
       if (decoy >= 0) P[decoy].b = 1.15;
       var T1 = 4800, Ds = 1700, gap = Math.max(520, Math.min(1300, 4800 / k)), T2 = T1 + 900;
       var go0 = win.map(function (n, j) { return T2 + j * gap; });
       var end = go0[k - 1] + Ds + 600, trip = go0[0] + Ds * 0.45, SP = 0.075;
-      var packC = function (t) { if (t <= T1) { var u = t / T1; return 0.04 + 0.58 * ((u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u)) * 0.35 + u * 0.65); } return 0.62 + 0.08 * (1 - Math.exp(-(t - T1) / 2200)); };
+      /* chuyển động mượt: đàn chạy theo một đường cong liền, mỗi con chỉ nhanh / chậm hơn đàn một chút theo thời gian
+         (không bao giờ chạy lùi), vận tốc nối liền ở mọi chỗ chuyển: vào chặng cuối, vọt lên, vấp ngã */
+      var VE = 0.58 * 0.65 / T1, TAU = 1800;
+      var packC = function (t) { if (t <= T1) { var u = t / T1; return 0.04 + 0.58 * ((u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u)) * 0.35 + u * 0.65); } return 0.62 + VE * TAU * (1 - Math.exp(-(t - T1) / TAU)); };
+      var tw = function (i, t) { return 320 * Math.sin(6.283 * P[i].f * t / 4000 + P[i].ph) * Math.min(1, t / 1500); };
       var base = function (i, t) {
-        var ramp = Math.min(1, t / 1400), p = packC(t) + SP * ramp * (P[i].b + 0.45 * Math.sin(6.283 * P[i].f * t / 1000 + P[i].ph));
-        if (i === decoy && t > T1) p += 0.05 * Math.min(1, (t - T1) / 900);
+        var p = packC(Math.max(0, t + tw(i, t))) + SP * Math.min(1, t / 1400) * P[i].b;
+        if (i === decoy && t > T1) { var z = Math.min(1, (t - T1) / 900); p += 0.05 * z * z * (3 - 2 * z); }
         return Math.max(0, p);
       };
-      var tripP = decoy >= 0 ? base(decoy, trip) : 0;
-      var p0 = win.map(function (n, j) { return base(field.indexOf(n), go0[j]); });
+      var vel = function (i, t) { return (base(i, t + 8) - base(i, t - 8)) / 16; };
+      var tripP = decoy >= 0 ? base(decoy, trip) : 0, tripV = decoy >= 0 ? vel(decoy, trip) : 0;
+      var p0 = win.map(function (n, j) { return base(field.indexOf(n), go0[j]); }), v0 = win.map(function (n, j) { return vel(field.indexOf(n), go0[j]) * Ds; });
       var pos = function (i, t) {
         var w = wi[i];
-        if (w >= 0 && t >= go0[w]) { var q = Math.min(1, (t - go0[w]) / Ds), e = 1 - (1 - q) * (1 - q) * (1 - q); return p0[w] + (1 - p0[w]) * e; }
-        if (i === decoy && t >= trip) return tripP - 0.02 * Math.min(1, (t - trip) / 400);
+        if (w >= 0 && t >= go0[w]) {
+          var q = Math.min(1, (t - go0[w]) / Ds), D = 1 - p0[w], m0 = Math.min(v0[w], 2 * D), m1 = 1.4 * D, q2 = q * q, q3 = q2 * q;
+          return p0[w] + m0 * (q3 - 2 * q2 + q) + D * (3 * q2 - 2 * q3) + m1 * (q3 - q2);
+        }
+        if (i === decoy && t >= trip) return tripP + tripV * 260 * (1 - Math.exp(-(t - trip) / 260));
         return base(i, t);
       };
       var st = win.map(function () { return 0; });
@@ -474,28 +540,30 @@
         boom.classList.remove("on"); void boom.offsetWidth;
         boom.innerHTML = (avOf(win[j], "qhs-avb") || "🎉 ") + esc(win[j]) + (k > 1 ? "<small>bạn thứ " + (j + 1) + " / " + k + "</small>" : "");
         boom.classList.add("on");
-        if (snd()) { beep(784, 0, 0.12, 0.13); beep(988, 0.1, 0.12, 0.13); beep(1319, 0.2, 0.3, 0.14); }
+        if (snd()) { SFX.boom(0, j === 0 || j === k - 1); if (j === k - 1) SFX.cheer(0.15, k > 1 ? 3 : 2.6); else if (j === 0) SFX.cheer(0.1, 1.2); }
       }
       Array.prototype.forEach.call(R, function (el, i) { el.classList.add("qhs-go"); if (G.ys[i] < 34) el.classList.add("duoi"); });
       put(G, function (i) { return base(i, 0); });
-      if (snd()) { beep(440, 0, 0.18, 0.12); beep(440, 0.5, 0.18, 0.12); beep(880, 1.0, 0.35, 0.14); }
+      if (snd()) SFX.count();
       await wait(reduce() ? 0 : 1100);
       if (reduce()) {
         put(G, function (i) { return wi[i] >= 0 ? 1 : 0.75; });
-        win.forEach(function (n, j) { R[field.indexOf(n)].classList.add("vot"); show(j); });
+        win.forEach(function (n, j) { var i = field.indexOf(n); R[i].classList.add("vot"); R[i].style.zIndex = 5000 + G.ys[i]; show(j); });
       } else await new Promise(function (res) {
-        var t0 = performance.now(), lastTick = 0, tripped = false;
+        var t0 = performance.now(), lastTick = 0, tripped = false, rolled = 0;
         (function fr(now) {
           if (!cur) return res();
           var t = now - t0; put(G, function (i) { return pos(i, t); });
+          /* trống dồn trước mỗi lần ló tên: lần đầu dài từ lúc vào chặng cuối, các lần sau ngắn hơn */
+          if (snd() && rolled < k) { var rv = go0[rolled] + Ds * 0.7, rs = rolled ? Math.max(rv - 1300, go0[rolled - 1] + Ds * 0.7 + 250) : T1 - 300; if (t >= rs) { if (rv - t > 200) SFX.roll(0, (rv - t) / 1000); rolled++; } }
           win.forEach(function (n, j) {
             var i = field.indexOf(n);
-            if (st[j] === 0 && t >= go0[j]) { st[j] = 1; R[i].classList.add("vot", "dang"); setBub(i, "❓"); if (snd()) { beep(520, 0, 0.07, 0.1); beep(700, 0.07, 0.07, 0.1); beep(940, 0.14, 0.1, 0.1); } }
+            if (st[j] === 0 && t >= go0[j]) { st[j] = 1; R[i].classList.add("vot", "dang"); R[i].style.zIndex = 5000 + G.ys[i]; setBub(i, "❓"); if (snd()) slide(400, 1600, 0, 0.5, 0.05, "triangle", 4000); }
             if (st[j] === 1 && t >= go0[j] + Ds * 0.7) { st[j] = 2; show(j); }
             if (st[j] === 2 && t >= go0[j] + Ds) { st[j] = 3; R[i].classList.remove("qhs-go", "dang"); }
           });
-          if (!tripped && decoy >= 0 && t >= trip) { tripped = true; R[decoy].classList.add("trip"); R[decoy].classList.remove("qhs-go"); setBub(decoy, "💫 Ối!"); if (snd()) beep(180, 0, 0.25, 0.12, "sawtooth"); }
-          if (snd() && t - lastTick > 180 && t < go0[k - 1] + Ds) { lastTick = t; beep(a === "ngua" ? 140 : a === "ong" ? 320 : 240, 0, 0.04, 0.04, "square"); }
+          if (!tripped && decoy >= 0 && t >= trip) { tripped = true; R[decoy].classList.add("trip"); R[decoy].classList.remove("qhs-go"); setBub(decoy, "💫 Ối!"); if (snd()) SFX.trip(0); }
+          if (snd() && t < go0[k - 1] + Ds && t - lastTick > (t < T1 ? 230 - 90 * t / T1 : 150)) { lastTick = t; SFX.step(a, t < T1 ? 0.6 + 0.4 * t / T1 : 0.6); }
           if (t < end) requestAnimationFrame(fr); else res();
         })(performance.now());
       });
@@ -509,7 +577,7 @@
       var got = C.mode === "dua" ? await race(k) : await spinWheel(k);
       busy = false; if (!cur) return;
       last = got; showRes(); sync();
-      if (snd()) { beep(523, 0, 0.15); beep(659, 0.12, 0.15); beep(784, 0.24, 0.3); }
+      if (snd() && C.mode !== "dua") { beep(523, 0, 0.15); beep(659, 0.12, 0.15); beep(784, 0.24, 0.3); }
       if (o.onPick) try { o.onPick(got.slice()); } catch (e) {}
     }
     veil.querySelectorAll("[data-m]").forEach(function (i) { i.onchange = function () { C.mode = i.dataset.m; setCfg(C); last = []; showRes(); sync(); stage(); }; });
