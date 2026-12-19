@@ -134,7 +134,7 @@
       else slide(300 + 200 * Math.random(), 900, 0, 0.06, 0.04 * sp, "sine", 4000);
     },
     /* đếm ngược 3 - 2 - 1 - chạy */
-    count: function () { noise(0, 0.12, 0.25, "lowpass", 160, 1); noise(0.45, 0.12, 0.25, "lowpass", 160, 1); slide(440, 440, 0, 0.15, 0.08, "square"); slide(440, 440, 0.45, 0.15, 0.08, "square"); slide(880, 880, 0.9, 0.35, 0.1, "square"); noise(0.9, 0.5, 0.3, "highpass", 4000, 0.7); }
+    count: function () { noise(0, 0.12, 0.25, "lowpass", 160, 1); noise(0.25, 0.12, 0.25, "lowpass", 160, 1); slide(440, 440, 0, 0.12, 0.08, "square"); slide(440, 440, 0.25, 0.12, 0.08, "square"); slide(880, 880, 0.5, 0.3, 0.1, "square"); noise(0.5, 0.5, 0.3, "highpass", 4000, 0.7); }
   };
 
 
@@ -507,17 +507,18 @@
       /* b: chỗ trong đàn (-1 cuối, 1 đầu); bạn được chọn nấp ở giữa hoặc cuối đàn */
       var P = field.map(function (n, i) { return { b: wi[i] >= 0 ? -0.8 + Math.random() * 0.9 : Math.random() * 2 - 1, f: 0.6 + Math.random() * 0.8, ph: Math.random() * 6.28 }; });
       if (decoy >= 0) P[decoy].b = 1.15;
-      var T1 = 4800, Ds = 1700, gap = Math.max(520, Math.min(1300, 4800 / k)), T2 = T1 + 900;
+      /* cả lượt đua khoảng 3 giây (cô dặn): chạy chung 1,5 giây, bạn được chọn vọt lên, ló tên ở giây thứ 2,5 */
+      var T1 = 1500, Ds = 1000, gap = Math.max(300, Math.min(700, 2100 / k)), T2 = T1 + 300;
       var go0 = win.map(function (n, j) { return T2 + j * gap; });
-      var end = go0[k - 1] + Ds + 600, trip = go0[0] + Ds * 0.45, SP = 0.075;
+      var end = go0[k - 1] + Ds + 300, trip = go0[0] + Ds * 0.45, SP = 0.075;
       /* chuyển động mượt: đàn chạy theo một đường cong liền, mỗi con chỉ nhanh / chậm hơn đàn một chút theo thời gian
          (không bao giờ chạy lùi), vận tốc nối liền ở mọi chỗ chuyển: vào chặng cuối, vọt lên, vấp ngã */
-      var VE = 0.58 * 0.65 / T1, TAU = 1800;
+      var VE = 0.58 * 0.65 / T1, TAU = 700;
       var packC = function (t) { if (t <= T1) { var u = t / T1; return 0.04 + 0.58 * ((u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u)) * 0.35 + u * 0.65); } return 0.62 + VE * TAU * (1 - Math.exp(-(t - T1) / TAU)); };
-      var tw = function (i, t) { return 320 * Math.sin(6.283 * P[i].f * t / 4000 + P[i].ph) * Math.min(1, t / 1500); };
+      var tw = function (i, t) { return 150 * Math.sin(6.283 * P[i].f * t / 2000 + P[i].ph) * Math.min(1, t / 600); };
       var base = function (i, t) {
-        var p = packC(Math.max(0, t + tw(i, t))) + SP * Math.min(1, t / 1400) * P[i].b;
-        if (i === decoy && t > T1) { var z = Math.min(1, (t - T1) / 900); p += 0.05 * z * z * (3 - 2 * z); }
+        var p = packC(Math.max(0, t + tw(i, t))) + SP * Math.min(1, t / 600) * P[i].b;
+        if (i === decoy && t > T1) { var z = Math.min(1, (t - T1) / 350); p += 0.05 * z * z * (3 - 2 * z); }
         return Math.max(0, p);
       };
       var vel = function (i, t) { return (base(i, t + 8) - base(i, t - 8)) / 16; };
@@ -529,7 +530,7 @@
           var q = Math.min(1, (t - go0[w]) / Ds), D = 1 - p0[w], m0 = Math.min(v0[w], 2 * D), m1 = 1.4 * D, q2 = q * q, q3 = q2 * q;
           return p0[w] + m0 * (q3 - 2 * q2 + q) + D * (3 * q2 - 2 * q3) + m1 * (q3 - q2);
         }
-        if (i === decoy && t >= trip) return tripP + tripV * 260 * (1 - Math.exp(-(t - trip) / 260));
+        if (i === decoy && t >= trip) return tripP + tripV * 200 * (1 - Math.exp(-(t - trip) / 200));
         return base(i, t);
       };
       var st = win.map(function () { return 0; });
@@ -545,7 +546,7 @@
       Array.prototype.forEach.call(R, function (el, i) { el.classList.add("qhs-go"); if (G.ys[i] < 34) el.classList.add("duoi"); });
       put(G, function (i) { return base(i, 0); });
       if (snd()) SFX.count();
-      await wait(reduce() ? 0 : 1100);
+      await wait(reduce() ? 0 : 600);
       if (reduce()) {
         put(G, function (i) { return wi[i] >= 0 ? 1 : 0.75; });
         win.forEach(function (n, j) { var i = field.indexOf(n); R[i].classList.add("vot"); R[i].style.zIndex = 5000 + G.ys[i]; show(j); });
@@ -563,7 +564,7 @@
             if (st[j] === 2 && t >= go0[j] + Ds) { st[j] = 3; R[i].classList.remove("qhs-go", "dang"); }
           });
           if (!tripped && decoy >= 0 && t >= trip) { tripped = true; R[decoy].classList.add("trip"); R[decoy].classList.remove("qhs-go"); setBub(decoy, "💫 Ối!"); if (snd()) SFX.trip(0); }
-          if (snd() && t < go0[k - 1] + Ds && t - lastTick > (t < T1 ? 230 - 90 * t / T1 : 150)) { lastTick = t; SFX.step(a, t < T1 ? 0.6 + 0.4 * t / T1 : 0.6); }
+          if (snd() && t < go0[k - 1] + Ds && t - lastTick > (t < T1 ? 190 - 70 * t / T1 : 120)) { lastTick = t; SFX.step(a, t < T1 ? 0.6 + 0.4 * t / T1 : 0.6); }
           if (t < end) requestAnimationFrame(fr); else res();
         })(performance.now());
       });
