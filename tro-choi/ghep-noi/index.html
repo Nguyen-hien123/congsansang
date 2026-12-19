@@ -119,7 +119,8 @@ table.key td:first-child{font-weight:700}
 /* QUAY-HS START */
 /* QuayHS – quay chọn học sinh dùng chung cho các trò chơi lớp học.
    - Quay nhiều bạn một lần, mỗi bạn chỉ trúng một lần (nhớ theo lớp trong máy) cho đến khi bấm "Làm mới danh sách".
-   - Hai hình thức: Vòng quay, hoặc Đường đua (ong / ngựa / cá).
+   - Hai hình thức: Vòng quay, hoặc Đường đua (ong / ngựa / cá): cả lớp (các bạn chưa được gọi) chạy chung một đường,
+     con vật chồng lên nhau, không hiện tên; gần về đích bạn được chọn mới vọt ra và ló tên.
    Dùng:  QuayHS.open({ names:[...] | ()=>[...], key:"tên-app:lớp", onPick(list){}, onChoose(name){}, chooseHint:"", sound:()=>true })
    Ảnh con vật thật (PNG nền trong suốt, quay mặt sang PHẢI): QuayHS.ANH.ong = ["ong-vang.png", ...]; tương tự ngua, ca.
    Khi danh sách ảnh rỗng, dùng hình vẽ SVG có sẵn. */
@@ -235,21 +236,26 @@ table.key td:first-child{font-weight:700}
     '.qhs-chip i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1d1a14;color:#fff;font-size:1rem}button.qhs-chip{min-height:auto}.qhs-chip.on{background:#ffe3ee;border-color:#ff4f8b}' +
     '.qhs-ft{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}.qhs-ft .qhs-sp{flex:1}' +
     '.qhs-his{font-size:.9rem;color:#5c5240}.qhs-his summary{cursor:pointer}' +
-    '.qhs-track{width:100%;position:relative;display:flex;flex-direction:column;padding:8px 0}' +
-    '.qhs-track.ngua{background:#5fae4e}.qhs-track.ong{background:linear-gradient(#bfe9ff,#e6f7d9)}.qhs-track.ca{background:linear-gradient(#5bc8f5,#1f6fb2)}' +
-    '.qhs-lane{position:relative;display:flex;align-items:center}' +
-    '.qhs-track.ngua .qhs-lane{background:#c99a62;border-top:3px solid #fff;margin:0 0 2px}.qhs-track.ngua .qhs-lane:last-child{border-bottom:3px solid #fff}' +
-    '.qhs-track.ong .qhs-lane{border-bottom:2px dashed rgba(255,255,255,.9)}.qhs-track.ca .qhs-lane{border-bottom:4px dotted rgba(255,255,255,.75)}' +
-    '.qhs-start{position:absolute;top:0;bottom:0;width:4px;background:#fff;opacity:.8}' +
-    '.qhs-fin{position:absolute;top:0;bottom:0;right:0;width:22px;z-index:1;background:repeating-conic-gradient(#1d1a14 0 25%,#fff 0 50%) 0 0/11px 11px;box-shadow:-2px 0 0 #fff}' +
-    '.qhs-run{position:absolute;left:0;top:50%;display:flex;align-items:center;gap:4px;will-change:transform;z-index:2}' +
-    '.qhs-ani{position:relative;flex:none}.qhs-ani .qhs-svg,.qhs-ani .qhs-img{width:100%;height:100%;display:block;object-fit:contain}' +
-    '.qhs-tag{position:absolute;right:100%;margin-right:2px;white-space:nowrap;font-weight:700;background:rgba(255,255,255,.92);border-radius:999px;padding:1px 10px;border:2px solid var(--lc);box-shadow:0 2px 4px rgba(0,0,0,.2)}' +
-    '.qhs-rank{display:inline-grid;vertical-align:middle;margin:0 6px 0 -6px;width:1.5em;height:1.5em;border-radius:50%;background:#ffc83d;border:2px solid #1d1a14;place-items:center;font:800 .95em "Baloo 2",sans-serif;animation:qhsPop .4s both}' +
-    '.qhs-lane.lose .qhs-run{opacity:.55}.qhs-lane.win .qhs-tag{background:#fff7c2}' +
+    '.qhs-field{width:100%;position:relative;overflow:hidden;border-radius:14px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12)}' +
+    '.qhs-field.ngua{background:linear-gradient(#5fae4e 0,#5fae4e 5%,#fff 5%,#fff 6%,#c99a62 6%,#b98a54 94%,#fff 94%,#fff 95%,#5fae4e 95%)}' +
+    '.qhs-field.ong{background:linear-gradient(#9fdcff,#e6f7d9)}.qhs-field.ca{background:linear-gradient(#5bc8f5,#1f6fb2)}' +
+    '.qhs-fstart{position:absolute;top:0;bottom:0;width:4px;background:#fff;opacity:.8}' +
+    '.qhs-ffin{position:absolute;top:0;bottom:0;right:10px;width:20px;z-index:3;background:repeating-conic-gradient(#1d1a14 0 25%,#fff 0 50%) 0 0/10px 10px;box-shadow:-2px 0 0 #fff,2px 0 0 #fff}' +
+    '.qhs-rn{position:absolute;left:0;top:0;will-change:transform}.qhs-rn .qhs-ani{transition:transform .3s}' +
+    '.qhs-ani{position:relative;flex:none;display:block}.qhs-ani .qhs-svg,.qhs-ani .qhs-img{width:100%;height:100%;display:block;object-fit:contain}' +
+    '.qhs-bub{position:absolute;bottom:92%;right:0;white-space:nowrap;font:800 1.05rem "Baloo 2",system-ui,sans-serif;background:#fff;border:3px solid #ff4f8b;border-radius:999px;padding:0 12px;display:none;box-shadow:0 3px 8px rgba(0,0,0,.3)}' +
+    '.qhs-rn.vot{z-index:5000!important}.qhs-rn.dang{z-index:6000!important}.qhs-rn.vot .qhs-ani{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px #ffc83d)}.qhs-rn.vot .qhs-bub,.qhs-rn.trip .qhs-bub{display:block}' +
+    '.qhs-rn.lo .qhs-bub{background:#fff7c2;border-color:#ffc83d;font-size:1.3rem;animation:qhsPop .45s both}.qhs-rn.trip .qhs-ani{transform:rotate(-24deg) translateY(6px)}.qhs-rn.trip .qhs-bub{border-color:#8a7d62;font-size:.95rem}' +
+    '.qhs-rn.lose{opacity:.45}.qhs-rn.duoi .qhs-bub{bottom:auto;top:92%}' +
+    '.qhs-rank{display:inline-grid;vertical-align:middle;margin:0 6px 0 -8px;width:1.5em;height:1.5em;border-radius:50%;background:#ffc83d;border:2px solid #1d1a14;place-items:center;font:800 .85em "Baloo 2",sans-serif;animation:qhsPop .4s both}' +
+    '.qhs-boom{position:absolute;left:50%;top:8px;z-index:9000;transform:translateX(-50%);font:800 2rem/1.25 "Baloo 2",system-ui,sans-serif;background:rgba(255,255,255,.96);border:4px solid #ffc83d;border-radius:18px;padding:2px 22px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;display:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}' +
+    '.qhs-boom.on{display:block;animation:qhsBoom .6s both}.qhs-boom small{display:block;font:600 .95rem "Be Vietnam Pro",system-ui,sans-serif;color:#5c5240}' +
+    '.qhs-cap{position:absolute;left:8px;top:8px;z-index:9000;background:rgba(255,255,255,.9);border-radius:999px;padding:2px 12px;font-weight:700;font-size:.95rem}' +
+    '@keyframes qhsBoom{0%{transform:translateX(-50%) scale(.3);opacity:0}60%{transform:translateX(-50%) scale(1.15);opacity:1}100%{transform:translateX(-50%) scale(1);opacity:1}}' +
     '.qhs-go .qhs-svg,.qhs-go .qhs-img{animation:qhsBob .32s ease-in-out infinite alternate}.qhs-go .qhs-wing{animation:qhsFlap .09s linear infinite alternate;transform-origin:55px 34px}' +
     '.qhs-go .qhs-tail{animation:qhsTail .22s ease-in-out infinite alternate;transform-origin:26px 40px}.qhs-go .l1{animation:qhsLeg .2s linear infinite alternate;transform-origin:center 44px;transform-box:fill-box}.qhs-go .l2{animation:qhsLeg .2s linear infinite alternate-reverse;transform-origin:center 44px;transform-box:fill-box}' +
-    '.qhs-track.ca .qhs-go .qhs-svg,.qhs-track.ca .qhs-go .qhs-img{animation-name:qhsSwim}' +
+    '.qhs-field.ca .qhs-go .qhs-svg,.qhs-field.ca .qhs-go .qhs-img{animation-name:qhsSwim}' +
+    '.qhs-field.nhieu .qhs-rn:not(.vot) .qhs-wing,.qhs-field.nhieu .qhs-rn:not(.vot) .qhs-tail,.qhs-field.nhieu .qhs-rn:not(.vot) .l1,.qhs-field.nhieu .qhs-rn:not(.vot) .l2{animation:none}' +
     '.qhs-deco{position:absolute;pointer-events:none;opacity:.8;font-size:22px}' +
     '@keyframes qhsBob{from{transform:translateY(-3px) rotate(-3deg)}to{transform:translateY(3px) rotate(3deg)}}' +
     '@keyframes qhsSwim{from{transform:translateY(-2px) rotate(4deg)}to{transform:translateY(2px) rotate(-4deg)}}' +
@@ -279,7 +285,7 @@ table.key td:first-child{font-weight:700}
     veil.innerHTML = '<div class="qhs-box" role="dialog" aria-modal="true" aria-labelledby="qhsT">' +
       '<div class="qhs-hd"><h2 id="qhsT">' + esc(o.title || "Quay chọn học sinh") + '</h2><span class="qhs-left" id="qhsLeft"></span><button class="qhs-x" id="qhsX" aria-label="Đóng">Đóng ✕</button></div>' +
       '<div class="qhs-ctl"><div class="qhs-g"><b>Số bạn mỗi lần quay</b><span class="qhs-num"><button id="qhsM" aria-label="Bớt">−</button><input id="qhsN" type="number" min="1" inputmode="numeric" aria-label="Số bạn mỗi lần quay"><button id="qhsP" aria-label="Thêm">+</button></span></div>' +
-      '<div class="qhs-g"><b>Hình thức</b><label class="qhs-ck"><input type="checkbox" data-m="vong"> 🎡 Quay theo vòng</label><label class="qhs-ck"><input type="checkbox" data-m="dua"> 🏁 Đường đua</label></div>' +
+      '<div class="qhs-g"><b>Hình thức</b><label class="qhs-ck"><input type="checkbox" data-m="vong"> 🎡 Quay theo vòng</label><label class="qhs-ck"><input type="checkbox" data-m="dua"> 🏁 Đường đua cả lớp</label></div>' +
       '<div class="qhs-g" id="qhsAni"><b>Con vật</b>' + ANIMALS.map(function (a) { return '<label class="qhs-ck"><input type="checkbox" data-a="' + a.id + '"> ' + a.icon + " " + a.ten + "</label>"; }).join("") + '<label class="qhs-ck"><input type="checkbox" data-a="ngau"> 🎲 Ngẫu nhiên</label></div></div>' +
       '<div class="qhs-stage" id="qhsStage"></div><div class="qhs-res" id="qhsRes"></div><div class="qhs-list" id="qhsList" hidden></div>' +
       '<div class="qhs-ft"><details class="qhs-his" id="qhsHis"></details><span class="qhs-sp"></span>' + (gm ? '<button id="qhsL">📋 Danh sách lớp</button>' : '') + '<button id="qhsR">Làm mới danh sách</button><button class="qhs-go" id="qhsGo">Quay</button></div></div>';
@@ -332,37 +338,32 @@ table.key td:first-child{font-weight:700}
       else { S.style.background = "transparent"; S.innerHTML = ""; preview(S, r); }
     }
     function aniOf() { return C.ani === "ngau" ? ANIMALS[Math.floor(Math.random() * 3)].id : C.ani; }
-    function lanesFor(r, k) {
-      var L = r.length <= 10 ? r.length : Math.min(r.length, Math.max(k + 3, Math.min(8, r.length)), Math.max(k, 12));
-      return Math.max(L, Math.min(k, r.length));
-    }
-    function buildTrack(S, names, a) {
-      var L = names.length, h = Math.max(30, Math.min(80, Math.floor((Math.min(window.innerHeight * 0.55, 520)) / Math.max(L, 1))));
+    /* Đường đua cả lớp: mọi bạn chưa được gọi chạy chung một đường, con vật chồng lên nhau, không hiện tên.
+       Gần về đích, bạn được chọn mới vọt ra khỏi đàn, tên ló ra; một bạn dẫn đầu "mồi" thì vấp ngã. */
+    function buildField(S, names, a) {
+      var N = names.length, H = Math.round(Math.max(230, Math.min(window.innerHeight * 0.56, 470)));
+      var W = S.clientWidth || 600, s = Math.round(Math.max(30, Math.min(80, W / 8.5, H * 0.24 - Math.max(0, N - 12) * 0.5))), aw = Math.round(s * 1.4);
       var deco = a === "ca" ? "🫧" : a === "ong" ? "🌼" : "🌿";
-      var html = '<div class="qhs-track ' + a + '" style="--h:' + h + 'px">' + names.map(function (n, i) {
-        var lc = LANE[i % LANE.length];
-        return '<div class="qhs-lane" style="height:' + h + 'px"><div class="qhs-start" style="left:' + (h * 1.4) + 'px"></div><div class="qhs-fin"></div>' +
-          '<div class="qhs-run" style="--lc:' + lc + ';transform:translate(0,-50%)"><span class="qhs-tag" style="font-size:' + Math.max(12, Math.min(18, h * 0.38)) + 'px;--lc:' + lc + '">' + esc(n) + '</span><span class="qhs-ani" style="width:' + (h * 1.45) + "px;height:" + h + 'px">' + sprite(a, i, lc) + "</span></div></div>";
-      }).join("") + "</div>";
-      S.innerHTML = html;
-      var T = S.querySelector(".qhs-track");
-      for (var d = 0; d < 6; d++) { var e = document.createElement("span"); e.className = "qhs-deco"; e.textContent = deco; e.style.left = (15 + d * 13) + "%"; e.style.top = (Math.random() * 85) + "%"; T.appendChild(e); }
-      return T;
+      S.innerHTML = '<div class="qhs-field ' + a + (N > 24 ? " nhieu" : "") + '" style="height:' + H + 'px"><div class="qhs-fstart" style="left:' + (12 + aw) + 'px"></div><div class="qhs-ffin"></div>' +
+        '<div class="qhs-boom" aria-live="polite"></div>' + names.map(function (n, i) {
+          return '<div class="qhs-rn"><span class="qhs-ani" style="width:' + aw + "px;height:" + s + 'px">' + sprite(a, i, LANE[i % LANE.length]) + '</span><span class="qhs-bub"></span></div>';
+        }).join("") + "</div>";
+      var F = S.querySelector(".qhs-field"), R = F.querySelectorAll(".qhs-rn"), top = a === "ngua" ? H * 0.06 : 4, bot = a === "ngua" ? H * 0.94 : H - 4;
+      var ys = names.map(function () { return Math.round(top + Math.random() * Math.max(1, bot - top - s)); });
+      Array.prototype.forEach.call(R, function (el, i) { el.style.zIndex = 10 + ys[i]; });
+      for (var d = 0; d < 6; d++) { var e = document.createElement("span"); e.className = "qhs-deco"; e.textContent = deco; e.style.left = (15 + d * 13) + "%"; e.style.top = (Math.random() * 85) + "%"; F.appendChild(e); }
+      return { F: F, R: R, ys: ys, aw: aw, top: top, h: Math.max(1, bot - top - s) };
+    }
+    function put(G, f) {
+      var x0 = 12, x1 = Math.max(x0 + 10, G.F.clientWidth - G.aw - 20);
+      Array.prototype.forEach.call(G.R, function (el, i) { el.style.transform = "translate(" + (x0 + (x1 - x0) * Math.max(0, Math.min(1, f(i)))).toFixed(1) + "px," + G.ys[i] + "px)"; });
     }
     function preview(S, r) {
-      var k = clampN(), a = C.ani === "ngau" ? "ngua" : C.ani, L = lanesFor(r, k);
-      var T = buildTrack(S, shuffle(r).slice(0, L), a);
-      place(T, function () { return 0; });
-    }
-    function place(T, f) {
-      var lanes = T.querySelectorAll(".qhs-lane"), mx = 0;
-      if (T._mx == null) { lanes.forEach(function (ln) { mx = Math.max(mx, ln.querySelector(".qhs-tag").offsetWidth); }); T._mx = Math.min(mx, T.clientWidth * 0.35); }
-      lanes.forEach(function (ln, i) {
-        var run = ln.querySelector(".qhs-run"), an = ln.querySelector(".qhs-ani");
-        var W = ln.clientWidth, aw = an.offsetWidth, x0 = T._mx + 6, x1 = W - aw - 26;
-        ln.querySelector(".qhs-start").style.left = (x0 + aw) + "px";
-        run.style.transform = "translate(" + (x0 + (x1 - x0) * Math.min(1, f(i))) + "px,-50%)";
-      });
+      clampN();
+      var a = C.ani === "ngau" ? "ngua" : C.ani, G = buildField(S, shuffle(r), a);
+      var j = G.ys.map(function () { return Math.random() * 0.02; });
+      put(G, function (i) { return j[i]; });
+      var c = document.createElement("div"); c.className = "qhs-cap"; c.textContent = "Cả lớp " + r.length + " bạn ở vạch xuất phát. Ai sẽ ló ra gần đích?"; G.F.appendChild(c);
     }
     function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
     async function spinWheel(k) {
@@ -388,30 +389,68 @@ table.key td:first-child{font-weight:700}
     }
     async function race(k) {
       var r = remaining(); k = Math.min(k, r.length);
-      var win = shuffle(r).slice(0, k), others = shuffle(r.filter(function (n) { return win.indexOf(n) < 0; }));
-      var L = lanesFor(r, k), field = shuffle(win.concat(others.slice(0, L - k)));
-      var a = aniOf(), S = $("qhsStage"), T = buildTrack(S, field, a);
-      var base = Math.max(3200, Math.min(5200, 4200 + k * 60)), gap = Math.max(160, Math.min(380, 2600 / k));
-      var fin = field.map(function (n) { var w = win.indexOf(n); return w >= 0 ? base + w * gap : base + (k - 1) * gap + 900 + Math.random() * 1600; });
-      var prm = field.map(function () { return { g: 0.75 + Math.random() * 0.6, a: 0.03 + Math.random() * 0.04, f: 1.5 + Math.random() * 1.5, p: Math.random() * 6.28 }; });
-      var lanes = T.querySelectorAll(".qhs-lane"), done = {}, order = 0;
-      var prog = function (i, t) { var u = Math.min(1, t / fin[i]), P = prm[i]; var w = Math.pow(u, P.g); return u >= 1 ? 1 : Math.max(0, Math.min(0.999, w + P.a * Math.sin(6.283 * P.f * u + P.p) * Math.sin(Math.PI * u))); };
-      lanes.forEach(function (l) { l.querySelector(".qhs-run").classList.add("qhs-go"); });
+      var field = shuffle(r), win = shuffle(r).slice(0, k), N = field.length;
+      var wi = field.map(function (n) { return win.indexOf(n); });
+      var a = aniOf(), S = $("qhsStage"), G = buildField(S, field, a), R = G.R, boom = G.F.querySelector(".qhs-boom");
+      /* bạn được chọn nằm ở các dải khác nhau theo chiều dọc để tên không đè nhau khi về đích */
+      var band = shuffle(win.map(function (n, j) { return j; }));
+      win.forEach(function (n, j) { var i = field.indexOf(n), y = G.top + G.h * (k === 1 ? 0.15 + Math.random() * 0.7 : (band[j] + 0.2 + Math.random() * 0.6) / k); G.ys[i] = Math.round(y); R[i].style.zIndex = 10 + G.ys[i]; });
+      var cand = []; wi.forEach(function (w, i) { if (w < 0) cand.push(i); });
+      var decoy = cand.length ? cand[Math.floor(Math.random() * cand.length)] : -1;
+      /* b: chỗ trong đàn (-1 cuối, 1 đầu); bạn được chọn nấp ở giữa hoặc cuối đàn */
+      var P = field.map(function (n, i) { return { b: wi[i] >= 0 ? -0.8 + Math.random() * 0.9 : Math.random() * 2 - 1, f: 0.5 + Math.random() * 0.9, ph: Math.random() * 6.28 }; });
+      if (decoy >= 0) P[decoy].b = 1.15;
+      var T1 = 4800, Ds = 1700, gap = Math.max(520, Math.min(1300, 4800 / k)), T2 = T1 + 900;
+      var go0 = win.map(function (n, j) { return T2 + j * gap; });
+      var end = go0[k - 1] + Ds + 600, trip = go0[0] + Ds * 0.45, SP = 0.075;
+      var packC = function (t) { if (t <= T1) { var u = t / T1; return 0.04 + 0.58 * ((u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u)) * 0.35 + u * 0.65); } return 0.62 + 0.08 * (1 - Math.exp(-(t - T1) / 2200)); };
+      var base = function (i, t) {
+        var ramp = Math.min(1, t / 1400), p = packC(t) + SP * ramp * (P[i].b + 0.45 * Math.sin(6.283 * P[i].f * t / 1000 + P[i].ph));
+        if (i === decoy && t > T1) p += 0.05 * Math.min(1, (t - T1) / 900);
+        return Math.max(0, p);
+      };
+      var tripP = decoy >= 0 ? base(decoy, trip) : 0;
+      var p0 = win.map(function (n, j) { return base(field.indexOf(n), go0[j]); });
+      var pos = function (i, t) {
+        var w = wi[i];
+        if (w >= 0 && t >= go0[w]) { var q = Math.min(1, (t - go0[w]) / Ds), e = 1 - (1 - q) * (1 - q) * (1 - q); return p0[w] + (1 - p0[w]) * e; }
+        if (i === decoy && t >= trip) return tripP - 0.02 * Math.min(1, (t - trip) / 400);
+        return base(i, t);
+      };
+      var st = win.map(function () { return 0; });
+      function setBub(i, html) { R[i].querySelector(".qhs-bub").innerHTML = html; }
+      function show(j) {
+        var i = field.indexOf(win[j]);
+        R[i].classList.add("lo"); setBub(i, (k > 1 ? '<span class="qhs-rank">' + (j + 1) + "</span>" : "") + esc(win[j]));
+        boom.classList.remove("on"); void boom.offsetWidth;
+        boom.innerHTML = "🎉 " + esc(win[j]) + (k > 1 ? "<small>bạn thứ " + (j + 1) + " / " + k + "</small>" : "");
+        boom.classList.add("on");
+        if (snd()) { beep(784, 0, 0.12, 0.13); beep(988, 0.1, 0.12, 0.13); beep(1319, 0.2, 0.3, 0.14); }
+      }
+      Array.prototype.forEach.call(R, function (el, i) { el.classList.add("qhs-go"); if (G.ys[i] < 34) el.classList.add("duoi"); });
+      put(G, function (i) { return base(i, 0); });
       if (snd()) { beep(440, 0, 0.18, 0.12); beep(440, 0.5, 0.18, 0.12); beep(880, 1.0, 0.35, 0.14); }
       await wait(reduce() ? 0 : 1100);
-      var end = base + (k - 1) * gap + 500;
-      if (reduce()) { place(T, function (i) { return win.indexOf(field[i]) >= 0 ? 1 : 0.7; }); }
-      else await new Promise(function (res) {
-        var t0 = performance.now(), lastTick = 0;
+      if (reduce()) {
+        put(G, function (i) { return wi[i] >= 0 ? 1 : 0.75; });
+        win.forEach(function (n, j) { R[field.indexOf(n)].classList.add("vot"); show(j); });
+      } else await new Promise(function (res) {
+        var t0 = performance.now(), lastTick = 0, tripped = false;
         (function fr(now) {
           if (!cur) return res();
-          var t = now - t0; place(T, function (i) { return prog(i, t); });
-          field.forEach(function (n, i) { if (t >= fin[i] && !done[n] && win.indexOf(n) >= 0) { done[n] = 1; order++; var rk = document.createElement("span"); rk.className = "qhs-rank"; rk.textContent = win.indexOf(n) + 1; lanes[i].querySelector(".qhs-tag").prepend(rk); lanes[i].classList.add("win"); lanes[i].querySelector(".qhs-run").classList.remove("qhs-go"); if (snd()) beep(523 + order * 60, 0, 0.15, 0.13); } });
-          if (snd() && t - lastTick > 180) { lastTick = t; beep(a === "ngua" ? 140 : a === "ong" ? 320 : 240, 0, 0.04, 0.04, "square"); }
+          var t = now - t0; put(G, function (i) { return pos(i, t); });
+          win.forEach(function (n, j) {
+            var i = field.indexOf(n);
+            if (st[j] === 0 && t >= go0[j]) { st[j] = 1; R[i].classList.add("vot", "dang"); setBub(i, "❓"); if (snd()) { beep(520, 0, 0.07, 0.1); beep(700, 0.07, 0.07, 0.1); beep(940, 0.14, 0.1, 0.1); } }
+            if (st[j] === 1 && t >= go0[j] + Ds * 0.7) { st[j] = 2; show(j); }
+            if (st[j] === 2 && t >= go0[j] + Ds) { st[j] = 3; R[i].classList.remove("qhs-go", "dang"); }
+          });
+          if (!tripped && decoy >= 0 && t >= trip) { tripped = true; R[decoy].classList.add("trip"); R[decoy].classList.remove("qhs-go"); setBub(decoy, "💫 Ối!"); if (snd()) beep(180, 0, 0.25, 0.12, "sawtooth"); }
+          if (snd() && t - lastTick > 180 && t < go0[k - 1] + Ds) { lastTick = t; beep(a === "ngua" ? 140 : a === "ong" ? 320 : 240, 0, 0.04, 0.04, "square"); }
           if (t < end) requestAnimationFrame(fr); else res();
         })(performance.now());
       });
-      lanes.forEach(function (l, i) { if (win.indexOf(field[i]) < 0) { l.classList.add("lose"); l.querySelector(".qhs-run").classList.remove("qhs-go"); } });
+      Array.prototype.forEach.call(R, function (el, i) { if (wi[i] < 0) { el.classList.add("lose"); el.classList.remove("qhs-go"); } });
       setCalled(key, called(key).concat(win));
       return win;
     }
