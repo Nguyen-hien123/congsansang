@@ -16,6 +16,8 @@
 <script>window.PWA = 1;</script>
 <script src="tro-choi/so-diem-web.js"></script>
 <script src="tro-choi/diem-danh.js"></script>
+<script src="tro-choi/quay-hs.js"></script>
+<script src="tro-choi/quay-hs-anh.js" defer></script>
 <style>
 :root{--n:#0f766e;--n2:#14b8a6;--cam:#f59e0b;--do:#dc2626;--xanh:#16a34a;--chu:#0f172a;--mo:#64748b;--nen:#f1f7f6;--the:#fff;--vien:#dbe7e5;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -246,6 +248,12 @@ header.dau{flex-wrap:wrap}.dd-hang{flex-basis:100%;display:flex;gap:6px;align-it
 .nq-muc b{flex:none;border-radius:999px;padding:1px 9px;color:#fff;font-size:15px}.nq-muc.cong b{background:#16a34a}.nq-muc.tru b{background:#dc2626}
 .nq-ly.cong{border-color:#86efac}.nq-ly.tru{border-color:#fca5a5}
 .nq-chon{margin-top:8px;border-radius:10px;padding:6px 10px;font-weight:700}.nq-chon.cong{background:#ecfdf5;color:#047857}.nq-chon.tru{background:#fef2f2;color:#b91c1c}
+.nq-chonhs summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nq-hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px;max-height:46vh;overflow:auto;padding:2px}
+.nq-hs button{display:flex;align-items:center;gap:6px;text-align:left;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:5px 8px;min-height:40px;font-size:14px;font-weight:600;color:inherit;cursor:pointer;line-height:1.2}
+.nq-hs button i{font-style:normal;min-width:22px;height:22px;border-radius:50%;background:#e2e8f0;display:grid;place-items:center;font-size:12px;flex:none}
+.nq-hs button[aria-pressed="true"]{background:#0d9488;border-color:#0d9488;color:#fff}.nq-hs button[aria-pressed="true"] i{background:#fff;color:#0f766e}
+.nq-hs button.vang{opacity:.55;text-decoration:line-through}
 .dd-ctd{border:1px solid #cbd5e1;background:#fff;border-radius:8px;min-width:36px;min-height:32px;cursor:pointer;font-size:13px}
 .ctd-dau[aria-pressed="false"]{background:#e2e8f0;color:#334155}
 .ctd-dau[data-dau="-1"][aria-pressed="true"]{background:#dc2626}
@@ -2577,7 +2585,7 @@ async function nqTaoMau(){
   await SDW().goi("update_values", { range: qTab(NQ_TAB) + "!A1:E" + NQ_MAU.length, values: NQ_MAU, value_input_option: "USER_ENTERED" });
 }
 const nqNhan = r => `${r.icon} ${r.nd}${r.diem ? ` ${r.cong ? "+" : "−"}${r.diem}` : ""}`;
-let nqTT = { dang: false, thieu: false, loi: "", bao: "" };
+let nqTT = { dang: false, thieu: false, loi: "", bao: "" }, nqChon = new Set(), nqMoChon = true, nqChonLop = "";
 function theNoiQuy(){
   if (!laCo || laQL()) return "";
   return `<div class="the khong-in" id="nqThe" style="border:2px solid #0d9488"></div>`;
@@ -2585,9 +2593,20 @@ function theNoiQuy(){
 function veNoiQuy(){
   const v = $("#nqThe"); if (!v) return;
   const { lop } = lopBaiDay(), ds = nqLop(lop), c = nqCache(), cg = ds.map((r, i) => [r, i]).filter(z => z[0].cong), tr = ds.map((r, i) => [r, i]).filter(z => !z[0].cong);
+  if (nqChonLop !== lop) { nqChon = new Set(); nqChonLop = lop; }
+  const ro = lop ? rosterLop(lop) : [], ten = lop ? tenLopDD(lop) : {}, vg = lop ? vangHom(lop) : new Set();
+  [...nqChon].forEach(m => { if (!ro.includes(m)) nqChon.delete(m); });
+  const n = nqChon.size;
+  const chonHS = !ro.length ? `<p class="mo nho-chu">${lop ? "Lớp " + esc(lop) + " chưa có sĩ số. Cô điểm danh hoặc nhập sĩ số ở dưới nhé." : "Cô điểm danh một lớp để bắt đầu."}</p>`
+    : `<details class="nq-chonhs"${nqMoChon ? " open" : ""}><summary><b>👆 Chọn học sinh</b> <span class="chip${n ? " xanh" : ""}" id="nqDem">${n ? "Đã chọn " + n + " em" : "Chưa chọn em nào"}</span></summary>
+    <div class="hang" style="gap:6px;margin:6px 0"><button type="button" class="nut phu nho" id="nqBo">☐ Bỏ chọn tất cả</button><button type="button" class="nut phu nho" id="nqHet">☑ Chọn cả lớp có mặt</button>${vg.size ? `<span class="mo nho-chu">🏠 ${vg.size} em vắng (gạch ngang)</span>` : ""}</div>
+    <div class="nq-hs">${ro.map(m => `<button type="button" data-nqhs="${esc(m)}" aria-pressed="${nqChon.has(m)}" class="${vg.has(m) ? "vang" : ""}"><i>${parseInt(m.slice(2)) || m}</i>${esc(ten[m] || m)}</button>`).join("")}</div></details>`;
   const li = ([r, i]) => `<button type="button" class="nq-muc ${r.cong ? "cong" : "tru"}" data-nq="${i}" title="Cộng / trừ điểm theo mục này"><span class="ic">${esc(r.icon)}</span><span class="nd">${esc(r.nd)}</span>${r.diem ? `<b>${r.cong ? "+" : "−"}${r.diem}</b>` : ""}</button>`;
   v.innerHTML = `<div class="hang" style="justify-content:space-between"><b style="font-size:17px">📜 Nội quy lớp${lop ? " · " + esc(lop) : ""}</b><span class="hang" style="gap:6px"><button type="button" class="nut phu nho" id="nqLai">🔄 Đọc lại từ Sổ điểm</button></span></div>
-  <p class="mo nho-chu" style="margin:4px 0 8px">Cô soạn ở trang <b>“Nội quy”</b> của Sổ điểm Google: cột Loại (Cộng / Trừ), Nội dung, Điểm; cột Icon bỏ trống thì app tự chọn. Bấm một mục → chọn em → ghi ⭐ điểm tích luỹ. Bảng cộng / trừ khi bấm mã, tên học sinh ở mọi thẻ cũng có sẵn các mục này.</p>
+  <p class="mo nho-chu" style="margin:4px 0 8px">Lớp đang dạy (lớp vừa điểm danh). Chọn một hoặc vài em → bấm mục nội quy → <b>Ghi điểm</b> vào ⭐ điểm tích luỹ. Nội quy soạn ở trang <b>“Nội quy”</b> của Sổ điểm Google (Loại, Nội dung, Điểm; Icon bỏ trống thì app tự chọn).</p>
+  ${ro.length && window.QuayHS ? '<div class="hang" style="gap:6px;margin:0 0 8px"><button type="button" class="nut cam" id="nqQuay">🎡 Quay chọn học sinh</button><span class="mo nho-chu">Vòng quay / Đường đua như bên trò chơi, bỏ qua em vắng; quay trúng em nào thì bấm mục nội quy ngay trong hộp quay.</span></div>' : ""}
+  ${chonHS}
+  ${ro.length ? `<p class="nh" style="margin:10px 0 6px"><span id="nqGoi">${nqGoi(n)}</span> <button type="button" class="nut phu nho" id="nqKhac" style="margin-left:6px">⭐± Điểm khác</button></p>` : ""}
   ${ds.length ? `<div class="nq-cot">${cg.length ? `<div class="nq-nhom cong"><h4>➕ Cộng điểm</h4>${cg.map(li).join("")}</div>` : ""}${tr.length ? `<div class="nq-nhom tru"><h4>➖ Trừ điểm</h4>${tr.map(li).join("")}</div>` : ""}</div>` : ""}
   ${!ds.length && !nqTT.thieu && !nqTT.loi ? `<p class="mo nho-chu">${nqTT.dang ? "📡 Đang đọc nội quy từ Sổ điểm Google…" : c ? "Trang “Nội quy” chưa có mục nào." : "Chưa đọc nội quy lần nào trên máy này."}</p>` : ""}
   ${nqTT.thieu ? `<p class="mo nho-chu">Sổ điểm Google chưa có trang “Nội quy”. Bấm để tạo trang mẫu (10 mục gợi ý), rồi cô sửa nội dung, điểm cho đúng nội quy của lớp.</p><button type="button" class="nut cam nho" id="nqMau">📄 Tạo trang Nội quy mẫu</button>` : ""}
@@ -2599,12 +2618,43 @@ function veNoiQuy(){
     $("#nqMau").disabled = true; nqTT = { dang: true, thieu: false, loi: "", bao: "" }; veNoiQuy();
     nqTaoMau().then(() => nqDoc("Đã tạo trang “Nội quy” mẫu trong Sổ điểm Google. Cô mở Sổ điểm sửa lại, rồi bấm 🔄 Đọc lại.")).catch(e => { nqTT = { dang: false, thieu: true, loi: "Chưa tạo được trang: " + ((e && e.message) || e), bao: "" }; veNoiQuy(); });
   };
-  v.querySelectorAll("[data-nq]").forEach(b => b.onclick = () => {
-    const r = ds[+b.dataset.nq]; if (!lop) return bao("Cô chọn lớp đang dạy (📍) trước nhé");
-    const ro = rosterLop(lop); if (!ro.length) return bao("Lớp " + lop + " chưa có sĩ số, cô nhập ở thẻ Lớp nhé");
-    moCongDiem(lop, ro, "", { quy: r, boChon: true, ten: tenLopDD(lop) });
+  const xong = () => { nqChon = new Set(); veNoiQuy(); };
+  const moi = r => {
+    if (!lop) return bao("Cô điểm danh hoặc chọn lớp đang dạy (📍) trước nhé");
+    if (!ro.length) return bao("Lớp " + lop + " chưa có sĩ số, cô nhập ở thẻ Lớp nhé");
+    const c = ro.filter(m => nqChon.has(m));
+    if (c.length) moCongDiem(lop, c, "", { quy: r, ten, xong });
+    else moCongDiem(lop, ro, "", { quy: r, boChon: true, ten, xong });
+  };
+  v.querySelectorAll("[data-nq]").forEach(b => b.onclick = () => moi(ds[+b.dataset.nq]));
+  if ($("#nqKhac")) $("#nqKhac").onclick = () => moi(null);
+  const dem = () => { const k = nqChon.size, d = $("#nqDem"); if (d) { d.textContent = k ? "Đã chọn " + k + " em" : "Chưa chọn em nào"; d.classList.toggle("xanh", !!k); } if ($("#nqGoi")) $("#nqGoi").innerHTML = nqGoi(k); };
+  v.querySelectorAll("[data-nqhs]").forEach(b => b.onclick = () => { const m = b.dataset.nqhs; nqChon.has(m) ? nqChon.delete(m) : nqChon.add(m); b.setAttribute("aria-pressed", nqChon.has(m)); dem(); });
+  if ($("#nqBo")) $("#nqBo").onclick = () => { nqChon.clear(); v.querySelectorAll("[data-nqhs]").forEach(b => b.setAttribute("aria-pressed", "false")); dem(); };
+  if ($("#nqHet")) $("#nqHet").onclick = () => { ro.forEach(m => { if (!vg.has(m)) nqChon.add(m); }); v.querySelectorAll("[data-nqhs]").forEach(b => b.setAttribute("aria-pressed", nqChon.has(b.dataset.nqhs))); dem(); };
+  const dt = v.querySelector(".nq-chonhs"); if (dt) dt.ontoggle = () => { nqMoChon = dt.open; };
+  if ($("#nqQuay")) $("#nqQuay").onclick = () => moQuayHS(lop);
+}
+// 🎡 Quay chọn học sinh ở thẻ Lớp: cùng hộp quay với 9 trò chơi (tro-choi/quay-hs.js, sửa một chỗ là cả hai cập nhật).
+// Danh sách là lớp đang dạy, bỏ em vắng hôm nay; mục nội quy bấm trong hộp quay ghi ⭐ điểm tích luỹ (thông báo "Điểm cô ghi").
+function moQuayHS(lop){
+  if (!window.QuayHS) return bao("Chưa tải được hộp quay, cô tải lại trang nhé");
+  const ro = rosterLop(lop), ten = tenLopDD(lop), vg = vangHom(lop), coMat = ro.filter(m => !vg.has(m));
+  const nhan = m => ten[m] ? `${parseInt(m.slice(2))}. ${ten[m]}` : m, maCua = {};
+  coMat.forEach(m => { maCua[nhan(m)] = m; });
+  QuayHS.open({
+    title: "Quay chọn học sinh · " + lop, names: coMat.map(nhan), key: "css-lop:" + lop, sound: true,
+    emptyMsg: "Lớp " + lop + " chưa có danh sách. Cô điểm danh hoặc nhập sĩ số ở thẻ Lớp nhé.",
+    onPick: ds => { nqChon = new Set(ds.map(n => maCua[n]).filter(Boolean)); nqChonLop = lop; },
+    onClose: () => { if ($("#nqThe")) veNoiQuy(); },
+    noiQuy: {
+      rules: () => nqLop(lop),
+      tai: () => nqCoNoi() ? nqTai().then(() => ({})) : {},
+      ghi: (ds, d, ly, huy) => { const ms = ds.map(n => maCua[n]).filter(Boolean); return ms.length ? congTruDiem(lop, ms, d, huy ? "Huỷ lần ghi: " + ly : ly) : false; }
+    }
   });
 }
+const nqGoi = k => k ? `Bấm mục để cộng / trừ cho <b>${k} em</b> đã chọn` : "Bấm mục, rồi chọn em trong bảng hiện ra";
 function nqDoc(xong){
   nqTT = { dang: true, thieu: false, loi: "", bao: "" }; veNoiQuy();
   return nqTai().then(r => { nqTT = { dang: false, thieu: !!r.thieu, loi: "", bao: xong || "" }; veNoiQuy(); })
@@ -2688,7 +2738,7 @@ function moCongDiem(lop, ds, loai, op){
     if (!(so >= 1 && so <= CTD_TOI_DA)) return bao(`Cô gõ số điểm từ 1 đến ${CTD_TOI_DA} nhé`);
     if (!ly) return bao("Cô chọn hoặc gõ lí do nhé");
     $("#ctdNut").disabled = true;
-    congTruDiem(lop, dsChon, dau * so, ly).then(ok => { if (ok) dong(); else if ($("#ctdNut")) $("#ctdNut").disabled = false; });
+    congTruDiem(lop, dsChon, dau * so, ly).then(ok => { if (ok) { dong(); if (op.xong) op.xong(); } else if ($("#ctdNut")) $("#ctdNut").disabled = false; });
   };
   if (op.quy && op.quy.diem) $("#ctdSo").value = op.quy.diem;
   veDau(); veLy();
@@ -3862,9 +3912,12 @@ function theTaiLieu(){
 const DD = () => window.CSSDiemDanh, LS_DD_TRANG = "css-diemdanh-trang", LS_DD_CHON = "css-diemdanh-chon", LS_LOP_MD = "css-lop-mac-dinh";
 // Lưu điểm danh xong: lớp vừa điểm danh thành lớp đang dạy (📍), mọi thẻ của cô chọn sẵn lớp này, nhớ qua lần tải lại.
 // Cô tự chọn lớp khác ở thẻ nào thì dùng lớp đó, đến lần điểm danh sau lại về lớp vừa điểm danh.
-function datLopMacDinh(lop){
+function datLopMacDinh(lop, siso){
   try { localStorage.setItem(LS_LOP_MD, lop); } catch (e) {}
-  const lk = ddLopKho(lop); if (!lk) return;
+  let lk = ddLopKho(lop);
+  if (!lk && siso && !gvThu) { lk = String(lop).trim(); kho.lop[lk] = { siso, day: true }; kho.xoaLop = (kho.xoaLop || []).filter(x => x !== lk); }
+  if (!lk) return;
+  if (siso && !(kho.lop[lk].siso >= siso)) kho.lop[lk].siso = siso;
   kho.lop[lk].day = true; lopBaiDay(); kho.dangDay.lop = lk; ghiKho(); capNhatDH();
 }
 // tên lớp để mở trò chơi (#lop-…): đúng tên trang trên Sổ điểm khi lớp đang dạy là lớp vừa điểm danh
@@ -3914,11 +3967,14 @@ function ddVe(){
 }
 function ddLuu(){
   const lop = $("#ddLop").value; if (!lop || !ddDs) return;
-  const e = DD().luu(lop, ddTT, ddDs.length); ddLuuRoi = true; datLopMacDinh(lop);
+  const e = DD().luu(lop, ddTT, ddDs.length); ddLuuRoi = true; datLopMacDinh(lop, ddDs.length);
   // mã HS = HS + số thứ tự trong danh sách → điểm danh vắng của 👀 Theo dõi, Mảnh ghép – Bể cá
   const lk = ddLopKho(lop);
   if (lk) { const v = kho.vang = kho.vang || {}, ds = ddDs.map((t, i) => ["P", "C"].includes(ddTT[t]) ? maSo(i + 1) : "").filter(Boolean); if (ds.length) v[lk + "|" + homNay()] = ds; else delete v[lk + "|" + homNay()]; ghiKho(); }
   ddVe();
+  // điểm danh xong: thẻ Nội quy lớp chuyển sang lớp này, bỏ chọn tất cả, cô chọn em để cộng / trừ
+  nqChon = new Set(); nqMoChon = true; veNoiQuy(); capNhatDH();
+  setTimeout(() => { const t = $("#nqThe"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
   const d = DD().dem(e), tom = `lớp ${lop}: có mặt ${ddDs.length - d.P - d.C}/${ddDs.length}`;
   if (!DD().coNoi()) return bao("📋 Đã lưu điểm danh trên máy này, " + tom);
   $("#ddTB").textContent = "📡 Đang ghi lên Sổ điểm Google…";

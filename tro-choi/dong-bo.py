@@ -63,6 +63,7 @@ def chen(html: str, ma: str) -> str:
 ANH_DAU = "/* Ảnh con vật của cô Hiên"
 ANH_CUOI = re.compile(r"QuayHS\.ANH\.ca=\[[^\]]*\];")
 ANH_THE = '<script src="../quay-hs-anh.js" async></script>\n'
+QUAY_HS = re.compile(r"<script>\s*/\* QUAY-HS START \*/.*?/\* QUAY-HS END \*/\s*</script>", re.S)
 NEN_NHUNG = re.compile(r"url\(data:image/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)\)")
 
 
@@ -76,6 +77,8 @@ def ra_webp(du_lieu: bytes, dich: pathlib.Path):
 
 def gon(html: str, ma: str) -> str:
     """Làm trang trò chơi nhẹ hơn; chạy lại nhiều lần vẫn được."""
+    # hộp "Quay chọn học sinh" dùng chung tệp tro-choi/quay-hs.js (cả thẻ Lớp của Cổng sẵn sàng): bỏ khối chép sẵn trong trang
+    html = QUAY_HS.sub('<script src="../quay-hs.js"></script>', html)
     a = html.find(ANH_DAU)
     if a >= 0:   # ảnh con vật (khoảng 210 KB) -> tệp dùng chung, tải sau khi trang đã hiện
         m = ANH_CUOI.search(html, a)
