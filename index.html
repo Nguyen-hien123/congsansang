@@ -228,13 +228,17 @@ header.dau{flex-wrap:wrap}.dd-hang{flex-basis:100%;display:flex;gap:6px;align-it
 .th-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:10px}.th-o{display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center;border:3px solid var(--vien);border-radius:10px;padding:6px;background:#fff;font:inherit;color:inherit;cursor:pointer;min-height:78px;justify-content:center}.th-o img{width:100%;height:72px;object-fit:cover;border-radius:6px}div.th-o{cursor:default}
 .tk-luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}.tk-o{border:1px solid var(--vien);border-top:5px solid var(--m);border-radius:12px;padding:8px 10px;background:#fff}.tk-so{font-size:30px;font-weight:900;color:var(--m);line-height:1.1}.tk-ten{font-weight:800}
 .nut.do{background:var(--do);color:#fff}.nut-tru{border:0;border-radius:8px;background:#fee2e2;color:#991b1b;font-weight:800;font-size:12px;padding:2px 7px;cursor:pointer}
-.dong-ho{position:fixed;right:12px;bottom:84px;z-index:10000;background:#0f172a;color:#fff;border-radius:16px;padding:8px 10px;box-shadow:0 8px 28px #0006;width:236px;font-size:13px}
+.dong-ho{position:fixed;right:10px;top:10px;z-index:10000;background:#0f172a;color:#fff;border-radius:16px;padding:8px 10px;box-shadow:0 8px 28px #0006;width:236px;font-size:13px}
 .dh-dau{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;color:#fde047}.dh-dau button,.dh-phut button,.dh-nut button{border:0;border-radius:8px;background:#334155;color:#fff;padding:4px 7px;cursor:pointer;font:inherit}
 .dh-so{font:900 44px/1.1 Consolas,monospace;text-align:center;letter-spacing:2px;margin:4px 0}
 .dh-phut{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.dh-phut button.chon{background:#f59e0b;color:#111}.dh-phut input{width:62px;padding:3px 6px;border-radius:8px;border:0}
 .dh-nut{display:flex;gap:4px;justify-content:center;margin-top:6px}.dh-nut .dh-chinh{background:#16a34a}
-.dong-ho.gon .dh-than{display:none}.dong-ho.gon{width:auto}.dong-ho.gon .dh-so{font-size:26px}
-.dong-ho.to{width:360px;bottom:auto;top:96px}.dong-ho.to .dh-so{font-size:92px}
+.dong-ho.gon .dh-than{display:none}.dong-ho.gon{width:auto}.dong-ho.gon .dh-so{font-size:26px}.dong-ho.gon #dhTo{display:none}
+/* đồng hồ thu nhỏ nằm trên thanh tiêu đề xanh, góc phải; nền cùng màu thanh, nổi 3D */
+.dong-ho.tren-dau{position:relative;top:auto;right:auto;bottom:auto;left:auto;z-index:1;flex:none;align-self:flex-start;width:auto;padding:3px 7px 4px;border-radius:12px;background:#0e7490;border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.2),0 4px 10px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.3);font-size:11px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dong-ho.tren-dau .dh-dau{gap:4px}.dong-ho.tren-dau .dh-dau button{background:rgba(255,255,255,.2);padding:0 6px;font-size:12px;line-height:18px}
+.dong-ho.tren-dau .dh-so{font-size:20px;margin:1px 0 0;letter-spacing:1px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.dong-ho.to{width:360px}.dong-ho.to .dh-so{font-size:92px}
 .dong-ho.sap-het .dh-so{color:#fca5a5;animation:dhNhay 1s infinite}.dong-ho.het-gio{background:#b91c1c;animation:dhNhay .6s 6}.dong-ho.reo{outline:4px solid #fde047}
 @keyframes dhNhay{50%{opacity:.45}}
 .vd-chon{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.vd-chon label{display:flex;gap:6px;align-items:center;font-weight:700;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:5px 10px;cursor:pointer}.vd-chon input{width:auto}
@@ -566,8 +570,9 @@ function di(v, a){
   document.querySelectorAll('#navGv [data-v="gvViec"], #navGv [data-v="gvThu"]').forEach(x => x.classList.toggle("an", laQL()));
   if (v !== "vao" && !/^gv/.test(v) && hsHetHan()) return hetHanHS();
   const laGVv = /^gv/.test(v) && laCo;
-  $("#nav").classList.toggle("an", laGVv || !ma || v === "vao" || v === "xacNhan" || /^gv/.test(v)); $("#navGv").classList.toggle("an", !laGVv); if ($("#dongHo")) $("#dongHo").classList.toggle("an", !laGVv);
+  $("#nav").classList.toggle("an", laGVv || !ma || v === "vao" || v === "xacNhan" || /^gv/.test(v)); $("#navGv").classList.toggle("an", !laGVv); if (DH.w) DH.w.classList.toggle("an", !laGVv);
   document.querySelectorAll("nav.day button").forEach(x => x.classList.toggle("dang", x.dataset.v === v)); capNhatDem(); (MAN[v] || MAN.nha)(a); if (v === "gvLop") ganCongTac();
+  if (laGVv) hienDongHo(); else datChoDH();   // đồng hồ thu bài có ở mọi thẻ của cô
   if (ma && !laThu() && !/^gv/.test(v) && v !== "vao" && hanHS() && (hs().lopThu || hanHS() - Date.now() < 14 * 86400000))
     app.insertAdjacentHTML("afterbegin", `<div class="thu-bang">${hs().lopThu ? `🧪 <b>Lớp dùng thử</b> ${esc(hs().lop)} · em` : "📅 Em"} dùng app đến hết ngày <b>${ngayHan(hanHS())}</b>.</div>`);
   if (laGVv && laQL()) app.insertAdjacentHTML("afterbegin", `<div class="thu-bang" style="background:#ecfdf5;border-color:#0f766e">👔 <b>Tài khoản quản lý · chỉ xem</b>${gvThu.ten ? " · " + esc(gvThu.ten) : ""} · lớp ${gvThu.lop.map(esc).join(", ")} · dùng đến hết ngày <b>${ngayHan(gvThu.han)}</b>.</div>`);
@@ -2455,7 +2460,7 @@ function chuongVaoLop(){   // chuông điện trường học: búa gõ 22 lần
 }
 const DH = { tong: 5 * 60000, con: 5 * 60000, het: 0, chay: false, dem: null };
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
-function capNhatDH(){ const e = $("#dhLB"); if (e && laCo) { const d = lopBaiDay(); e.textContent = "📍 " + d.lop + " · Bài " + d.bai; } }
+function capNhatDH(){ const e = DH.w && DH.w.querySelector("#dhLB"); if (e && laCo) { const d = lopBaiDay(); e.textContent = "📍 " + d.lop + " · Bài " + d.bai; } }
 // nhạc nền yên tĩnh khi các em làm nhiệm vụ: app tự tạo tiếng (không dùng bản nhạc có bản quyền, không cần mạng), hoà âm chậm + vài nốt thưa
 const NHAC_HOA = [[130.81, 196, 246.94, 329.63], [110, 164.81, 261.63, 329.63], [87.31, 174.61, 220, 329.63], [98, 146.83, 220, 293.66]], NHAC_NOT = [523.25, 587.33, 659.25, 783.99, 880];
 let nhacChay = null;
@@ -2484,16 +2489,18 @@ function tatNhac(){
   setTimeout(() => { try { n.ra.disconnect(); } catch (e) {} }, 1200);
 }
 function hienDongHo(){
-  let w = $("#dongHo");
+  let w = DH.w;   // giữ đúng một đồng hồ: khi thẻ vẽ lại, đồng hồ có thể đang tạm rời trang
   if (!w) {
-    document.body.insertAdjacentHTML("beforeend", `<div id="dongHo" class="dong-ho khong-in"><div class="dh-dau"><span id="dhLB"></span><span><button id="dhTo" title="Phóng to khi chiếu">⛶</button><button id="dhThu" title="Thu gọn">–</button></span></div>
+    document.body.insertAdjacentHTML("beforeend", `<div id="dongHo" class="dong-ho gon khong-in"><div class="dh-dau"><span id="dhLB"></span><span><button id="dhTo" title="Phóng to khi chiếu">⛶</button><button id="dhThu" title="Mở rộng để chọn giờ" aria-label="Mở rộng đồng hồ">▾</button></span></div>
       <div class="dh-so" id="dhSo">05:00</div>
       <div class="dh-than"><div class="dh-phut">${[1, 2, 3, 5, 7, 10, 15].map(p => `<button data-phut="${p}">${p}′</button>`).join("")}</div>
       <div class="dh-phut" style="margin-top:6px;align-items:center"><input type="number" id="dhNhap" min="0" max="180" inputmode="numeric" placeholder="phút" aria-label="Số phút" style="width:64px;font-size:16px"><input type="number" id="dhGiay" min="0" max="59" inputmode="numeric" placeholder="giây" aria-label="Số giây" style="width:64px;font-size:16px"><button id="dhChon">✔ Chọn giờ</button></div>
       <div class="dh-nut"><button id="dhChay" class="dh-chinh">▶ Bắt đầu</button><button id="dhLai">↺</button><button id="dhChuong" title="Chuông gọi vào lớp">🔔 Vào lớp</button></div>
       <div class="dh-nut" style="margin-top:6px"><button id="dhNhac" aria-pressed="false" title="Nhạc nhẹ không lời khi đồng hồ chạy">🎵 Nhạc nền: tắt</button></div></div></div>`);
-    w = $("#dongHo");
-    const ve = () => { const con = DH.chay ? DH.het - Date.now() : DH.con; $("#dhSo").textContent = mmss(con); w.classList.toggle("sap-het", DH.chay && con <= 10000); $("#dhChay").textContent = DH.chay ? "⏸ Dừng" : DH.con < DH.tong && DH.con > 0 ? "▶ Tiếp" : "▶ Bắt đầu"; };
+    w = DH.w = $("#dongHo");
+    // đổi chữ qua nút văn bản (không thay nút con) để không đánh thức bộ theo dõi #app mỗi 200 ms khi đồng hồ nằm trên thanh tiêu đề
+    const soCH = w.querySelector("#dhSo").firstChild, chayN = w.querySelector("#dhChay"), doi = (n, t) => { if (n.nodeValue !== t) n.nodeValue = t; };
+    const ve = () => { const con = DH.chay ? DH.het - Date.now() : DH.con; doi(soCH, mmss(con)); w.classList.toggle("sap-het", DH.chay && con <= 10000); doi(chayN.firstChild, DH.chay ? "⏸ Dừng" : DH.con < DH.tong && DH.con > 0 ? "▶ Tiếp" : "▶ Bắt đầu"); };
     const veNhac = () => { const b = $("#dhNhac"); b.textContent = "🎵 Nhạc nền: " + (DH.nhac ? "bật" : "tắt"); b.setAttribute("aria-pressed", DH.nhac ? "true" : "false"); b.style.background = DH.nhac ? "#0d9488" : ""; b.style.color = DH.nhac ? "#fff" : ""; };
     $("#dhNhac").onclick = () => { am(); DH.nhac = !DH.nhac; veNhac(); if (!DH.nhac) tatNhac(); else if (DH.chay) batNhac(); };
     const datPhut = p => { if (!(p > 0)) return; tatNhac(); DH.chay = false; DH.tong = DH.con = Math.round(p * 60000); w.classList.remove("het-gio"); ve(); w.querySelectorAll("[data-phut]").forEach(b => b.classList.toggle("chon", +b.dataset.phut === p)); };
@@ -2509,12 +2516,21 @@ function hienDongHo(){
     };
     $("#dhLai").onclick = () => { tatNhac(); DH.chay = false; DH.con = DH.tong; w.classList.remove("het-gio"); ve(); };
     $("#dhChuong").onclick = () => { chuongVaoLop(); w.classList.add("reo"); setTimeout(() => w.classList.remove("reo"), 4200); };
-    $("#dhThu").onclick = () => w.classList.toggle("gon");
+    const gon = g => { w.classList.toggle("gon", g); if (g) w.classList.remove("to"); const b = w.querySelector("#dhThu"); b.textContent = g ? "▾" : "–"; b.title = g ? "Mở rộng để chọn giờ" : "Thu nhỏ lên thanh tiêu đề"; b.setAttribute("aria-label", g ? "Mở rộng đồng hồ" : "Thu nhỏ đồng hồ"); datChoDH(); };
+    w.querySelector("#dhThu").onclick = e => { e.stopPropagation(); gon(!w.classList.contains("gon")); };
+    w.onclick = e => { if (w.classList.contains("gon") && !e.target.closest("button")) gon(false); };
     $("#dhTo").onclick = () => w.classList.toggle("to");
     DH.dem = setInterval(() => { if (!DH.chay) return; if (DH.het - Date.now() <= 0) { DH.chay = false; DH.con = 0; w.classList.add("het-gio"); tatNhac(); chuongHetGio(); } ve(); }, 200);
     datPhut(5);
   }
-  w.classList.remove("an"); capNhatDH();
+  w.classList.remove("an"); capNhatDH(); datChoDH();
+}
+// Thu nhỏ: đồng hồ nằm trong thanh tiêu đề xanh của thẻ đang mở (góc phải). Mở rộng / thẻ học sinh: về body (nổi góc trên phải hoặc ẩn).
+function datChoDH(){
+  const w = DH.w; if (!w) return;
+  const h = w.classList.contains("gon") && !w.classList.contains("an") && document.querySelector("#app > header.dau");
+  if (h) { const h1 = h.querySelector("h1"), sau = h1 ? h1.nextSibling : null; if (w.parentNode !== h || w.previousSibling !== h1) h.insertBefore(w, sau); w.classList.add("tren-dau"); }
+  else { w.classList.remove("tren-dau"); if (w.parentNode !== document.body) document.body.appendChild(w); }
 }
 
 // ───── TRỪ ĐIỂM "KHÔNG HỢP TÁC" (−8 ⭐ điểm tích luỹ trò chơi, không phải điểm học tập): cả tổ · cá nhân · nhóm bể cá · nhóm mảnh ghép
@@ -5174,6 +5190,7 @@ function ganXemGon(){
 }
 let tgCho = false;
 new MutationObserver(() => { if (tgCho) return; tgCho = true; setTimeout(() => { tgCho = false; ganXemGon(); }, 30); }).observe(app, { childList: true, subtree: true });
+new MutationObserver(datChoDH).observe(app, { childList: true });   // thẻ vẽ lại thanh tiêu đề → đưa đồng hồ thu nhỏ về chỗ cũ
 dayDi();
 if (ma && D.matKhau && !laThu() && !hs().mkOk) { tatCa._lopCu = hs().lop; ma = null; ghi(); }
 if (ma && !laThu() && fidHS(ma) && !phienHSMo(ma)) { tatCa._lopCu = hs().lop; ma = null; ghi(); }   // đã bật mở khoá nhanh: mở app lại phải mở khoá
