@@ -1,5 +1,5 @@
 // Cổng sẵn sàng — lưu app trên máy để mở được khi mất mạng. Bản: 20261216-1400
-const BAN = "css-20261219-1100", TEP = ["index.html", "bai20.html", "bai21.html", "bai22.html", "bai23.html", "bai24.html", "bai25.html", "bai26.html", "bai27.html", "bai28.html", "bai29.html", "bai30.html", "bai31.html", "bai32.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "tro-choi/so-diem-web.js", "tro-choi/diem-danh.js", "thu-vien/bai-py.js"];
+const BAN = "css-20261219-1200", TEP = ["index.html", "bai20.html", "bai21.html", "bai22.html", "bai23.html", "bai24.html", "bai25.html", "bai26.html", "bai27.html", "bai28.html", "bai29.html", "bai30.html", "bai31.html", "bai32.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "tro-choi/so-diem-web.js", "tro-choi/diem-danh.js", "thu-vien/bai-py.js"];
 // "./" là cùng trang với index.html nên không tải hai lần; thư viện 3D, QR (~1 MB) không tải sẵn: lần đầu dùng mới tải rồi lưu lại
 self.addEventListener("install", e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(TEP))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("css-") && k !== BAN).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

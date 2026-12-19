@@ -288,6 +288,8 @@ ol.rank li:first-child{background:var(--sun);font-weight:700}
     '.qhs-nqc li .ic{font-size:1.3rem;width:1.6em;text-align:center;flex:none}.qhs-nqc li .nd{flex:1}' +
     '.qhs-nqc li b{flex:none;font:800 1.1rem "Baloo 2",system-ui,sans-serif;border-radius:999px;padding:0 9px;color:#fff}.qhs-nqc.cong li b{background:#2fbf71}.qhs-nqc.tru li b{background:#e74c3c}' +
     '.qhs-nqm{margin:0;font-size:.85rem;color:#8a7d62}.qhs-nqm.loi{color:#c0392b;font-weight:600}.qhs-box .qhs-nq .qhs-nqmau{background:#ffc83d;min-height:40px;font-size:.95rem}' +
+    '.qhs-box .qhs-nqc button.qhs-nqg{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;cursor:pointer}.qhs-nqc li:has(.qhs-nqg):hover{box-shadow:0 0 0 2px #ffc83d inset}.qhs-nqg:focus-visible{outline:3px solid #4cc3e6}' +
+    '.qhs-nqai{margin:0;font-size:.9rem;background:#fff7c2;border-radius:10px;padding:4px 8px}.qhs-nqok{margin:0;font-weight:700;color:#0f7b55;font-size:.92rem}.qhs-box .qhs-nqok button{min-height:30px;padding:0 8px;font-size:.85rem;margin-left:4px}' +
     '.qhs-box button.qhs-nqb[aria-pressed="true"]{background:#ffe3ee;border-color:#ff4f8b}' +
     '@media (max-width:900px){.qhs-main{flex-direction:column;align-items:stretch}.qhs-nq{width:auto;max-height:none}.qhs-nqc ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}' +
     '@media (prefers-reduced-motion:reduce){.qhs-wheel .qhs-spin{transition:none}.qhs-go *{animation:none!important}}';
@@ -467,6 +469,7 @@ ol.rank li:first-child{background:var(--sun);font-weight:700}
       }).join("");
       if (gm === "app" || gm === "ledger") R.insertAdjacentHTML("beforeend", "<p>Thảo luận nhóm? Bấm “📋 Danh sách lớp” để tích thêm các bạn cùng nhóm" + (gm === "ledger" ? " và cộng điểm cho cả nhóm." : ".") + "</p>");
       if (o.onChoose) R.querySelectorAll("button[data-n]").forEach(function (b) { b.onclick = function () { chosen = b.dataset.n; try { o.onChoose(chosen); } catch (e) {} close(); }; });
+      if (typeof nqDraw === "function" && $("qhsNQ")) { nqVua = null; nqDraw(); }
     }
     function drawWheel(P) {
       var n = P.length, seg = 360 / Math.max(n, 1), fs = Math.max(8, Math.min(22, 300 / Math.max(n, 1)));
@@ -658,20 +661,42 @@ ol.rank li:first-child{background:var(--sun);font-weight:700}
       var A = $("qhsNQ"), b = $("qhsNQb"), ca = nqCache(), rules = nqLoc(ca && ca.rules, key);
       A.hidden = !nqOn; b.setAttribute("aria-pressed", nqOn ? "true" : "false"); veil.querySelector(".qhs-box").classList.toggle("nq-on", nqOn);
       if (!nqOn) return;
-      var li = function (r) { return '<li><span class="ic" aria-hidden="true">' + esc(r.icon) + '</span><span class="nd">' + esc(r.nd) + "</span>" + (r.diem != null ? "<b>" + (r.cong ? "+" : "−") + r.diem + "</b>" : "") + "</li>"; };
+      var ai = nqAi(), ghi = ai.length && nqSo() && nqSo().addPoints;
+      var li = function (r) { var x = '<span class="ic" aria-hidden="true">' + esc(r.icon) + '</span><span class="nd">' + esc(r.nd) + "</span>" + (r.diem != null ? "<b>" + (r.cong ? "+" : "−") + r.diem + "</b>" : "");
+        return "<li>" + (ghi && r.diem ? '<button type="button" class="qhs-nqg" data-nqi="' + rules.indexOf(r) + '">' + x + "</button>" : x) + "</li>"; };
       var cg = rules.filter(function (r) { return r.cong; }), tr = rules.filter(function (r) { return !r.cong; });
       A.innerHTML = '<div class="qhs-nqh"><b>📜 Nội quy lớp</b><button id="qhsNQr" title="Đọc lại nội quy từ Google Sheet" aria-label="Đọc lại nội quy">↻</button><button id="qhsNQx" title="Ẩn nội quy" aria-label="Ẩn nội quy">✕</button></div>' +
+        (ghi && rules.length ? '<p class="qhs-nqai">Bấm một mục để ghi điểm cho <b>' + esc(ai.join(", ")) + "</b></p>" : "") +
+        (nqVua ? '<p class="qhs-nqok">' + esc(nqVua.txt) + ' <button type="button" id="qhsNQu">↩ Huỷ</button></p>' : "") +
         (cg.length ? '<div class="qhs-nqc cong"><h3>➕ Cộng điểm</h3><ul>' + cg.map(li).join("") + "</ul></div>" : "") +
         (tr.length ? '<div class="qhs-nqc tru"><h3>➖ Trừ điểm</h3><ul>' + tr.map(li).join("") + "</ul></div>" : "") +
         (!rules.length && !nqThieu && !nqMsg ? '<p class="qhs-nqm">' + (nqBusy ? "Đang đọc nội quy từ Sổ điểm Google…" : "Trang “Nội quy” trong Sổ điểm Google chưa có dòng nào.") + "</p>" : "") +
         (nqThieu ? '<p class="qhs-nqm">Sổ điểm Google chưa có trang “Nội quy”. Bấm nút dưới để tạo trang mẫu, rồi cô sửa nội dung, điểm trên Google Sheet.</p><button class="qhs-nqmau" id="qhsNQm">📄 Tạo trang Nội quy mẫu</button>' : "") +
         (nqMsg ? '<p class="qhs-nqm' + (nqLoi ? " loi" : "") + '">' + esc(nqMsg) + "</p>" : "");
       $("qhsNQr").onclick = function () { nqLoad(); };
+      A.querySelectorAll("[data-nqi]").forEach(function (b) { b.onclick = function () { var r = rules[+b.dataset.nqi]; nqGhi(ai, r.cong ? r.diem : -r.diem, "Nội quy: " + r.nd); }; });
+      if ($("qhsNQu")) $("qhsNQu").onclick = function () { var v = nqVua; nqVua = null; nqGhi(v.ai, -v.d, "Huỷ: " + v.ly, true); };
       $("qhsNQx").onclick = function () { nqSet(false); };
       if ($("qhsNQm")) $("qhsNQm").onclick = function () {
         this.disabled = true; nqMsg = "Đang tạo trang “Nội quy”…"; nqThieu = false; nqDraw();
         nqTaoMau().then(function () { nqLoad("Đã tạo trang “Nội quy” mẫu. Cô mở Sổ điểm Google để sửa, rồi bấm ↻."); }, function (e) { nqLoi = true; nqMsg = "Chưa tạo được trang: " + String(e && e.message || e && e.code || e); nqDraw(); });
       };
+    }
+    // ghi điểm nội quy cho bạn vừa được chọn (bạn cô bấm chọn, hoặc các bạn vừa quay trúng) vào Sổ điểm, như điểm trò chơi
+    var nqVua = null, lopK = nqLop(key);
+    function nqAi() { return chosen ? [chosen] : last.slice(); }
+    function nqGhi(ai, d, ly, huy) {
+      var so = nqSo(), rows = [];
+      if (!so || !d) return;
+      var hasRoster = so.cachedRoster && Object.keys(so.cachedRoster() || {}).length;
+      ai.forEach(function (n) { var hs = so.findStudent ? so.findStudent(lopK, n) : null; if (!hs && !hasRoster) hs = { lop: lopK, ten: n }; if (hs) rows.push({ lop: hs.lop, ten: hs.ten, diem: d, ghiChu: ly }); });
+      if (!rows.length) { nqLoi = true; nqMsg = "Không thấy " + ai.join(", ") + " trong danh sách lớp của Sổ điểm."; nqDraw(); return; }
+      try { so.addPoints(rows); } catch (e) {}
+      nqLoi = false; nqMsg = "";
+      nqVua = huy ? null : { ai: ai, d: d, ly: ly.replace(/^Nội quy: /, ""), txt: "✅ " + (d > 0 ? "+" : "−") + Math.abs(d) + " cho " + ai.join(", ") + " · " + ly.replace(/^Nội quy: /, "") };
+      if (huy) nqMsg = "Đã huỷ lần ghi vừa rồi.";
+      if (snd()) { if (d > 0) { beep(659, 0, 0.1); beep(880, 0.1, 0.18); } else beep(220, 0, 0.25); }
+      nqDraw();
     }
     function nqLoad(done) {
       nqBusy = true; nqLoi = false; nqMsg = ""; nqDraw();
