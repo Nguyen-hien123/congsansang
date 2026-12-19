@@ -2665,7 +2665,7 @@ function veNoiQuy(){
   const n = nqChon.size, xemThe = nqXemThe();
   const chonHS = !ro.length ? `<p class="mo nho-chu">${lop ? "Lớp " + esc(lop) + " chưa có sĩ số. Cô điểm danh hoặc nhập sĩ số ở dưới nhé." : "Cô điểm danh một lớp để bắt đầu."}</p>`
     : `<details class="nq-chonhs"${nqMoChon ? " open" : ""}><summary><b>👆 Chọn học sinh</b> <span class="chip${n ? " xanh" : ""}" id="nqDem">${n ? "Đã chọn " + n + " em" : "Chưa chọn em nào"}</span></summary>
-    <div class="hang" style="gap:6px;margin:6px 0"><button type="button" class="nut phu nho" id="nqBo">☐ Bỏ chọn tất cả</button><button type="button" class="nut phu nho" id="nqHet">☑ Chọn cả lớp có mặt</button>${vg.size ? `<span class="mo nho-chu">🏠 ${vg.size} em vắng (gạch ngang)</span>` : ""}</div>
+    <div class="hang" style="gap:6px;margin:6px 0"><button type="button" class="nut phu nho" id="nqBo">☐ Bỏ chọn tất cả</button><button type="button" class="nut phu nho" id="nqHet">☑ Chọn cả lớp có mặt</button>${window.QuayHS ? '<button type="button" class="nut phu nho" id="nqDDT" title="Các em đang chọn thành một nhóm: trả lời đúng thì cả nhóm cùng được cộng ⭐">⭐ Chọn làm Đồng đội tốt</button>' : ""}${vg.size ? `<span class="mo nho-chu">🏠 ${vg.size} em vắng (gạch ngang)</span>` : ""}</div>
     <div class="hang nv-xem" style="gap:6px;margin:0 0 6px"><span class="nv-tab" role="group" aria-label="Kiểu hiện"><button type="button" data-nqxem="the" aria-pressed="${xemThe}">🧸 Thẻ nhân vật</button><button type="button" data-nqxem="gon" aria-pressed="${!xemThe}">≡ Danh sách gọn</button></span>${xemThe ? `<button type="button" class="nut phu nho" id="nvDoi" aria-pressed="${nvDoiMo}">${nvDoiMo ? "✔ Xong đổi nhân vật" : "🎭 Đổi nhân vật"}</button>` : ""}</div>
     ${xemThe && nvDoiMo ? '<p class="ok-hop nho-chu" style="margin:0 0 6px">Chạm vào thẻ của em để chọn nhân vật khác. Xong bấm ✔ Xong đổi nhân vật.</p>' : ""}
     ${xemThe ? veTheNV(lop, ro, ten, vg, nqChon) + `<p class="mo nho-chu" style="margin:4px 0 0"><b class="nv-chu c">+</b> ⭐ cô cộng hôm nay · <b class="nv-chu t">−</b> ⭐ cô trừ hôm nay (ghi trên máy này) · <b class="nv-xp-chu">⭐</b> điểm tích luỹ của em ${nvXPDang[lop] ? "(📡 đang lấy…)" : nvXP(lop) ? "cập nhật lúc " + new Date(nvXP(lop).t).toTimeString().slice(0, 5) + (new Date(nvXP(lop).t).toDateString() === new Date().toDateString() ? "" : " " + new Date(nvXP(lop).t).toLocaleDateString("vi-VN")) : D.guiVe ? "(chưa lấy được, cô bấm Lấy lại)" : "(app chưa có link Google Sheet)"}${D.guiVe ? ' <button type="button" class="ctd-nho" id="nvXPLai">🔄 Lấy lại</button>' : ""}. Điểm cô vừa ghi được cộng vào ⭐ khi em mở app.</p>`
@@ -2707,27 +2707,53 @@ function veNoiQuy(){
   if ($("#nqHet")) $("#nqHet").onclick = () => { ro.forEach(m => { if (!vg.has(m)) nqChon.add(m); }); v.querySelectorAll("[data-nqhs]").forEach(b => b.setAttribute("aria-pressed", nqChon.has(b.dataset.nqhs))); dem(); };
   const dt = v.querySelector(".nq-chonhs"); if (dt) dt.ontoggle = () => { nqMoChon = dt.open; };
   if ($("#nqQuay")) $("#nqQuay").onclick = () => moQuayHS(lop);
+  if ($("#nqDDT")) $("#nqDDT").onclick = () => {
+    const c = ro.filter(m => nqChon.has(m));
+    if (!c.length) return bao("Cô chạm chọn các em cùng nhóm trước, rồi bấm ⭐ Chọn làm Đồng đội tốt");
+    qhsSetupLop(); const o = qhsLop(lop), nhan = m => ten[m] ? `${parseInt(m.slice(2))}. ${ten[m]}` : m;
+    QuayHS.setTeam({ key: o.key, names: c.map(nhan), got: 0 });
+    bao(`⭐ Nhóm Đồng đội tốt: ${c.length} em. Trả lời đúng thì cô bấm ✓ trong khung nổi để cộng ⭐ cho cả nhóm`);
+  };
+  qhsSetupLop();
 }
 // 🎡 Quay chọn học sinh ở thẻ Lớp: cùng hộp quay với 9 trò chơi (tro-choi/quay-hs.js, sửa một chỗ là cả hai cập nhật).
 // Danh sách là lớp đang dạy, bỏ em vắng hôm nay; mục nội quy bấm trong hộp quay ghi ⭐ điểm tích luỹ (thông báo "Điểm cô ghi").
 function moQuayHS(lop){
   if (!window.QuayHS) return bao("Chưa tải được hộp quay, cô tải lại trang nhé");
-  const ro = rosterLop(lop), ten = tenLopDD(lop), vg = vangHom(lop), coMat = ro.filter(m => !vg.has(m));
-  const nhan = m => ten[m] ? `${parseInt(m.slice(2))}. ${ten[m]}` : m, maCua = {};
-  coMat.forEach(m => { maCua[nhan(m)] = m; });
-  const nv = nvLop(lop, ro, ten);
-  QuayHS.open({
-    title: "Quay chọn học sinh · " + lop, names: coMat.map(nhan), key: "css-lop:" + lop, sound: true,
+  QuayHS.open(qhsLop(lop));
+}
+// Tuỳ chọn hộp quay của lớp: dùng chung cho 🎡 Quay chọn học sinh, 📋 Danh sách lớp → ⭐ Chọn làm Đồng đội tốt
+// và khung "Đồng đội tốt" nổi trên thẻ Lớp (bấm Trả lời đúng → cả nhóm được cộng ⭐ điểm tích luỹ ngay).
+// Tên trong hộp quay là "STT. Họ tên"; qhsNhan / maCua đổi qua lại với mã HS. Tính khi cần (khung nổi hỏi mỗi giây).
+function qhsLop(lop){
+  let bo = null;
+  const T = () => bo || (bo = (() => {
+    const ro = rosterLop(lop), ten = tenLopDD(lop), vg = vangHom(lop), maCua = {};
+    const nhan = m => ten[m] ? `${parseInt(m.slice(2))}. ${ten[m]}` : m;
+    ro.forEach(m => { maCua[nhan(m)] = m; });
+    return { ro, ten, nhan, maCua, coMat: ro.filter(m => !vg.has(m)), nv: nvLop(lop, ro, ten) };
+  })());
+  const ma = ds => ds.map(n => T().maCua[n]).filter(Boolean);
+  return {
+    title: "Quay chọn học sinh · " + lop, names: () => T().coMat.map(T().nhan), key: "css-lop:" + lop, sound: true,
     emptyMsg: "Lớp " + lop + " chưa có danh sách. Cô điểm danh hoặc nhập sĩ số ở thẻ Lớp nhé.",
-    avatar: n => maCua[n] && nv[maCua[n]] ? nvAnh(nv[maCua[n]]) : "",
-    onPick: ds => { nqChon = new Set(ds.map(n => maCua[n]).filter(Boolean)); nqChonLop = lop; },
+    avatar: n => { const m = T().maCua[n]; return m && T().nv[m] ? nvAnh(T().nv[m]) : ""; },
+    onPick: ds => { nqChon = new Set(ma(ds)); nqChonLop = lop; },
     onClose: () => { if ($("#nqThe")) veNoiQuy(); },
+    teamValid: () => !!laCo && manNay === "gvLop" && lopBaiDay().lop === lop,
+    teamGhi: (ds, d, ly) => { const ms = ma(ds); return ms.length ? congTruDiem(lop, ms, d, ly) : false; },
     noiQuy: {
       rules: () => nqLop(lop),
       tai: () => nqCoNoi() ? nqTai().then(() => ({})) : {},
-      ghi: (ds, d, ly, huy) => { const ms = ds.map(n => maCua[n]).filter(Boolean); return ms.length ? congTruDiem(lop, ms, d, huy ? "Huỷ lần ghi: " + ly : ly) : false; }
+      ghi: (ds, d, ly, huy) => { const ms = ma(ds); return ms.length ? congTruDiem(lop, ms, d, huy ? "Huỷ lần ghi: " + ly : ly) : false; }
     }
-  });
+  };
+}
+// khung "Đồng đội tốt" nổi: chỉ hiện ở thẻ Lớp của lớp đang dạy
+function qhsSetupLop(){
+  if (!window.QuayHS || qhsSetupLop.xong) return; qhsSetupLop.xong = 1;
+  let nho = null;
+  try { QuayHS.setup(() => { const { lop } = lopBaiDay(); if (!laCo || !lop) return {}; if (!nho || nho.lop !== lop || Date.now() - nho.t > 5000) nho = { lop, t: Date.now(), o: qhsLop(lop) }; return nho.o; }); } catch (e) {}
 }
 const nqGoi = k => k ? `Bấm mục để cộng / trừ cho <b>${k} em</b> đã chọn` : "Bấm mục, rồi chọn em trong bảng hiện ra";
 function nqDoc(xong){
@@ -2794,10 +2820,11 @@ function nvDiemHom(lop){
 // Lưu tạm trên máy cô (kho.xpLop) để mở thẻ Lớp là thấy ngay; quá 3 phút thì tự lấy lại.
 let nvXPDang = {};
 function nvXP(lop){ return ((kho.xpLop || {})[lop]) || null; }
+const nvXPThu = {};
 function nvLayXP(lop, ep){
   if (!D.guiVe || !lop || nvXPDang[lop]) return;
-  const c = nvXP(lop); if (!ep && c && Date.now() - c.t < 3 * 60e3) return;
-  nvXPDang[lop] = 1; if (ep) veNoiQuy();
+  const c = nvXP(lop); if (!ep && ((c && Date.now() - c.t < 3 * 60e3) || Date.now() - (nvXPThu[lop] || 0) < 3 * 60e3)) return;
+  nvXPDang[lop] = 1; nvXPThu[lop] = Date.now(); if (ep) veNoiQuy();   // nhớ lần thử: lớp chưa có điểm thì không hỏi lại liên tục
   Promise.all([layXP(lop, "thang"), layXP(lop)]).then(([a, b]) => {
     const ds = {}; [...a, ...b].forEach(o => { if (o && o.ma) ds[String(o.ma).toUpperCase()] = Math.max(ds[String(o.ma).toUpperCase()] || 0, +o.xp || 0); });
     if (a.length || b.length) { (kho.xpLop = kho.xpLop || {})[lop] = { t: Date.now(), ds }; ghiKho(); }
