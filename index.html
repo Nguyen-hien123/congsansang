@@ -24,6 +24,12 @@
 html,body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.5 "Segoe UI",Roboto,system-ui,-apple-system,Arial,sans-serif}
 button,input,select,textarea{font:inherit}
 .app{max-width:760px;margin:0 auto;min-height:100vh;padding:0 16px 96px}
+/* Máy tính, máy chiếu (màn hình rộng, có chuột): trang của cô rộng ra; chữ, nút to hơn theo bề rộng màn hình. Điện thoại, máy tính bảng giữ như cũ. */
+@media (min-width:1100px){body.gv-man .app{max-width:1180px}body.gv-man nav.day div{max-width:1180px}}
+@media (min-width:1280px) and (hover:hover){.app,nav.day,.ctd-hop{zoom:1.12}.ctd-hop{max-height:78vh}}
+@media (min-width:1600px) and (hover:hover){.app,nav.day,.ctd-hop{zoom:1.25}.ctd-hop{max-height:70vh}}
+@media (min-width:2200px) and (hover:hover){.app,nav.day,.ctd-hop{zoom:1.45}.ctd-hop{max-height:60vh}}
+#ddTom[hidden]{display:none}
 header.dau{position:sticky;top:0;z-index:5;background:linear-gradient(120deg,#0f766e,#0e7490);color:#fff;margin:0 -16px 16px;padding:14px 16px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 18px #0f766e33}
 header.dau h1{font-size:18px;margin:0;flex:1;line-height:1.25}
 header.dau small{display:block;font-weight:400;opacity:.85;font-size:13px}
@@ -462,6 +468,7 @@ const dongMP = () => { thoatToanMan(); if (mpHienTai) { mpHienTai.huy(); mpHienT
 // ───── điều hướng
 function di(v, a){
   dongMP(); window.scrollTo(0, 0);
+  document.body.classList.toggle("gv-man", !!laCo && /^gv/.test(v));   // trang của cô: rộng hơn trên máy tính
   if (!coBat("xh") && /^(xephang|gvXepHang)$/.test(v)) v = /^gv/.test(v) ? "gvTheoDoi" : "nha";
   if ((!coBat("td") && v === "san") || (!coBat("lt") && v === "lapTrinh") || (!coBat("th") && v === "nopTH")) v = "nha";
   manNay = v; if (laCo && /^gv/.test(v)) setTimeout(dongBoSoDiemGV, 0); layCongTac(() => { if (/^(nha|gvLop|gvViec|gvThu|gvTheoDoi|gv|hochieu)$/.test(manNay)) di(manNay); });
