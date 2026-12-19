@@ -326,6 +326,37 @@ header.dau{flex-wrap:wrap}.dd-hang{flex-basis:100%;display:flex;gap:6px;align-it
 .ctd-hop{background:#fff;color:#0f172a;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 16px 18px;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 @media (min-width:700px){#ctdNoi{align-items:center}.ctd-hop{border-radius:16px}}
 .ctd-nho{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:1px 6px;font-size:12px;cursor:pointer;margin-left:2px}
+/* Lời chào ở trang của cô (thẻ Lớp): banner + logo Lớp học Hòa hợp, Hạnh phúc + Hành trình 8 chữ T. Ảnh banner đặt ở CC_BANNER trong mã. */
+.cc{padding:0;overflow:hidden;border:2px solid #1d4ed8;background:#fff}
+.cc-bn{position:relative;padding-top:26.37%;background:#7dd3fc}
+.cc-bn .cc-nen{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.cc-bn .cc-lg{position:absolute;left:2.49%;top:13.9%;width:17.77%;height:67.4%;border-radius:50%;display:block}
+.cc-moc{position:absolute;width:6.84%;height:25.9%;padding:0;margin:0;border:0;background:transparent;border-radius:50%;cursor:pointer}
+.cc-moc:hover,.cc-moc:focus{outline:none;box-shadow:0 0 0 3px rgba(245,158,11,.85)}
+.cc-moc.dang{box-shadow:0 0 0 3px #f59e0b}
+.cc-nhan{position:absolute;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:rgba(255,255,255,.93);color:#1e3a8a;font-weight:800;font-size:9px;line-height:1.15;padding:2px 4px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 3px rgba(15,23,42,.25);text-align:center}
+.cc-nhan.tren{bottom:104%}.cc-nhan.duoi{top:135%}
+.cc-nhan i{font-style:normal;color:#d97706}
+.cc-nhan.tren .w{display:block}
+.cc-dau{display:flex;align-items:center;padding:10px 14px 0}
+.cc-logo{width:64px;height:64px;margin-right:12px;flex:none;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(30,64,175,.3)}
+.cc-chu{min-width:0}
+.cc-chao{font-size:14px;color:#64748b;font-weight:600}
+.cc-ten{font-size:20px;font-weight:800;color:#1e3a8a;line-height:1.25}
+.cc-phu{font-size:13px;color:#475569;margin:2px 0 0}
+.cc-phu b{color:#b45309}
+.cc-luoi{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px;gap:8px;padding:12px 14px 14px}
+.cc-o{display:block;width:100%;text-align:left;border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px;padding:8px 10px;cursor:pointer;color:#0f172a;line-height:1.3}
+.cc-o:hover{background:#dbeafe}
+.cc-o.dang{border-color:#f59e0b;background:#fffbeb}
+.cc-o .cc-the{font-size:12px;color:#64748b}
+.cc-o .cc-pc{display:block;font-size:17px;font-weight:800;color:#1e3a8a}
+.cc-o .cc-pc i{font-style:normal;color:#d97706}
+.cc-o .cc-y{display:block;font-size:12px;color:#475569;margin-top:2px}
+@media (min-width:700px){.cc-luoi{grid-template-columns:1fr 1fr 1fr 1fr}.cc-ten{font-size:23px}.cc-nhan{font-size:13px;padding:3px 8px}.cc-nhan.tren .w{display:inline}}
+@media (min-width:1000px){.cc-nhan{font-size:15px}}
+@media (max-width:380px){.cc-ten{font-size:18px}.cc-nhan{font-size:8px;padding:1px 3px}}
+.cc-ct>summary{cursor:pointer;color:#1d4ed8;font-weight:700;font-size:14px;padding:4px 14px 10px;list-style:none}.cc-ct>summary::-webkit-details-marker{display:none}.cc-ct[open]>summary{display:none}
 </style>
 </head>
 <body>
@@ -4243,10 +4274,31 @@ function ganDiemDanh(){
   else ddChonLop(false);
   if (DD().coNoi()) DD().taiSheet().then(n => { if (n && $("#ddThe") && ddLuuRoi) ddChonLop(false); }).catch(() => {});
 }
+// ───── LỜI CHÀO Ở TRANG CỦA CÔ (đầu thẻ Lớp): logo Lớp học Hòa hợp, Hạnh phúc + "Hành trình 8 chữ T của người thầy".
+// Học sinh: Lớp học hòa hợp 4T. Cô: mỗi thẻ trên thanh dưới là một chữ T. Bấm ô nào thì mở thẻ đó.
+// Banner (cô tạo bằng ChatGPT): đường vàng có 8 cột mốc theo thứ tự 8 thẻ, vòng tròn trống bên trái đặt logo. Ảnh 2048 × 540 (đã cắt bớt trời, nước).
+// Đổi ảnh khác: thay tệp anh/banner-loi-chao.jpg rồi đo lại vị trí vòng tròn logo (CSS .cc-lg) và tâm 8 cột mốc (CC_MOC, % theo bề ngang, bề cao ảnh).
+const CC_BANNER = "anh/banner-loi-chao.jpg", CC_LOGO = "anh/logo-lop-hoa-hop.png";
+const CC_MOC = [[540, 474], [748, 496], [917, 474], [1106, 443], [1268, 416], [1439, 378], [1603, 372], [1741, 345]].map(([x, y]) => [(x - 70) / 20.48, (y - 70 - 140) / 5.4]);
+const CC_8T = [["gvLop", "🏫", "Lớp", "Thương", "gọi tên, điểm danh, quan tâm từng em"], ["gvViec", "📣", "Giao việc", "Tin", "tin các em tự học, tự hoàn thành"],
+  ["gvThu", "📥", "Thu bài", "Tận tâm", "đọc và ghi nhận từng bài làm"], ["gvTheoDoi", "👀", "Theo dõi", "Thấu hiểu", "nhìn ra em nào đang cần giúp"],
+  ["gvXepHang", "🏆", "Xếp hạng", "Tôn vinh", "khen đúng lúc, nêu gương tốt"], ["gv", "📊", "Phân tích", "Tường minh", "dựa vào số liệu, công bằng rõ ràng"],
+  ["gvTA", "📘", "Tiếng Anh", "Tiến bộ", "cô trò cùng học, cùng vươn ra thế giới"], ["gvTroChoi", "🎲", "Trò chơi", "Tươi vui", "học mà chơi, lớp học hạnh phúc"]];
+const ccChu = pc => pc.split(" ").map((w, k) => `<span class="w">${k ? "" : `<i>${w.charAt(0)}</i>`}${k ? w : w.slice(1)}</span>`).join(" ");
+function theChaoCo(){
+  const gon = ddXongLopDay(), ai = gvThu ? "thầy cô" : "cô";   // đã điểm danh: thu gọn (không banner, logo nhỏ) để Nội quy lớp vẫn ở gần đầu trang
+  const buoi = (() => { const g = new Date(Date.now() + 7 * 36e5).getUTCHours(); return g < 11 ? "buổi sáng" : g < 14 ? "buổi trưa" : g < 18 ? "buổi chiều" : "buổi tối"; })();
+  const bn = gon ? "" : `<div class="cc-bn"><img class="cc-nen" src="${CC_BANNER}" alt=""><img class="cc-lg" src="${CC_LOGO}" alt="Logo Lớp học Hòa hợp, Hạnh phúc">${CC_8T.map(([v, ic, the, pc], k) => `<button type="button" class="cc-moc${v === "gvLop" ? " dang" : ""}" data-cc="${v}" style="left:${CC_MOC[k][0].toFixed(2)}%;top:${CC_MOC[k][1].toFixed(2)}%" title="${the}: ${pc}" aria-label="${the}: ${pc}"><span class="cc-nhan ${k % 2 ? "tren" : "duoi"}">${ccChu(pc)}</span></button>`).join("")}</div>`;
+  return `<section class="the cc${gon ? " cc-gon" : ""}" aria-label="Lời chào: Hành trình 8 chữ T của người thầy">${bn}
+  <div class="cc-dau">${gon ? `<img class="cc-logo" src="${CC_LOGO}" alt="Logo Lớp học Hòa hợp, Hạnh phúc" width="64" height="64">` : ""}<div class="cc-chu"><div class="cc-chao">🌸 Chào ${ai}, chúc ${ai} ${buoi} vui!</div><div class="cc-ten">Hành trình 8 chữ T của người thầy</div></div></div>
+  <details class="cc-ct"${gon ? "" : " open"}><summary>✨ Xem 8 chữ T ▾</summary><p class="cc-phu" style="padding:6px 14px 0">Với học sinh là <b>Lớp học hòa hợp 4T</b>; với ${ai}, mỗi thẻ là một chữ T. 4T của trò nằm trọn trong 8T của ${gvThu ? "người thầy" : "cô"}.</p>
+  <div class="cc-luoi">${CC_8T.map(([v, ic, the, pc, y]) => `<button type="button" class="cc-o${v === "gvLop" ? " dang" : ""}" data-cc="${v}"><span class="cc-the">${ic} ${the}</span><span class="cc-pc"><i>${pc.charAt(0)}</i>${pc.slice(1)}</span><span class="cc-y">${y}</span></button>`).join("")}</div></details></section>`;
+}
+function ganChaoCo(){ document.querySelectorAll("[data-cc]").forEach(b => b.onclick = () => { if (b.dataset.cc !== "gvLop") di(b.dataset.cc); }); }
 MAN.gvLop = () => {
   if (laQL()) { app.innerHTML = lopCuaQL(); return ganLopQL(); }
   const ls = Object.keys(kho.lop).sort();
-  app.innerHTML = dau("🏫 Lớp của tôi", "Điểm danh · nội quy cộng / trừ điểm · chọn lớp đang dạy · sĩ số · quân bài của từng em") + (ddXongLopDay() ? theNoiQuy() + theDiemDanh() : theDiemDanh() + theNoiQuy()) + theTaiLieu() + (!gvThu && hanChung ? `<div class="the nho-chu">📅 Học sinh mọi lớp dùng app đến hết ngày <b>${ngayHan(hanChung)}</b> (hạn chung, sửa trong <b>nguon/lien_ket.json</b>). Gia hạn hoặc khoá riêng một lớp: Google Sheet → menu <b>Cổng sẵn sàng</b> → <b>➕ Cấp / gia hạn quyền cho lớp học sinh</b>.</div>` : "") + (gvThu ? `<div class="the" style="border:2px solid #7c3aed;background:#f5f3ff"><b>🧪 Hướng dẫn nhanh cho thầy cô dùng thử</b><ol class="nho-chu" style="margin:6px 0 0 18px;padding:0"><li>Nhập <b>sĩ số</b> lớp ${gvThu.lop.map(esc).join(", ")} bên dưới → bấm <b>🔑 Mật khẩu học sinh</b> → in phiếu, phát cho người học (mỗi người một mã HS01, HS02…).</li><li>Người học mở app → <b>Em là học sinh</b> → nhập lớp, mã, mật khẩu trên phiếu.</li><li>Vào <b>📣 Giao việc</b> chọn bài, hạn → tin giao việc có sẵn mã PIN của bài.</li><li>Vào <b>👀 Theo dõi</b>, <b>📊 Phân tích</b> xem kết quả tự về; bấm quân bài để nhắc riêng.</li></ol></div>` : "") + `
+  app.innerHTML = dau("🏫 Lớp của tôi", "Điểm danh · nội quy cộng / trừ điểm · chọn lớp đang dạy · sĩ số · quân bài của từng em") + theChaoCo() + (ddXongLopDay() ? theNoiQuy() + theDiemDanh() : theDiemDanh() + theNoiQuy()) + theTaiLieu() + (!gvThu && hanChung ? `<div class="the nho-chu">📅 Học sinh mọi lớp dùng app đến hết ngày <b>${ngayHan(hanChung)}</b> (hạn chung, sửa trong <b>nguon/lien_ket.json</b>). Gia hạn hoặc khoá riêng một lớp: Google Sheet → menu <b>Cổng sẵn sàng</b> → <b>➕ Cấp / gia hạn quyền cho lớp học sinh</b>.</div>` : "") + (gvThu ? `<div class="the" style="border:2px solid #7c3aed;background:#f5f3ff"><b>🧪 Hướng dẫn nhanh cho thầy cô dùng thử</b><ol class="nho-chu" style="margin:6px 0 0 18px;padding:0"><li>Nhập <b>sĩ số</b> lớp ${gvThu.lop.map(esc).join(", ")} bên dưới → bấm <b>🔑 Mật khẩu học sinh</b> → in phiếu, phát cho người học (mỗi người một mã HS01, HS02…).</li><li>Người học mở app → <b>Em là học sinh</b> → nhập lớp, mã, mật khẩu trên phiếu.</li><li>Vào <b>📣 Giao việc</b> chọn bài, hạn → tin giao việc có sẵn mã PIN của bài.</li><li>Vào <b>👀 Theo dõi</b>, <b>📊 Phân tích</b> xem kết quả tự về; bấm quân bài để nhắc riêng.</li></ol></div>` : "") + `
   <div class="the td"><b>🎒 Trải nghiệm như học sinh (chế độ thử)</b><p class="mo nho-chu">Cô làm đủ 4 bước, cổng, thách đấu, sổ câu sai, Hỏi AI, phản tư như một em. Mọi bài mở sẵn; kết quả chỉ lưu trên máy cô, <b>không</b> gửi về Google Sheet, không lên bảng xếp hạng.</p><div class="hang"><select id="thuLop" style="width:auto">${(ls.length ? ls : ["10A1"]).map(l => `<option ${l === lopBaiDay().lop ? "selected" : ""}>${esc(l)}</option>`).join("")}</select><button class="nut cam" id="vaoThu">🎒 Vào thử</button></div></div>
   ${theCongTac()}<div class="the"><b>Thêm lớp</b><div class="hang" style="margin-top:8px"><input type="text" id="tLop" placeholder="VD 10A3" style="width:110px" maxlength="8"><input type="number" id="tSiSo" placeholder="Sĩ số" style="width:100px" min="1" max="60"><button class="nut nho" id="themLop">Thêm</button></div>
   <p class="mo nho-chu">Mã học sinh = HS + số thứ tự trong danh sách lớp của cô (em số 7 → HS07). App tự gán mỗi em một quân bài tây: HS01 = A♠ … HS13 = K♠, HS14 = A♥ … HS52 = K♣. Không cần đưa họ tên lên app.</p></div>
@@ -4258,6 +4310,7 @@ MAN.gvLop = () => {
   <div class="the"><b>Dữ liệu của cô</b><p class="mo nho-chu">Kết quả lưu trên máy này. Nên sao lưu sau mỗi tuần.</p><div class="hang"><button class="nut phu nho" id="saoLuu">💾 Sao lưu</button><label class="nut phu nho" style="cursor:pointer">📂 Khôi phục<input type="file" id="khoiPhuc" accept=".json" class="an"></label><button class="nut phu nho" id="dangXuat">🚪 Đăng xuất</button></div></div>
   ${D.matKhau && D.guiVe ? `<div class="the"><b>🔑 Mật khẩu học sinh trên Google Sheet</b><p class="mo nho-chu">Gửi mật khẩu các lớp lên trang “Mật khẩu HS” của Google Sheet. Em nào cần đổi mật khẩu: gặp cô trực tiếp, cô sửa ô Mật khẩu trên Sheet → máy đang đăng nhập bằng mật khẩu cũ tự thoát khi có mạng. Học sinh không xem, không tải được mật khẩu từ Sheet.</p><button class="nut nho" id="guiMKHet">📤 Gửi mật khẩu tất cả lớp lên Google Sheet</button></div>` : ""}
   ${gvThu ? "" : `<div class="the"><b>🔐 Đăng nhập bằng Face ID / vân tay</b>${banPhu() && linkFID() ? `<p class="mo nho-chu">Bản đang mở nằm trong Google Sites nên trình duyệt chặn Face ID. Cô bấm nút để mở bản app chính (link GitHub) ở tab mới, đăng nhập rồi bật Face ID ở đó. Từ đây về sau, ở Google Sites cô chỉ cần bấm “Vào bằng Face ID” là mở thẳng bản app chính.</p><a class="nut nho" style="text-decoration:none;display:inline-block" href="${esc(linkFID())}" target="_blank" rel="noopener">🔐 Mở bản app chính để bật Face ID</a>` : fidCo() ? `<p class="mo nho-chu">✅ Đang bật trên máy này: mở trang cô phải quét mặt / vân tay. Máy khác vẫn vào bằng mã giáo viên.</p><button class="nut phu nho" id="tatFID">Tắt trên máy này</button>` : `<p class="mo nho-chu">Bật trên điện thoại / máy tính riêng của cô: lần sau vào trang cô chỉ cần quét mặt (Face ID) hoặc vân tay, không gõ mã; người khác cầm máy cũng không vào được. Dùng bản app cài từ link GitHub.</p><button class="nut nho" id="batFID">🔐 Bật trên máy này</button>`}</div>`}`;
+  ganChaoCo();
   $("#vaoThu").onclick = () => vaoThu($("#thuLop").value);
   document.querySelectorAll("[data-mk]").forEach(c => c.onclick = () => di("gvMatKhau", c.dataset.mk));
   document.querySelectorAll("[data-qbctd]").forEach(c => c.onclick = () => { const [l, m] = c.dataset.qbctd.split("|"); moCongDiem(l, [m], "", { ten: tenLopDD(l) }); });
