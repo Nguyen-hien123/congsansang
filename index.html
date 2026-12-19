@@ -329,6 +329,24 @@ header.dau{flex-wrap:wrap}.dd-hang{flex-basis:100%;display:flex;gap:6px;align-it
 #ctdNoi{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10001;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
 .ctd-hop{background:#fff;color:#0f172a;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 16px 18px;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 @media (min-width:700px){#ctdNoi{align-items:center}.ctd-hop{border-radius:16px}}
+#bdtNoi{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10001;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){#bdtNoi{align-items:center}}
+.bdt-hop{max-width:760px}
+.dd-bdt{min-width:32px;font-size:15px}
+.bdt-so{display:flex;flex-wrap:wrap;margin:0 -4px}
+.bdt-so>div{flex:1 1 130px;margin:4px;padding:8px 10px;border:1px solid var(--vien,#e2e8f0);border-radius:12px;background:#fff}
+.bdt-so small{display:block;color:#64748b;font-size:12px}
+.bdt-so b{display:block;font-size:20px;color:#0f172a}
+.bdt-so em{display:block;font-style:normal;font-size:12px;font-weight:700}
+.bdt-so em.len{color:#15803d}.bdt-so em.xuong{color:#b91c1c}
+.bdt-cuon{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:6px}
+.bdt-svg{display:block;max-width:none}
+.bdt-c{cursor:pointer}
+.bdt-c.dang>rect:first-child{fill:#f1f5f9}
+.bdt-chu{display:flex;flex-wrap:wrap;margin-top:4px}
+.bdt-chu span{margin:2px 10px 2px 0;display:inline-flex;align-items:center}
+.bdt-chu i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px}
+.bdt-chi{margin-top:6px;padding:6px 10px;border-radius:10px;background:#f8fafc;min-height:20px}
 .ctd-nho{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:1px 6px;font-size:12px;cursor:pointer;margin-left:2px}
 /* Lời chào ở trang của cô (thẻ Lớp): banner + logo Lớp học Hòa hợp, Hạnh phúc + Hành trình 8 chữ T. Ảnh banner đặt ở CC_BANNER trong mã. */
 .cc{padding:0;overflow:hidden;border:2px solid #1d4ed8;background:#fff}
@@ -442,7 +460,7 @@ function apCongTac(){ Object.keys(CT_TEN).forEach(k => document.body.classList.t
 function luuCT(ct){ CT = Object.assign({}, CT_GOC, ct); try { localStorage.setItem(KHOA_CT, JSON.stringify({ ct: CT, t: Date.now() })); } catch (e) {} apCongTac(); }
 let ctHoi = 0, manNay = "";
 // Tải lại trang (F5, kéo xuống làm mới): mở lại đúng thẻ đang xem trong thẻ trình duyệt này (sessionStorage: đóng thẻ là quên)
-const MAN_NHO = /^(nha|socau|hochieu|xephang|baocao|thongbao|gvLop|gvViec|gvThu|gvTheoDoi|gvXepHang|gv|gvTA|gvTroChoi)$/, KHOA_MAN = "congsansang_man";
+const MAN_NHO = /^(nha|socau|hochieu|xephang|xhMinh|baocao|thongbao|gvLop|gvViec|gvThu|gvTheoDoi|gvXepHang|gv|gvTA|gvTroChoi)$/, KHOA_MAN = "congsansang_man";
 function nhoMan(v, a){ try { if (a === undefined && MAN_NHO.test(v)) sessionStorage.setItem(KHOA_MAN, v); } catch (e) {} }
 const manCu = gv => { try { const v = sessionStorage.getItem(KHOA_MAN) || ""; return MAN_NHO.test(v) && /^gv/.test(v) === gv ? v : ""; } catch (e) { return ""; } };
 function layCongTac(xong){   // hỏi Apps Script tối đa 1 lần/phút; đổi thì vẽ lại trang chủ hoặc trang cô (không vẽ lại khi em đang làm bài)
@@ -482,8 +500,114 @@ function xpCua(h){
 function demBai(id, loai, toiDa){ const h = hs(); h.xpBai = h.xpBai || {}; const t = h.xpBai[id] = h.xpBai[id] || {}; if ((t[loai] || 0) >= toiDa) return false; t[loai] = (t[loai] || 0) + 1; return true; }
 // thách đấu: tối đa XP.tdTuan ⭐ mỗi tuần (tính từ thứ Hai)
 function congXPTuan(d){ const h = hs(), k = "td|" + dauTuan(); h.xpTuan = h.xpTuan || {}; Object.keys(h.xpTuan).forEach(z => { if (z !== k) delete h.xpTuan[z]; }); const da = h.xpTuan[k] || 0, duoc = Math.max(0, Math.min(d, XP.tdTuan - da)); h.xpTuan[k] = da + duoc; return congXP("td", duoc); }
-function congXP(loai, d){ if (!ma || !(d > 0)) return 0; const x = xpCua(hs()); x.tong += d; x.n[loai] = (x.n[loai] || 0) + 1; x.d[loai] = (x.d[loai] || 0) + d; ghi(); return d; }
-function truXP(loai, d){ if (!ma || !(d > 0)) return 0; const x = xpCua(hs()); x.tong = Math.max(0, x.tong - d); x.n[loai] = (x.n[loai] || 0) + 1; x.d[loai] = (x.d[loai] || 0) - d; ghi(); return d; }
+function congXP(loai, d){ if (!ma || !(d > 0)) return 0; const x = xpCua(hs()); x.tong += d; x.n[loai] = (x.n[loai] || 0) + 1; x.d[loai] = (x.d[loai] || 0) + d; ghiTuan(loai, d); ghi(); return d; }
+function truXP(loai, d){ if (!ma || !(d > 0)) return 0; const x = xpCua(hs()); x.tong = Math.max(0, x.tong - d); x.n[loai] = (x.n[loai] || 0) + 1; x.d[loai] = (x.d[loai] || 0) - d; ghiTuan(loai, -d); ghi(); return d; }
+// ───── 📈 ⭐ THEO TUẦN (tốt hơn 1% mỗi tuần, so với chính mình): mỗi lần cộng / trừ ⭐ ghi vào tuần hiện tại (h.xpW)
+// h.xpW = { bd: lúc bắt đầu ghi, w: { sốNgàyThứHai: { loại: [tổng ⭐, số lần] } } } · gửi kèm mã báo cáo để cô xem được.
+// Các tuần trước khi app có mục này: ước tính từ thời điểm mở bài, đóng tem, gói đặc biệt rồi khớp đúng tổng ⭐ hiện có.
+const tuanSo = t => { const vn = new Date(t + 7 * 36e5); return Math.floor(vn.getTime() / 864e5) - (vn.getUTCDay() + 6) % 7; };
+const tuanNgay = k => { const d = new Date(k * 864e5); return d.getUTCDate() + "/" + (d.getUTCMonth() + 1); };
+function ghiTuan(loai, d){
+  const h = hs(); if (!h || !d) return;
+  const x = h.xpW = h.xpW || { bd: Date.now(), w: {} }, k = tuanSo(Date.now()), o = x.w[k] = x.w[k] || {}, c = o[loai] = o[loai] || [0, 0];
+  c[0] += d; c[1] += 1;
+}
+// gộp các loại điểm thành 4 nhóm (màu cố định) + phần bị trừ
+const BDT_NHOM = [
+  ["cong", "🚪 Cổng, ôn câu sai, Hỏi AI", "#257de0", ["cong", "on", "ai"]],
+  ["tem", "🛂 Tem hộ chiếu, phản tư", "#f47230", ["tem", "phantu"]],
+  ["td", "⚔️ Thách đấu, gói đặc biệt, lập trình", "#00b894", ["td", "db", "lt", "tt", "ks"]],
+  ["co", "👩‍🏫 Cô cộng và điểm khác", "#f2a600", []]
+], BDT_TRU = "#ec4647";
+const bdtNhom = loai => { for (let i = 0; i < 3; i++) if (BDT_NHOM[i][3].indexOf(loai) >= 0) return BDT_NHOM[i][0]; return "co"; };
+// src: { tong, xpW, bai: [{ moT, ngay, lich, pt, dbL, dbTru, td, tem }] } → mảng các tuần từ tuần đầu tiên đến tuần này
+function chuoiTuan(src){
+  const xw = src.xpW && src.xpW.w ? src.xpW : null, bd = xw ? xw.bd || 0 : Infinity, tuan = {};
+  const lay = k => tuan[k] = tuan[k] || { k: +k, d: { cong: 0, tem: 0, td: 0, co: 0 }, tru: 0, tem: 0, luot: 0, uoc: 0, that: 0 };
+  let daGhi = 0;
+  if (xw) Object.keys(xw.w).forEach(k => { const t = lay(k); t.that = 1; Object.keys(xw.w[k]).forEach(l => { const c = xw.w[k][l], v = +c[0] || 0; daGhi += v; if (v < 0) t.tru += v; else t.d[bdtNhom(l)] += v; if (l === "tem") t.tem += c[1]; if (l === "cong") t.luot += c[1]; }); });
+  // ước tính phần trước khi app bắt đầu ghi theo tuần
+  const ev = [], them = (t, l, v, dem) => { if (t && t < bd && v) ev.push([t, l, v, dem || 0]); };
+  (src.bai || []).forEach(x => {
+    const t0 = x.moT || x.ngay; if (!t0) return;
+    (x.lich || []).slice(0, XP.congLuot).forEach(l => them(t0, "cong", Math.round(l * XP.congNhan), 1));
+    if (x.tem) them(x.ngay || t0, "tem", XP.tem, 1);
+    if (x.pt) them(x.ngay || t0, "phantu", XP.phantu);
+    if (x.dbL && !x.dbTru) them(x.dbL.t || t0, "db", x.dbL.k === 12 ? XP.dbDu : x.dbL.k >= 7 ? XP.dbKha : 0);
+    if (x.dbTru) them(t0 + XP.dbNgay * 864e5, "dbTru", -XP.dbTru);
+    if (x.td) them(t0, "td", Math.min(XP.tdTuan, Math.round(x.td / XP.tdChia)));
+  });
+  const can = (src.tong || 0) - daGhi;   // ⭐ cần chia cho các tuần cũ
+  let duong = 0; ev.forEach(e => { if (e[2] > 0) duong += e[2]; });
+  if (ev.length || can > 0) {
+    let co = can - ev.reduce((s, e) => s + e[2], 0);   // phần chưa rõ thời điểm (Hỏi AI, ôn câu sai, cô cộng / trừ…) chia theo tỉ lệ
+    ev.forEach(e => { const t = lay(tuanSo(e[0])); t.uoc = 1; if (e[2] < 0) t.tru += e[2]; else t.d[bdtNhom(e[1])] += e[2]; if (e[1] === "tem") t.tem += e[3]; if (e[1] === "cong") t.luot += e[3]; });
+    if (co > 0 && duong > 0) { const tl = {}; ev.forEach(e => { if (e[2] > 0) { const k = tuanSo(e[0]); tl[k] = (tl[k] || 0) + e[2]; } }); Object.keys(tl).forEach(k => { tuan[k].d.co += Math.round(co * tl[k] / duong); }); }
+    else if (co < 0 && duong > 0) {   // ⭐ thật ít hơn ước tính (bị trừ, lượt không tính điểm…): thu nhỏ đều các tuần ước tính
+      const f = Math.max(0, (duong + co) / duong); Object.keys(tuan).forEach(k => { const t = tuan[k]; if (t.uoc && !t.that) Object.keys(t.d).forEach(g => { t.d[g] = Math.round(t.d[g] * f); }); }); }
+    else if (co > 0) { const t = lay(tuanSo(isFinite(bd) ? bd : Date.now())); t.d.co += co; t.uoc = 1; }
+  }
+  const ks = Object.keys(tuan).map(Number); if (!ks.length) return [];
+  const dauK = Math.min.apply(null, ks), cuoiK = Math.max(tuanSo(Date.now()), Math.max.apply(null, ks)), ra = [];
+  let cong = 0;
+  for (let k = dauK; k <= cuoiK; k += 7) { const t = tuan[k] || lay(k); t.duong = t.d.cong + t.d.tem + t.d.td + t.d.co; t.rong = t.duong + t.tru; cong += t.rong; t.tong = cong; ra.push(t); }
+  return ra;
+}
+// dữ liệu của em đang dùng app (trên máy em)
+const nguonTuanHS = () => { const h = hs(); return { tong: xpCua(h).tong, xpW: h.xpW, bai: D.bai.map(b => { const x = h.bai[b.id] || {}; return x.mo ? { moT: x.moT, ngay: x.ngay, lich: x.lich, pt: x.pt, dbL: x.dbL, dbTru: x.dbTru, td: x.td, tem: !!x.ngay } : null; }).filter(Boolean) }; };
+// dữ liệu đọc từ mã báo cáo (trang của cô)
+const nguonTuanMa = o => ({ tong: o.xp ? +o.xp.t || 0 : 0, xpW: o.xp && o.xp.w, bai: Object.keys(o.b || {}).map(id => { const y = o.b[id]; return { moT: y.moT, lich: y.lich, pt: y.pt, dbL: y.dbL, dbTru: y.dbTru, td: y.tdk, tem: !!y.r }; }) });
+// biểu đồ cột chồng ⭐ mỗi tuần + nhận xét "so với chính mình" + bảng số liệu
+function veBieuDoTuan(ds, laEm){
+  if (!ds.length) return `<div class="the mo">${laEm ? "Em chưa có ⭐ nào. Mở bài, làm Cổng, viết phản tư là cột đầu tiên hiện ngay!" : "Em này chưa có ⭐ điểm tích luỹ nào."}</div>`;
+  const nay = ds[ds.length - 1], truoc = ds.length > 1 ? ds[ds.length - 2] : null, cu = ds.slice(Math.max(0, ds.length - 5), ds.length - 1);
+  const tb = cu.length ? Math.round(cu.reduce((s, t) => s + t.rong, 0) / cu.length) : 0, kl = ds.reduce((m, t) => Math.max(m, t.rong), 0);
+  let chuoi = 0; for (let i = ds.length - 1; i >= 0; i--) { if (ds[i].duong > 0) chuoi++; else if (i === ds.length - 1) continue; else break; }
+  let bo2 = 0; for (let i = ds.length - 2; i >= 0 && ds[i].duong <= 0; i--) bo2++;
+  const em = laEm ? "em" : "em này", so = n => n.toLocaleString("vi-VN");
+  const mucTieu = truoc ? Math.max(1, Math.ceil(truoc.rong * 1.01)) : 1;
+  const loi = !truoc ? `Tuần đầu tiên của ${em}. Mỗi tuần chỉ cần hơn tuần trước một chút!`
+    : truoc.rong <= 0 && nay.rong > 0 ? `🎉 Tuần trước ${em} chưa có ⭐, tuần này đã có <b>${so(nay.rong)} ⭐</b>. Giữ nhịp mỗi tuần nhé!`
+    : nay.rong >= mucTieu ? `🎉 Tuần này ${em} đã <b>tốt hơn tuần trước</b> (${so(nay.rong)} so với ${so(truoc.rong)} ⭐).`
+    : `🎯 Mục tiêu tuần này: <b>${so(mucTieu)} ⭐</b> (hơn tuần trước 1%). ${laEm ? "Em" : "Em này"} còn thiếu <b>${so(mucTieu - nay.rong)} ⭐</b>.`;
+  const nhacBo = bo2 >= 1 && nay.duong <= 0 ? `<div class="sai-hop nho-chu" style="margin-top:6px">⚠️ ${laEm ? "Em" : "Em này"} chưa có ⭐ nào từ tuần trước đến giờ. Đừng bỏ lỡ hai tuần liên tiếp nhé${laEm ? ": làm một lượt Cổng là có ⭐ ngay." : "."}</div>` : "";
+  // SVG
+  const n = ds.length, cot = 30, gap = 10, tr = 34, ph = 8, cao = 170, W = Math.max(300, tr + n * (cot + gap) + ph), H = cao + 46;
+  const maxD = Math.max(10, ds.reduce((m, t) => Math.max(m, t.duong), 0)), minA = ds.reduce((m, t) => Math.min(m, t.tru), 0);
+  const thang = (cao - 10) / (maxD - minA), y0 = 10 + maxD * thang, Y = v => y0 - v * thang;
+  const buoc = [10, 20, 50, 100, 200, 250, 500, 1000, 2000].find(b => maxD / b <= 4) || 5000;
+  let luoi = ""; for (let v = buoc; v <= maxD; v += buoc) luoi += `<line x1="${tr}" x2="${W - ph}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#e2e8f0"/><text x="${tr - 4}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${so(v)}</text>`;
+  const thanh = ds.map((t, i) => {
+    const x = tr + gap / 2 + i * (cot + gap); let y = y0, s = "";
+    const khuc = BDT_NHOM.map(g => [g, t.d[g[0]]]).filter(z => z[1] > 0), cuoi = khuc.length - 1;
+    khuc.forEach((z, j) => { const hh = z[1] * thang, top = y - hh, r = j === cuoi ? Math.min(4, hh) : 0;
+      s += j === cuoi && hh > 1 ? `<path d="M${x},${y.toFixed(1)}V${(top + r).toFixed(1)}q0,-${r} ${r},-${r}H${x + cot - r}q${r},0 ${r},${r}V${y.toFixed(1)}Z" fill="${z[0][2]}"/>` : `<rect x="${x}" y="${top.toFixed(1)}" width="${cot}" height="${Math.max(0, hh - (j < cuoi ? 2 : 0)).toFixed(1)}" fill="${z[0][2]}"/>`;
+      y = top; });
+    if (t.tru < 0) s += `<rect x="${x}" y="${(y0 + 1).toFixed(1)}" width="${cot}" height="${Math.max(1, -t.tru * thang - 1).toFixed(1)}" rx="3" fill="${BDT_TRU}"/>`;
+    const lb = i === n - 1 || t.rong === kl && kl > 0 ? `<text x="${x + cot / 2}" y="${(Math.min(y, y0) - 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${so(t.rong)}</text>` : "";
+    const nh = n <= 12 || i % 2 === (n - 1) % 2 ? `<text x="${x + cot / 2}" y="${H - 22}" text-anchor="middle" font-size="10" fill="#64748b">${tuanNgay(t.k)}</text>` : "";
+    return `<g class="bdt-c${i === n - 1 ? " dang" : ""}" data-bdt="${i}"><rect x="${x - gap / 2}" y="0" width="${cot + gap}" height="${H - 16}" fill="transparent"/>${s}${lb}${nh}${t.uoc && !t.that ? `<text x="${x + cot / 2}" y="${H - 10}" text-anchor="middle" font-size="9" fill="#94a3b8">ước</text>` : ""}</g>`;
+  }).join("");
+  const svg = `<svg class="bdt-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Biểu đồ điểm tích luỹ mỗi tuần">${luoi}<line x1="${tr}" x2="${W - ph}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="#94a3b8"/>${thanh}</svg>`;
+  const chu = BDT_NHOM.map(g => `<span><i style="background:${g[2]}"></i>${g[1]}</span>`).join("") + (ds.some(t => t.tru < 0) ? `<span><i style="background:${BDT_TRU}"></i>⬇️ Bị trừ</span>` : "");
+  const bang = ds.slice().reverse().map(t => `<tr><td>${tuanNgay(t.k)}${t.uoc && !t.that ? " <small class=\"mo\">(ước)</small>" : ""}</td><td><b>${so(t.rong)}</b></td><td>${so(t.d.cong)}</td><td>${so(t.d.tem)}</td><td>${so(t.d.td)}</td><td>${so(t.d.co)}</td><td>${t.tru ? so(t.tru) : "—"}</td><td>${t.tem || "—"}</td><td>${t.luot || "—"}</td><td>${so(t.tong)}</td></tr>`).join("");
+  return `<div class="bdt-so"><div><small>Tuần này</small><b>${so(nay.rong)} ⭐</b>${truoc ? `<em class="${nay.rong >= truoc.rong ? "len" : "xuong"}">${nay.rong >= truoc.rong ? "▲" : "▼"} ${so(Math.abs(nay.rong - truoc.rong))} so với tuần trước</em>` : ""}</div>
+    <div><small>Trung bình ${cu.length || 0} tuần trước</small><b>${so(tb)} ⭐</b></div><div><small>Kỉ lục tuần của ${em}</small><b>${so(kl)} ⭐</b></div><div><small>Chuỗi tuần có học</small><b>${chuoi} tuần</b></div></div>
+    <p style="margin:8px 0 4px">${loi}</p>${nhacBo}
+    <div class="bdt-cuon">${svg}</div><div class="bdt-chu nho-chu">${chu}</div>
+    <div class="bdt-chi nho-chu" id="bdtChi" aria-live="polite"></div>
+    <details class="nho-chu" style="margin-top:8px"><summary><b>📋 Bảng số liệu từng tuần</b></summary><div style="overflow:auto"><table class="bang" style="margin-top:6px"><tr><th>Tuần từ</th><th>⭐ trong tuần</th><th>🚪 Cổng</th><th>🛂 Tem, phản tư</th><th>⚔️ Thách đấu…</th><th>👩‍🏫 Khác</th><th>⬇️ Trừ</th><th>Tem mới</th><th>Lượt Cổng</th><th>Tổng ⭐</th></tr>${bang}</table></div></details>
+    ${ds.some(t => t.uoc && !t.that) ? `<p class="mo nho-chu" style="margin:6px 0 0">Cột ghi “ước” là tuần trước khi app ghi ⭐ theo từng tuần: app chia ⭐ theo ngày mở bài, đóng tem; tổng vẫn đúng bằng ⭐ hiện có. Từ tuần này trở đi số liệu ghi chính xác.</p>` : ""}`;
+}
+function ganBieuDoTuan(goc, ds){
+  if (!goc || !ds.length) return;
+  const chi = goc.querySelector("#bdtChi"), cuon = goc.querySelector(".bdt-cuon");
+  const hien = i => { const t = ds[i]; if (!t || !chi) return; goc.querySelectorAll(".bdt-c").forEach(g => g.classList.toggle("dang", +g.dataset.bdt === i));
+    chi.innerHTML = `<b>Tuần ${tuanNgay(t.k)} – ${tuanNgay(t.k + 6)}${t.uoc && !t.that ? " (ước tính)" : ""}: ${t.rong.toLocaleString("vi-VN")} ⭐</b> · ` + BDT_NHOM.filter(g => t.d[g[0]]).map(g => g[1].split(" ")[0] + " " + t.d[g[0]]).concat(t.tru ? ["⬇️ " + t.tru] : [], t.tem ? [t.tem + " tem mới"] : [], t.luot ? [t.luot + " lượt Cổng"] : [], ["tổng " + t.tong.toLocaleString("vi-VN") + " ⭐"]).join(" · "); };
+  goc.querySelectorAll(".bdt-c").forEach(g => { g.onclick = () => hien(+g.dataset.bdt); g.onmouseenter = () => hien(+g.dataset.bdt); });
+  hien(ds.length - 1);
+  if (cuon) cuon.scrollLeft = cuon.scrollWidth;
+}
 const capXP = t => { const c = CAP_XP.filter(z => t >= z[0]).pop(), k = CAP_XP.find(z => z[0] > t); return { ten: c[1], bac: CAP_XP.indexOf(c) + 1, ke: k, pt: k ? Math.round((t - c[0]) / (k[0] - c[0]) * 100) : 100 }; };
 const cachTinhXP = () => `<details class="cach-xp"><summary><b>📖 Cách kiếm điểm ⭐ — chăm học là lên cấp!</b></summary>
   <table class="bang" style="margin-top:6px"><tr><th>Em làm gì</th><th>Được bao nhiêu ⭐</th><th>Mẹo</th></tr>
@@ -1828,7 +1952,7 @@ function saoChep(t){ const xong = () => bao("Đã sao chép ✔"); if (navigator
 const maHoa = o => "CSS1:" + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const giaiMa = s => JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^CSS1:/, "")))));
 function taoMaBaoCao(){
-  const h = hs(), xp = xpCua(h), o = { v: 1, ma, lop: h.lop, t: Date.now(), b: {}, ks: h.ks, xp: { v: 2, t: xp.tong, n: xp.n, d: xp.d, b: h.xpBai || {} } };
+  const h = hs(), xp = xpCua(h), o = { v: 1, ma, lop: h.lop, t: Date.now(), b: {}, ks: h.ks, xp: { v: 2, t: xp.tong, n: xp.n, d: xp.d, b: h.xpBai || {}, w: h.xpW } };
   D.bai.forEach(b => { const x = h.bai[b.id]; if (!x.mo) return; o.b[b.id] = { td: tienDo(b.id), s: x.cao, n: x.luot, r: sanSang(b.id) ? 1 : 0, f: x.dau, w: Object.keys(h.sai).filter(id => id.startsWith("b" + b.id + "c")), pt: x.pt, dbL: x.dbL, dbM: x.dbMax, dbTru: x.dbTru ? 1 : 0, moT: x.moT, tdk: x.td || 0, lich: x.lich, nv: Object.keys(x.nv || {}), dk: x.dk ? 1 : 0, roi: x.roi }; });
   return maHoa(o);
 }
@@ -1873,6 +1997,11 @@ const maVe = (m, id, d) => bam(m + "|" + id + "|" + d + "|" + D.maGV).slice(-5).
 function napTienDo(o){
   const h = hs(); Object.keys(o.ks || {}).forEach(k => { if (!h.ks[k]) h.ks[k] = o.ks[k]; });
   if (o.xp && o.xp.v === 2 && (!h.xp || h.xp.v !== 2 || h.xp.tong < o.xp.t)) { h.xp = { v: 2, tong: o.xp.t, n: o.xp.n || {}, d: o.xp.d || {} }; h.xpBai = o.xp.b || {}; }
+  if (o.xp && o.xp.w && o.xp.w.w) {   // ⭐ theo tuần: gộp, tuần nào máy kia ghi nhiều hơn thì lấy của máy kia
+    const a = h.xpW = h.xpW || { bd: o.xp.w.bd || Date.now(), w: {} }, cong = z => Object.keys(z || {}).reduce((s, l) => s + Math.abs(+z[l][0] || 0), 0);
+    if (o.xp.w.bd && o.xp.w.bd < a.bd) a.bd = o.xp.w.bd;
+    Object.keys(o.xp.w.w).forEach(k => { if (cong(o.xp.w.w[k]) > cong(a.w[k])) a.w[k] = o.xp.w.w[k]; });
+  }
   Object.keys(o.b || {}).forEach(id => {
     const x = h.bai[id], y = o.b[id], b = D.bai.find(z => String(z.id) === String(id)); if (!x || !b) return;
     x.mo = true; x.cao = Math.max(x.cao, y.s || 0); x.luot = Math.max(x.luot, y.n || 0);
@@ -2165,7 +2294,14 @@ function xepHang(lop, gv, tieu, ky){
     $("#dsXH").innerHTML = top.map(dong).join("") + (!gv && toi && !top.includes(toi) ? '<p class="mo" style="text-align:center">⋯</p>' + dong(toi) : "") + (!gv && !toi ? `<div class="the mo nho-chu">Em chưa có tên trên bảng ${ky === "thang" ? "tháng" : "tuần"} này — vào ⚔️ Thách đấu ở một bài đã qua cổng nhé.</div>` : "") + (tieu === "xp" ? `<p class="mo nho-chu">${ds.length} bạn có điểm tích luỹ. Điểm cộng dồn suốt năm học, không làm mới.</p>` : `<p class="mo nho-chu">${ds.length} bạn đã thách đấu ${ky === "thang" ? "tháng" : "tuần"} này. Bảng ${ky === "thang" ? "làm mới ngày 1 hằng tháng" : "làm mới mỗi thứ Hai"}.</p>`);
   }).catch(() => { $("#dsXH").innerHTML = '<div class="the">Chưa tải được (máy cần có mạng). Em thử lại sau nhé.</div>'; });
 }
-MAN.xephang = () => { app.innerHTML = dau("🏆 Bảng xếp hạng", esc(ma) + " · " + esc(hs().lop)) + '<div class="hang" style="margin-bottom:10px"><button class="nut cam" id="moSan">⚔️ Sàn thách đấu của lớp</button><button class="nut" id="moCN">🏅 Giấy chứng nhận của em</button></div><div id="xhVung"></div>'; $("#moSan").onclick = () => di("san"); $("#moCN").onclick = () => di("giayCN"); xepHang(hs().lop, false); };
+MAN.xephang = () => { app.innerHTML = dau("🏆 Bảng xếp hạng", esc(ma) + " · " + esc(hs().lop)) + '<div class="hang" style="margin-bottom:10px"><button class="nut cam" id="moSan">⚔️ Sàn thách đấu của lớp</button><button class="nut" id="moCN">🏅 Giấy chứng nhận của em</button><button class="nut" id="moMinh">📈 Xếp hạng chính mình</button></div><div id="xhVung"></div>'; $("#moSan").onclick = () => di("san"); $("#moMinh").onclick = () => di("xhMinh"); $("#moCN").onclick = () => di("giayCN"); xepHang(hs().lop, false); };
+
+// 📈 Xếp hạng chính mình: em so với chính em của các tuần trước (không so với bạn)
+MAN.xhMinh = () => {
+  const ds = chuoiTuan(nguonTuanHS());
+  app.innerHTML = dau("📈 Xếp hạng chính mình", esc(ma) + " · " + esc(hs().lop), true) + `<div class="the" id="bdtEm"><b>⭐ Điểm tích luỹ mỗi tuần của em</b><p class="mo nho-chu" style="margin:2px 0 8px">Mỗi cột là số ⭐ em kiếm được trong một tuần (thứ Hai đến Chủ nhật): làm Cổng, đạt tem, phản tư, thách đấu… Em chỉ so với chính em: mỗi tuần tốt hơn 1% là đã tiến bộ.</p>${veBieuDoTuan(ds, true)}</div>`;
+  ganLui(() => di("xephang")); ganBieuDoTuan($("#bdtEm"), ds);
+};
 
 // ───── SÀN THÁCH ĐẤU CỦA LỚP: thách đấu xong là lời thách tự lên sàn; nhiều bạn cùng nhận lời một lời thách (cần mạng)
 const truocDay = t => { const p = Math.round((Date.now() - t) / 60000); return p < 1 ? "vừa xong" : p < 60 ? p + " phút trước" : p < 1440 ? Math.round(p / 60) + " giờ trước" : Math.round(p / 1440) + " ngày trước"; };
@@ -4213,14 +4349,15 @@ function ddVe(){
   const mau = { P: "#ede9fe", C: "#fee2e2", T: "#fef3c7" };
   v.innerHTML = `<div class="hang" style="gap:8px;flex-wrap:wrap;margin:8px 0"><span class="chip" style="background:#dcfce7;color:#166534">Có mặt ${ddDs.length - d.P - d.C}/${ddDs.length}</span><span class="chip" style="background:${mau.P};color:#5b21b6">Vắng P ${d.P}</span><span class="chip" style="background:${mau.C};color:#991b1b">Cúp ${d.C}</span><span class="chip" style="background:${mau.T};color:#92400e">Trễ ${d.T}</span>
     <span class="nho-chu" id="ddTrang">${e ? (ddLuuRoi ? `✅ Đã lưu lúc ${new Date(e.luc).toTimeString().slice(0, 5)}` : "✏️ Có thay đổi chưa lưu") : (ddLuuRoi ? "Chưa điểm danh hôm nay" : "✏️ Chưa lưu")}</span></div>
-  <div style="max-height:60vh;overflow:auto;border:1px solid var(--vien);border-radius:12px"><table class="bang" style="margin:0;width:100%"><thead><tr style="position:sticky;top:0;background:#fff;z-index:1"><th style="width:46px">STT</th><th style="text-align:left">Họ và tên</th><th style="width:62px">Vắng P</th><th style="width:56px">Cúp</th><th style="width:56px">Trễ</th>${laCo && !laQL() ? '<th style="width:46px" title="Cộng / trừ điểm">⭐±</th>' : ""}</tr></thead><tbody>
-  ${ddDs.map((t, i) => `<tr style="background:${mau[ddTT[t]] || "transparent"}"><td style="text-align:center">${i + 1}</td><td style="text-align:left">${esc(t)}</td>${o(i, "P")}${o(i, "C")}${o(i, "T")}${laCo && !laQL() ? `<td style="text-align:center"><button type="button" class="dd-ctd" data-ddctd="${i}" aria-label="Cộng / trừ điểm ${esc(t)}">⭐±</button></td>` : ""}</tr>`).join("")}</tbody></table></div>
+  <div style="max-height:60vh;overflow:auto;border:1px solid var(--vien);border-radius:12px"><table class="bang" style="margin:0;width:100%"><thead><tr style="position:sticky;top:0;background:#fff;z-index:1"><th style="width:46px">STT</th><th style="text-align:left">Họ và tên</th>${laCo ? '<th style="width:40px" title="Biểu đồ ⭐ từng tuần">📈</th>' : ""}<th style="width:62px">Vắng P</th><th style="width:56px">Cúp</th><th style="width:56px">Trễ</th>${laCo && !laQL() ? '<th style="width:46px" title="Cộng / trừ điểm">⭐±</th>' : ""}</tr></thead><tbody>
+  ${ddDs.map((t, i) => `<tr style="background:${mau[ddTT[t]] || "transparent"}"><td style="text-align:center">${i + 1}</td><td style="text-align:left">${esc(t)}</td>${laCo ? `<td style="text-align:center"><button type="button" class="dd-ctd dd-bdt" data-ddbdt="${i}" title="Biểu đồ ⭐ từng tuần của ${esc(t)}" aria-label="Biểu đồ ⭐ từng tuần của ${esc(t)}">📈</button></td>` : ""}${o(i, "P")}${o(i, "C")}${o(i, "T")}${laCo && !laQL() ? `<td style="text-align:center"><button type="button" class="dd-ctd" data-ddctd="${i}" aria-label="Cộng / trừ điểm ${esc(t)}">⭐±</button></td>` : ""}</tr>`).join("")}</tbody></table></div>
   <div class="hang" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="nut cam" id="ddLuu">💾 Lưu điểm danh</button>${e ? '<button class="nut phu nho" id="ddBo">Bỏ điểm danh hôm nay</button>' : ""}</div>`;
   v.querySelectorAll("[data-dd]").forEach(c => c.onchange = () => {
     const t = ddDs[+c.dataset.dd]; if (c.checked) ddTT[t] = c.dataset.tt; else delete ddTT[t];
     ddLuuRoi = false; const y = window.scrollY, sc = v.querySelector("div[style*=overflow]"), st = sc ? sc.scrollTop : 0; ddVe(); window.scrollTo(0, y); const sc2 = v.querySelector("div[style*=overflow]"); if (sc2) sc2.scrollTop = st;
   });
   $("#ddLuu").onclick = ddLuu;
+  v.querySelectorAll("[data-ddbdt]").forEach(b => b.onclick = () => { const i = +b.dataset.ddbdt; moBieuDoHS(ddLopKho(lop) || lop, maSo(i + 1), ddDs[i]); });
   v.querySelectorAll("[data-ddctd]").forEach(b => b.onclick = () => { const i = +b.dataset.ddctd, m = maSo(i + 1); moCongDiem(ddLopKho(lop) || lop, [m], "", { ten: { [m]: ddDs[i] } }); });
   if ($("#ddBo")) $("#ddBo").onclick = () => {
     if (!confirm(`Bỏ điểm danh hôm nay của lớp ${lop}? Cả lớp sẽ tham gia lại mọi hoạt động.`)) return;
@@ -4229,6 +4366,27 @@ function ddVe(){
     ddVe(); bao("Đã bỏ điểm danh hôm nay của lớp " + lop);
     if (DD().coNoi()) DD().xoaSheet(lop).catch(() => bao("Chưa xoá được trên Sổ điểm Google, cô kiểm tra mạng"));
   };
+}
+// 📈 biểu đồ ⭐ từng tuần của một em (cô bấm ở cột cạnh tên trong bảng điểm danh): đọc mã báo cáo mới nhất của em trên Google Sheet
+const bdtNho = {};
+function moBieuDoHS(lop, m, ten){
+  let w = $("#bdtNoi"); if (w) w.remove();
+  w = document.createElement("div"); w.id = "bdtNoi"; w.className = "khong-in"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Biểu đồ điểm tích luỹ từng tuần");
+  w.innerHTML = `<div class="ctd-hop bdt-hop"><div class="hang" style="justify-content:space-between;flex-wrap:nowrap"><b>📈 ${veBai(m)} ${esc(m)}${ten ? " · " + esc(ten) : ""} · lớp ${esc(lop)}</b><button type="button" class="nut nho phu" id="bdtDong" aria-label="Đóng">✕</button></div>
+    <p class="mo nho-chu" style="margin:2px 0 8px">⭐ điểm tích luỹ em kiếm được mỗi tuần (Cổng, tem, phản tư, thách đấu, cô cộng / trừ…), so với chính em các tuần trước.</p><div id="bdtNd"><div class="the">📡 Đang lấy tiến độ của ${esc(m)} từ Google Sheet…</div></div></div>`;
+  document.body.appendChild(w);
+  const dong = () => w.remove();
+  $("#bdtDong").onclick = dong; w.onclick = e => { if (e.target === w) dong(); };
+  const ve = o => { const v = $("#bdtNd"); if (!v || !w.parentNode) return; const ds = chuoiTuan(nguonTuanMa(o)); v.innerHTML = veBieuDoTuan(ds, false) + `<p class="mo nho-chu" style="margin:6px 0 0">Cập nhật theo lần app của em gửi kết quả gần nhất: ${new Date(o.t || Date.now()).toLocaleString("vi-VN", { hour12: false })}.</p>`; ganBieuDoTuan(v, ds); };
+  const k = lop + "|" + m, c = bdtNho[k];
+  if (c && Date.now() - c.luc < 3 * 60e3) return ve(c.o);
+  if (!D.guiVe) { $("#bdtNd").innerHTML = '<div class="the">Cần gắn link Google Sheet để xem kết quả của các em.</div>'; return; }
+  fetch(D.guiVe + (D.guiVe.includes("?") ? "&" : "?") + "kp=1&lop=" + encodeURIComponent(lop) + "&ma=" + encodeURIComponent(m) + thuQ()).then(r => r.json()).then(d => {
+    const v = $("#bdtNd"); if (!v) return;
+    if (!d || !d.ma) { v.innerHTML = `<div class="the mo">Google Sheet chưa có kết quả của ${esc(m)} lớp ${esc(lop)}: em chưa đăng nhập app hoặc chưa làm bài nào.</div>`; return; }
+    let o; try { o = giaiMa(d.ma); } catch (e) { v.innerHTML = '<div class="the">Chưa đọc được mã báo cáo của em này.</div>'; return; }
+    bdtNho[k] = { luc: Date.now(), o }; ve(o);
+  }).catch(() => { const v = $("#bdtNd"); if (v) v.innerHTML = '<div class="the">Chưa tải được (máy cần có mạng). Cô thử lại sau nhé.</div>'; });
 }
 function ddLuu(){
   const lop = $("#ddLop").value; if (!lop || !ddDs) return;
