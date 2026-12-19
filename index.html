@@ -2742,6 +2742,8 @@ function qhsLop(lop){
     onClose: () => { if ($("#nqThe")) veNoiQuy(); },
     teamValid: () => !!laCo && manNay === "gvLop" && lopBaiDay().lop === lop,
     teamGhi: (ds, d, ly) => { const ms = ma(ds); return ms.length ? congTruDiem(lop, ms, d, ly) : false; },
+    // nhóm không trả lời được: cô bấm "Điểm khác" để cộng / trừ cho cả nhóm theo mục nội quy lớp
+    teamKhac: ds => { const ms = ma(ds); if (!ms.length) return; moCongDiem(lop, ms, "", { ten: T().ten }); const w = $("#ctdNoi"); if (w) w.style.zIndex = 2147483000; },
     noiQuy: {
       rules: () => nqLop(lop),
       tai: () => nqCoNoi() ? nqTai().then(() => ({})) : {},

@@ -726,6 +726,7 @@
       '<div class="qt-bd"><ol>' + t.names.map(function (n, i) { return '<li' + (i ? "" : ' class="lead"') + ">" + av(n) + esc(n) + "</li>"; }).join("") + "</ol>" +
       (led ? '<button class="qt-ok" data-a="ok">✓ Trả lời đúng: cả nhóm +' + p + "</button>" : '<p class="qt-note">Trả lời đúng thì cả nhóm cùng được cộng điểm.</p>') +
       '<p class="qt-msg' + (tMsg.loi ? " loi" : "") + '" role="status">' + (tMsg.txt ? esc(tMsg.txt) : led && t.got ? "Mỗi bạn đã được +" + t.got + (ghi ? " ⭐ điểm tích luỹ" : " (ghi vào sổ khi kết thúc ván)") : "") + "</p>" +
+      (o.teamKhac ? '<button data-a="khac" title="Không trả lời được, hoặc cộng / trừ theo nội quy lớp">⭐± Điểm khác (theo nội quy lớp)</button>' : "") +
       (ghi && t.lastPts ? '<button data-a="huy">↩ Huỷ lần cộng vừa rồi (−' + t.lastPts + ")</button>" : "") +
       '<div class="qt-row"><button data-a="doi">Đổi nhóm</button><button data-a="xoa">Xoá nhóm</button></div></div>';
     tEl.querySelector('[data-a="min"]').onclick = function () { tEl.classList.toggle("min"); var d = load(); d.teamMin = tEl.classList.contains("min"); store(d); renderTeam(); };
@@ -740,6 +741,8 @@
         renderTeam(); if (r && tEl) { tEl.classList.remove("pulse"); void tEl.offsetWidth; tEl.classList.add("pulse"); }
       });
     };
+    var kh = tEl.querySelector('[data-a="khac"]');
+    if (kh) kh.onclick = function () { var T = getTeam(); if (T) try { o.teamKhac(T.names.slice()); } catch (e) {} };
     var hu = tEl.querySelector('[data-a="huy"]');
     if (hu) hu.onclick = function () {
       var T = getTeam(); if (!T || !T.lastPts || tBusy) return; var pts = T.lastPts; tBusy = true; hu.disabled = true;
