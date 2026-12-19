@@ -230,6 +230,9 @@
     '.qhs-box .qhs-nqc button.qhs-nqg{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;cursor:pointer}.qhs-nqc li:has(.qhs-nqg):hover{box-shadow:0 0 0 2px #ffc83d inset}.qhs-nqg:focus-visible{outline:3px solid #4cc3e6}' +
     '.qhs-nqai{margin:0;font-size:.9rem;background:#fff7c2;border-radius:10px;padding:4px 8px}.qhs-nqok{margin:0;font-weight:700;color:#0f7b55;font-size:.92rem}.qhs-box .qhs-nqok button{min-height:30px;padding:0 8px;font-size:.85rem;margin-left:4px}' +
     '.qhs-box button.qhs-nqb[aria-pressed="true"]{background:#ffe3ee;border-color:#ff4f8b}' +
+    '@media (min-width:901px){.qhs-veil{padding:10px}.qhs-box,.qhs-box.nq-on{width:min(1900px,100%);min-height:calc(100vh - 20px);max-height:calc(100vh - 20px)}.qhs-box h2{font-size:2rem}.qhs-left{font-size:1.05rem}' +
+    '.qhs-box .qhs-ck{font-size:1.08rem;padding:7px 12px}.qhs-box button{font-size:1.08rem}.qhs-box button.qhs-go{font-size:1.3rem;min-width:160px;min-height:50px}.qhs-main{flex:1}.qhs-col{align-self:stretch}' +
+    '.qhs-wheel{width:min(calc(100vh - 330px),760px)}.qhs-nq{width:360px;max-height:calc(100vh - 230px)}.qhs-chip{font-size:1.6rem}.qhs-bub{font-size:1.3rem}.qhs-rn.lo .qhs-bub{font-size:1.65rem}.qhs-boom{font-size:2.7rem}.qhs-cap{font-size:1.1rem}}' +
     '@media (max-width:900px){.qhs-main{flex-direction:column;align-items:stretch}.qhs-nq{width:auto;max-height:none}.qhs-nqc ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}' +
     '@media (prefers-reduced-motion:reduce){.qhs-wheel .qhs-spin{transition:none}.qhs-go *{animation:none!important}}';
   function css() { if (document.getElementById("qhs-css")) return; var s = document.createElement("style"); s.id = "qhs-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -435,8 +438,13 @@
     /* Đường đua cả lớp: mọi bạn chưa được gọi chạy chung một đường, con vật chồng lên nhau, không hiện tên.
        Gần về đích, bạn được chọn mới vọt ra khỏi đàn, tên ló ra; một bạn dẫn đầu "mồi" thì vấp ngã. */
     function buildField(S, names, a) {
-      var N = names.length, H = Math.round(Math.max(230, Math.min(window.innerHeight * 0.56, 470)));
-      var W = S.clientWidth || 600, s = Math.round(Math.max(30, Math.min(80, W / 8.5, H * 0.24 - Math.max(0, N - 12) * 0.5))), aw = Math.round(s * 1.4);
+      var N = names.length, H = Math.round(Math.max(230, Math.min(window.innerHeight * 0.56, 470))), W = S.clientWidth || 600, big = window.innerWidth > 900;
+      if (big) {
+        /* máy tính, máy chiếu: đường đua lấp đầy chỗ trống của hộp (chừa hàng tên trúng và hàng nút bên dưới) */
+        var bx = S.closest ? S.closest(".qhs-box") : null, off = bx ? S.getBoundingClientRect().top - bx.getBoundingClientRect().top : 230;
+        H = Math.round(Math.max(260, Math.min(window.innerHeight - 20 - off - 140, W * 0.62, 1000)));
+      }
+      var s = Math.round(Math.max(30, Math.min(big ? 130 : 80, W / 8.5, H * 0.24 - Math.max(0, N - 12) * 0.5))), aw = Math.round(s * 1.4);
       var deco = a === "ca" ? "🫧" : a === "ong" ? "🌼" : "🌿";
       S.innerHTML = '<div class="qhs-field ' + a + (N > 24 ? " nhieu" : "") + '" style="height:' + H + 'px"><div class="qhs-fstart" style="left:' + (12 + aw) + 'px"></div><div class="qhs-ffin"></div>' +
         '<div class="qhs-boom" aria-live="polite"></div>' + names.map(function (n, i) {
