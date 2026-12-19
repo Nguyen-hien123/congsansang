@@ -556,8 +556,6 @@ const dau = (t, phu, lui) => `<header class="dau">${lui ? `<button class="lui" i
 function thoatHS(){ const l = hs().lop; dongPhienHS(); try { sessionStorage.removeItem(KHOA + "_xn"); } catch (e) {} tatCa._lopCu = l; ma = null; ghi(); di("vao"); }
 // Mở app mà máy còn nhớ tài khoản HS: hỏi lại nếu là thẻ trình duyệt mới hoặc đã quá 30 phút không dùng.
 const canXacNhan = () => { try { return sessionStorage.getItem(KHOA + "_xn") !== ma || Date.now() - (+localStorage.getItem(KHOA + "_tl") || 0) > 30 * 6e4; } catch (e) { return false; } };
-// em đang làm bài (bấm, gõ) thì vẫn tính là đang dùng: tải lại trang không bị hỏi lại "Đúng là em?"
-let tlCuoi = 0; ["pointerdown", "keydown"].forEach(t => document.addEventListener(t, () => { if (!ma || Date.now() - tlCuoi < 6e4) return; tlCuoi = Date.now(); try { if (sessionStorage.getItem(KHOA + "_xn") === ma) localStorage.setItem(KHOA + "_tl", tlCuoi); } catch (e) {} }, true));
 const ganLui = f => { const b = $("#lui"); if (b) b.onclick = f; };
 
 const MAN = {};
