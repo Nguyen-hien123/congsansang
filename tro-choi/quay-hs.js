@@ -199,7 +199,7 @@
     '.qhs-rn.lose{opacity:.45}.qhs-rn.duoi .qhs-bub{bottom:auto;top:92%}' +
     '.qhs-rank{display:inline-grid;vertical-align:middle;margin:0 6px 0 -8px;width:1.5em;height:1.5em;border-radius:50%;background:#ffc83d;border:2px solid #1d1a14;place-items:center;font:800 .85em "Baloo 2",sans-serif;animation:qhsPop .4s both}' +
     '.qhs-boom{position:absolute;left:50%;top:8px;z-index:9000;transform:translateX(-50%);font:800 2rem/1.25 "Baloo 2",system-ui,sans-serif;background:rgba(255,255,255,.96);border:4px solid #ffc83d;border-radius:18px;padding:2px 22px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;display:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}' +
-    '.qhs-av{height:64px;width:auto;margin:-2px 0;animation:qhsPop .5s ease-out both}.qhs-avb{height:58px;width:auto;vertical-align:middle;margin:-4px 8px -4px -10px}' +
+    '.qhs-lav{height:32px;width:32px;object-fit:contain;flex:none}.qhs-av{height:64px;width:auto;margin:-2px 0;animation:qhsPop .5s ease-out both}.qhs-avb{height:58px;width:auto;vertical-align:middle;margin:-4px 8px -4px -10px}' +
     '.qhs-boom.on{display:block;animation:qhsBoom .6s both}.qhs-boom small{display:block;font:600 .95rem "Be Vietnam Pro",system-ui,sans-serif;color:#5c5240}' +
     '.qhs-cap{position:absolute;left:8px;top:8px;z-index:9000;background:rgba(255,255,255,.9);border-radius:999px;padding:2px 12px;font-weight:700;font-size:.95rem}' +
     '@keyframes qhsBoom{0%{transform:translateX(-50%) scale(.3);opacity:0}60%{transform:translateX(-50%) scale(1.15);opacity:1}100%{transform:translateX(-50%) scale(1);opacity:1}}' +
@@ -369,7 +369,7 @@
     var all = uniq(typeof o.names === "function" ? o.names() : (o.names || []));
     var key = o.key || "chung";
     var C = cfg(), busy = false, last = [], chosen = null, rot = 0, listOn = false, ticked = [];
-    var gm = o.onGroup ? "app" : o.ledger ? "ledger" : o.group ? "view" : null;
+    var gm = o.onGroup ? "app" : o.teamGhi ? "ghi" : o.ledger ? "ledger" : o.group ? "view" : null;
     var snd = function () { return typeof o.sound === "function" ? o.sound() !== false : o.sound !== false; };
     var veil = document.createElement("div"); veil.className = "qhs-veil";
     veil.innerHTML = '<div class="qhs-box" role="dialog" aria-modal="true" aria-labelledby="qhsT">' +
@@ -408,7 +408,7 @@
         var t = o.onChoose ? "button" : "span";
         return "<" + t + ' class="qhs-chip' + (n === chosen ? " on" : "") + '" data-n="' + esc(n) + '"><i>' + (i + 1) + "</i>" + avOf(n, "qhs-av") + esc(n) + "</" + t + ">";
       }).join("");
-      if (gm === "app" || gm === "ledger") R.insertAdjacentHTML("beforeend", "<p>Thảo luận nhóm? Bấm “📋 Danh sách lớp” để tích thêm các bạn cùng nhóm" + (gm === "ledger" ? " và cộng điểm cho cả nhóm." : ".") + "</p>");
+      if (gm === "app" || gm === "ledger" || gm === "ghi") R.insertAdjacentHTML("beforeend", "<p>Thảo luận nhóm? Bấm “📋 Danh sách lớp” để tích thêm các bạn cùng nhóm" + (gm !== "app" ? " và cộng điểm cho cả nhóm." : ".") + "</p>");
       if (o.onChoose) R.querySelectorAll("button[data-n]").forEach(function (b) { b.onclick = function () { chosen = b.dataset.n; try { o.onChoose(chosen); } catch (e) {} close(); }; });
       if (typeof nqDraw === "function" && $("qhsNQ")) { nqVua = null; nqDraw(); }
     }
@@ -590,13 +590,14 @@
       var Lst = $("qhsList"), cl = called(key), lg = gm === "ledger" ? ledger(key) : {};
       var head = gm === "app" ? "Tích chọn các bạn cùng nhóm (bạn vừa quay trúng đã được tích sẵn), rồi bấm “⭐ Chọn làm Đồng đội tốt”. Nhóm hiện trên màn hình; trả lời đúng thì cả nhóm cùng được cộng điểm."
         : gm === "ledger" ? "Tích chọn các bạn cùng nhóm (bạn vừa quay trúng đã được tích sẵn), rồi bấm “⭐ Chọn làm Đồng đội tốt”. Nhóm hiện trên màn hình; cô bấm “Trả lời đúng” là cả nhóm được cộng điểm, ghi vào Sổ điểm tích lũy khi kết thúc ván."
+        : gm === "ghi" ? "Tích chọn các bạn cùng nhóm (bạn vừa quay trúng đã được tích sẵn), rồi bấm “⭐ Chọn làm Đồng đội tốt”. Nhóm hiện trên màn hình; cô bấm “Trả lời đúng” là cả nhóm được cộng ⭐ điểm tích luỹ ngay."
         : "Danh sách lớp theo thứ tự đã nạp.";
       var act = gm === "app" ? '<button class="qhs-go" id="qhsGrp">⭐ Chọn làm Đồng đội tốt</button>'
-        : gm === "ledger" ? '<span class="qhs-g"><b>Điểm mỗi lần đúng</b><span class="qhs-num"><input id="qhsPts" type="number" step="1" aria-label="Điểm mỗi lần trả lời đúng"></span></span><button class="qhs-go" id="qhsGrp">⭐ Chọn làm Đồng đội tốt</button>' : "";
+        : gm === "ledger" || gm === "ghi" ? '<span class="qhs-g"><b>Điểm mỗi lần đúng</b><span class="qhs-num"><input id="qhsPts" type="number" step="1" aria-label="Điểm mỗi lần trả lời đúng"></span></span><button class="qhs-go" id="qhsGrp">⭐ Chọn làm Đồng đội tốt</button>' : "";
       var lgNames = Object.keys(lg).filter(function (n) { return lg[n]; });
       Lst.innerHTML = '<p class="qhs-lh">' + esc(head) + '</p><div class="qhs-lt"><button id="qhsAllOff">Bỏ chọn hết</button><span id="qhsCnt"></span><span class="qhs-sp"></span>' + act + '</div><p class="qhs-msg2" id="qhsMsg" role="status"></p>' +
         '<ol class="qhs-ol">' + all.map(function (n, i) {
-          return '<li><label class="qhs-li' + (last.indexOf(n) >= 0 ? " hit" : "") + '"><input type="checkbox" data-i="' + i + '"' + (ticked.indexOf(n) >= 0 ? " checked" : "") + '><span class="qhs-no">' + (i + 1) + '</span><span class="qhs-nm">' + esc(n) + "</span>" +
+          return '<li><label class="qhs-li' + (last.indexOf(n) >= 0 ? " hit" : "") + '"><input type="checkbox" data-i="' + i + '"' + (ticked.indexOf(n) >= 0 ? " checked" : "") + '><span class="qhs-no">' + (i + 1) + '</span>' + avOf(n, "qhs-lav") + '<span class="qhs-nm">' + esc(n) + "</span>" +
             (cl.indexOf(n) >= 0 ? '<small>đã gọi</small>' : "") + (lg[n] ? '<b class="qhs-pt">+' + lg[n] + "</b>" : "") + "</label></li>";
         }).join("") + "</ol>" +
         (gm === "ledger" && lgNames.length ? '<div class="qhs-lt"><span>Điểm thảo luận nhóm chờ ghi sổ: ' + lgNames.map(function (n) { return esc(n) + " +" + lg[n]; }).join(", ") + '</span><span class="qhs-sp"></span><button id="qhsClr">Xoá điểm nhóm</button></div>' : "");
@@ -697,15 +698,15 @@
     if (c.onClose) try { c.onClose(); } catch (e) {}
   }
   /* ---------- khung "Đồng đội tốt" nổi trên màn hình ---------- */
-  var TO = null, tEl = null, lastKey = null;
+  var TO = null, tEl = null, lastKey = null, tMsg = {}, tBusy = false;
   function getTeam() { var t = load().team; return t && t.key && t.names && t.names.length ? t : null; }
-  function setTeam(t) { var d = load(); if (t) d.team = t; else delete d.team; store(d); renderTeam(); }
+  function setTeam(t) { var d = load(); if (t) d.team = t; else delete d.team; store(d); tMsg = {}; renderTeam(); }
   function topts() { try { return TO ? TO() || {} : {}; } catch (e) { return {}; } }
   var TCSS = '#qhs-team{position:fixed;z-index:2147482000;right:16px;bottom:16px;width:min(330px,calc(100vw - 24px));background:#fffaf0;color:#1d1a14;border:3px solid #ffc83d;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.35);font-family:"Be Vietnam Pro",system-ui,sans-serif;color-scheme:light}' +
     '#qhs-team .qt-hd{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#ffc83d;border-radius:14px 14px 0 0;cursor:move;touch-action:none;user-select:none}' +
     '#qhs-team .qt-hd b{flex:1;font:800 1.2rem "Baloo 2",system-ui,sans-serif}#qhs-team button{font:600 .95rem "Be Vietnam Pro",system-ui,sans-serif;border:2px solid #1d1a14;border-radius:10px;background:#fff;color:#1d1a14;min-height:40px;padding:0 10px;cursor:pointer;margin:0;box-shadow:none}' +
     '#qhs-team .qt-hd button{min-height:32px;min-width:32px;padding:0 6px;background:#fffaf0}#qhs-team .qt-bd{padding:10px;display:flex;flex-direction:column;gap:8px}#qhs-team.min .qt-bd{display:none}' +
-    '#qhs-team ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px;max-height:40vh;overflow:auto}#qhs-team li{background:#fff;border:2px solid #e3d6b8;border-radius:999px;padding:3px 12px;font-weight:700;font-size:1.05rem}#qhs-team li.lead{border-color:#ff4f8b;background:#ffe3ee}' +
+    '#qhs-team ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px;max-height:40vh;overflow:auto}#qhs-team li{background:#fff;border:2px solid #e3d6b8;border-radius:999px;padding:3px 12px;font-weight:700;font-size:1.05rem}#qhs-team li.lead{border-color:#ff4f8b;background:#ffe3ee}#qhs-team li img{width:26px;height:26px;object-fit:contain;vertical-align:middle;margin:-4px 4px -2px -6px}#qhs-team .qt-msg.loi{color:#b42318}#qhs-team button:disabled{opacity:.55;cursor:default}' +
     '#qhs-team .qt-ok{background:#2fbf71;border-color:#2fbf71;color:#fff;font-size:1.1rem;min-height:48px}#qhs-team .qt-row{display:flex;gap:6px}#qhs-team .qt-row button{flex:1}#qhs-team .qt-msg{margin:0;font-size:.9rem;color:#0f7b55;font-weight:700;min-height:1.1em}#qhs-team .qt-note{margin:0;font-size:.85rem;color:#5c5240}' +
     '#qhs-team button:focus-visible{outline:3px solid #4cc3e6;outline-offset:2px}@keyframes qtPulse{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}#qhs-team.pulse{animation:qtPulse .5s}';
   function renderTeam() {
@@ -719,15 +720,37 @@
       if (load().teamMin) tEl.classList.add("min");
     }
     if (tEl.parentNode !== host) host.appendChild(tEl);
-    var led = !!o.ledger && !o.onGroup, p = cfg().pts;
+    var ghi = !!o.teamGhi && !o.onGroup, led = (!!o.ledger || ghi) && !o.onGroup, p = cfg().pts;
+    var av = function (n) { var u = ""; if (o.avatar) try { u = o.avatar(n) || ""; } catch (e) {} return u ? '<img src="' + esc(u) + '" alt="">' : ""; };
     tEl.innerHTML = '<div class="qt-hd"><b>⭐ Đồng đội tốt</b><span>' + t.names.length + ' bạn</span><button data-a="min" aria-label="Thu nhỏ / mở rộng">' + (tEl.classList.contains("min") ? "▢" : "–") + '</button></div>' +
-      '<div class="qt-bd"><ol>' + t.names.map(function (n, i) { return '<li' + (i ? "" : ' class="lead"') + ">" + esc(n) + "</li>"; }).join("") + "</ol>" +
+      '<div class="qt-bd"><ol>' + t.names.map(function (n, i) { return '<li' + (i ? "" : ' class="lead"') + ">" + av(n) + esc(n) + "</li>"; }).join("") + "</ol>" +
       (led ? '<button class="qt-ok" data-a="ok">✓ Trả lời đúng: cả nhóm +' + p + "</button>" : '<p class="qt-note">Trả lời đúng thì cả nhóm cùng được cộng điểm.</p>') +
-      '<p class="qt-msg" role="status">' + (led && t.got ? "Mỗi bạn đã được +" + t.got + " (ghi vào sổ khi kết thúc ván)" : "") + "</p>" +
+      '<p class="qt-msg' + (tMsg.loi ? " loi" : "") + '" role="status">' + (tMsg.txt ? esc(tMsg.txt) : led && t.got ? "Mỗi bạn đã được +" + t.got + (ghi ? " ⭐ điểm tích luỹ" : " (ghi vào sổ khi kết thúc ván)") : "") + "</p>" +
+      (ghi && t.lastPts ? '<button data-a="huy">↩ Huỷ lần cộng vừa rồi (−' + t.lastPts + ")</button>" : "") +
       '<div class="qt-row"><button data-a="doi">Đổi nhóm</button><button data-a="xoa">Xoá nhóm</button></div></div>';
     tEl.querySelector('[data-a="min"]').onclick = function () { tEl.classList.toggle("min"); var d = load(); d.teamMin = tEl.classList.contains("min"); store(d); renderTeam(); };
     var ok = tEl.querySelector('[data-a="ok"]');
-    if (ok) ok.onclick = function () {
+    var tSnd = function () { var x = o.sound; return x === undefined ? true : typeof x === "function" ? x() !== false : x !== false; };
+    if (ok && ghi) ok.onclick = function () {
+      var T = getTeam(); if (!T || tBusy) return; var pts = cfg().pts; tBusy = true; ok.disabled = true; tMsg = { txt: "Đang ghi điểm…" }; renderTeam();
+      Promise.resolve(o.teamGhi(T.names.slice(), pts, "Đồng đội tốt: cả nhóm trả lời đúng")).then(function (r) { return r; }, function () { return false; }).then(function (r) {
+        tBusy = false; var T2 = getTeam();
+        if (r && T2) { T2.got = (T2.got || 0) + pts; T2.lastPts = pts; var d = load(); d.team = T2; store(d); tMsg = {}; if (tSnd()) { beep(523, 0, 0.12); beep(659, 0.1, 0.12); beep(784, 0.2, 0.25); } }
+        else tMsg = { txt: "Chưa ghi được điểm, cô thử lại khi có mạng.", loi: 1 };
+        renderTeam(); if (r && tEl) { tEl.classList.remove("pulse"); void tEl.offsetWidth; tEl.classList.add("pulse"); }
+      });
+    };
+    var hu = tEl.querySelector('[data-a="huy"]');
+    if (hu) hu.onclick = function () {
+      var T = getTeam(); if (!T || !T.lastPts || tBusy) return; var pts = T.lastPts; tBusy = true; hu.disabled = true;
+      Promise.resolve(o.teamGhi(T.names.slice(), -pts, "Huỷ: Đồng đội tốt (cô bấm nhầm)")).then(function (r) { return r; }, function () { return false; }).then(function (r) {
+        tBusy = false; var T2 = getTeam();
+        if (r && T2) { T2.got = (T2.got || 0) - pts; delete T2.lastPts; var d = load(); d.team = T2; store(d); tMsg = { txt: "Đã huỷ lần cộng vừa rồi." }; }
+        else tMsg = { txt: "Chưa huỷ được, cô thử lại khi có mạng.", loi: 1 };
+        renderTeam();
+      });
+    };
+    if (ok && !ghi) ok.onclick = function () {
       var T = getTeam(); if (!T) return; var pts = cfg().pts, L = ledger(T.key);
       T.names.forEach(function (n) { L[n] = (L[n] || 0) + pts; }); setLedger(T.key, L);
       T.got = (T.got || 0) + pts; var d = load(); d.team = T; store(d);
