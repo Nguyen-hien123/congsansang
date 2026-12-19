@@ -256,7 +256,7 @@ header.dau{flex-wrap:wrap}.dd-hang{flex-basis:100%;display:flex;gap:6px;align-it
 .nq-chon{margin-top:8px;border-radius:10px;padding:6px 10px;font-weight:700}.nq-chon.cong{background:#ecfdf5;color:#047857}.nq-chon.tru{background:#fef2f2;color:#b91c1c}
 .the.nq-chinh{border:3px solid #0d9488;box-shadow:0 0 0 4px #ccfbf1,0 8px 22px rgba(13,148,136,.18);background:linear-gradient(#f0fdfa,#fff 140px)}
 .nq-chonhs summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.nq-hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px;max-height:46vh;overflow:auto;padding:2px}
+.nq-hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:5px;max-height:46vh;overflow:auto;padding:2px}
 .nq-hs button{display:flex;align-items:center;gap:6px;text-align:left;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:5px 8px;min-height:40px;font-size:14px;font-weight:600;color:inherit;cursor:pointer;line-height:1.2}
 .nq-hs button i{font-style:normal;min-width:22px;height:22px;border-radius:50%;background:#e2e8f0;display:grid;place-items:center;font-size:12px;flex:none}
 .nq-hs button[aria-pressed="true"]{background:#0d9488;border-color:#0d9488;color:#fff}.nq-hs button[aria-pressed="true"] i{background:#fff;color:#0f766e}
@@ -275,6 +275,9 @@ header.dau{flex-wrap:wrap}.dd-hang{flex-basis:100%;display:flex;gap:6px;align-it
 .nv-hinh:before{content:"";position:absolute;bottom:2px;left:22%;right:22%;height:10px;border-radius:50%;background:rgba(15,23,42,.13)}
 .nv-hinh img{position:relative;height:118px;width:auto;max-width:100%;-webkit-user-select:none;user-select:none;pointer-events:none}
 .nv-so,.nv-tick{position:absolute;top:7px;left:7px;z-index:2;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:rgba(255,255,255,.92);color:#475569;font-size:12.5px;font-weight:800;line-height:24px;text-align:center}
+.nv-qb{position:absolute;top:35px;left:7px;z-index:2;min-width:24px;padding:1px 4px 2px;border-radius:7px;background:#fff;border:1px solid #e2e8f0;font-size:12.5px;font-weight:900;line-height:1.05;text-align:center;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.nv-qb i{display:block;font-style:normal;font-size:13px}
+.nq-hs .nq-qb{flex:none;font-size:12px;font-weight:900;min-width:28px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;text-align:center;padding:1px 3px}
 .nv-tick{display:none;background:#0d9488;color:#fff;font-size:15px}
 .nv-diem{position:absolute;top:7px;right:6px;z-index:2;display:flex;flex-direction:column;align-items:flex-end}
 .nv-diem b{display:block;min-width:30px;height:22px;margin-bottom:3px;padding:0 6px;border-radius:11px;color:#fff;font-size:13px;line-height:22px;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.12)}
@@ -301,7 +304,7 @@ header.dau{flex-wrap:wrap}.dd-hang{flex-basis:100%;display:flex;gap:6px;align-it
 @keyframes nvNhun{0%{transform:translateY(0)}35%{transform:translateY(-10px) scale(1.04)}70%{transform:translateY(0) scale(.98)}100%{transform:none}}
 @keyframes nvNay{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
 @keyframes nvBay{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
-@media (max-width:520px){.nv-luoi{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-gap:10px 7px;gap:10px 7px;padding:6px 2px 10px}.nv-the{border-radius:18px;padding:6px 3px 7px}.nv-hinh{height:104px}.nv-hinh img{height:100px}.nv-ten{font-size:13.5px}.nv-diem b{min-width:26px;height:20px;line-height:20px;font-size:12px;padding:0 5px}.nv-so,.nv-tick{top:5px;left:5px;min-width:21px;height:21px;line-height:21px;font-size:11.5px;padding:0 5px}.nv-diem{top:5px;right:4px}.nv-vang{top:76px}}
+@media (max-width:520px){.nv-luoi{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-gap:10px 7px;gap:10px 7px;padding:6px 2px 10px}.nv-the{border-radius:18px;padding:6px 3px 7px}.nv-hinh{height:104px}.nv-hinh img{height:100px}.nv-ten{font-size:13.5px}.nv-diem b{min-width:26px;height:20px;line-height:20px;font-size:12px;padding:0 5px}.nv-so,.nv-tick{top:5px;left:5px;min-width:21px;height:21px;line-height:21px;font-size:11.5px;padding:0 5px}.nv-diem{top:5px;right:4px}.nv-qb{top:30px;left:5px;min-width:21px;font-size:11.5px}.nv-qb i{font-size:12px}.nv-vang{top:76px}}
 @media (min-width:900px){.nv-luoi{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.nv-hinh{height:140px}.nv-hinh img{height:136px}.nv-vang{top:108px}}
 @media (prefers-reduced-motion:reduce){.nv-the[aria-pressed="true"] .nv-hinh img,.nv-diem .nay{animation:none}.nv-bay{animation:none;opacity:1;top:auto;bottom:34px}}
 #nvChon{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10002;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
@@ -2666,7 +2669,7 @@ function veNoiQuy(){
     <div class="hang nv-xem" style="gap:6px;margin:0 0 6px"><span class="nv-tab" role="group" aria-label="Kiểu hiện"><button type="button" data-nqxem="the" aria-pressed="${xemThe}">🧸 Thẻ nhân vật</button><button type="button" data-nqxem="gon" aria-pressed="${!xemThe}">≡ Danh sách gọn</button></span>${xemThe ? `<button type="button" class="nut phu nho" id="nvDoi" aria-pressed="${nvDoiMo}">${nvDoiMo ? "✔ Xong đổi nhân vật" : "🎭 Đổi nhân vật"}</button>` : ""}</div>
     ${xemThe && nvDoiMo ? '<p class="ok-hop nho-chu" style="margin:0 0 6px">Chạm vào thẻ của em để chọn nhân vật khác. Xong bấm ✔ Xong đổi nhân vật.</p>' : ""}
     ${xemThe ? veTheNV(lop, ro, ten, vg, nqChon) + `<p class="mo nho-chu" style="margin:4px 0 0"><b class="nv-chu c">+</b> ⭐ cô cộng hôm nay · <b class="nv-chu t">−</b> ⭐ cô trừ hôm nay (ghi trên máy này) · <b class="nv-xp-chu">⭐</b> điểm tích luỹ của em ${nvXPDang[lop] ? "(📡 đang lấy…)" : nvXP(lop) ? "cập nhật lúc " + new Date(nvXP(lop).t).toTimeString().slice(0, 5) + (new Date(nvXP(lop).t).toDateString() === new Date().toDateString() ? "" : " " + new Date(nvXP(lop).t).toLocaleDateString("vi-VN")) : D.guiVe ? "(chưa lấy được, cô bấm Lấy lại)" : "(app chưa có link Google Sheet)"}${D.guiVe ? ' <button type="button" class="ctd-nho" id="nvXPLai">🔄 Lấy lại</button>' : ""}. Điểm cô vừa ghi được cộng vào ⭐ khi em mở app.</p>`
-    : `<div class="nq-hs">${ro.map(m => `<button type="button" data-nqhs="${esc(m)}" aria-pressed="${nqChon.has(m)}" class="${vg.has(m) ? "vang" : ""}"><i>${parseInt(m.slice(2)) || m}</i>${esc(ten[m] || m)}${nvXP(lop) ? `<small class="nq-xp">⭐ ${nvSo(nvXP(lop).ds[m] || 0)}</small>` : ""}</button>`).join("")}</div>`}</details>`;
+    : `<div class="nq-hs">${ro.map(m => `<button type="button" data-nqhs="${esc(m)}" aria-pressed="${nqChon.has(m)}" class="${vg.has(m) ? "vang" : ""}"><i>${parseInt(m.slice(2)) || m}</i>${quanBai(m) ? `<b class="nq-qb" style="color:${quanBai(m).mau}">${quanBai(m).ten}</b>` : ""}${esc(ten[m] || m)}${nvXP(lop) ? `<small class="nq-xp">⭐ ${nvSo(nvXP(lop).ds[m] || 0)}</small>` : ""}</button>`).join("")}</div>`}</details>`;
   const li = ([r, i]) => `<button type="button" class="nq-muc ${r.cong ? "cong" : "tru"}" data-nq="${i}" title="Cộng / trừ điểm theo mục này"><span class="ic">${esc(r.icon)}</span><span class="nd">${esc(r.nd)}</span>${r.diem ? `<b>${r.cong ? "+" : "−"}${r.diem}</b>` : ""}</button>`;
   v.innerHTML = `<div class="hang" style="justify-content:space-between"><b style="font-size:17px">📜 Nội quy lớp${lop ? " · " + esc(lop) : ""}</b><span class="hang" style="gap:6px"><button type="button" class="nut phu nho" id="nqLai">🔄 Đọc lại từ Sổ điểm</button></span></div>
   <p class="mo nho-chu" style="margin:4px 0 8px">Lớp đang dạy (lớp vừa điểm danh). Chọn một hoặc vài em → bấm mục nội quy → <b>Ghi điểm</b> vào ⭐ điểm tích luỹ. Nội quy soạn ở trang <b>“Nội quy”</b> của Sổ điểm Google (Loại, Nội dung, Điểm; Icon bỏ trống thì app tự chọn).</p>
@@ -2808,10 +2811,10 @@ function veTheNV(lop, ro, ten, vg, chon){
   const nv = nvLop(lop, ro, ten), goi = nvTenGon(ten), dh = nvDiemHom(lop), xp = nvXP(lop), coCu = !!nvTruoc[lop], cu = nvTruoc[lop] || {};
   nvTruoc[lop] = dh;
   return `<div class="nv-luoi${nvDoiMo ? " doi" : ""}">${ro.map(m => {
-    const i = nv[m], d = dh[m] || { c: 0, t: 0 }, o = cu[m] || { c: 0, t: 0 }, v = vg.has(m), so = parseInt(m.slice(2), 10) || m;
+    const i = nv[m], qb = quanBai(m), d = dh[m] || { c: 0, t: 0 }, o = cu[m] || { c: 0, t: 0 }, v = vg.has(m), so = parseInt(m.slice(2), 10) || m;
     const nayC = coCu && d.c > o.c ? d.c - o.c : 0, nayT = coCu && d.t > o.t ? d.t - o.t : 0;
     return `<button type="button" class="nv-the${v ? " vang" : ""}" data-nqhs="${esc(m)}" aria-pressed="${chon.has(m)}" style="--nv:${nvMau(i)}" title="${esc((ten[m] || m) + (v ? " · vắng hôm nay" : ""))}">
-      <span class="nv-so">${so}</span><span class="nv-tick" aria-hidden="true">✓</span>
+      <span class="nv-so">${so}</span><span class="nv-tick" aria-hidden="true">✓</span>${qb ? `<span class="nv-qb" style="color:${qb.mau}" title="Quân bài ${esc(qb.doc)}">${qb.h}<i>${qb.c}</i></span>` : ""}
       <span class="nv-hinh"><img src="${nvAnh(i)}" alt="" loading="lazy" width="80" height="120" draggable="false"></span>
       <span class="nv-diem"><b class="c${d.c ? "" : " khong"}${nayC ? " nay" : ""}">+${d.c}</b><b class="t${d.t ? "" : " khong"}${nayT ? " nay" : ""}">−${d.t}</b></span>
       ${nayC || nayT ? `<span class="nv-bay${nayT && !nayC ? " tru" : ""}">${nayC ? "+" + nayC : "−" + nayT} ⭐</span>` : ""}
