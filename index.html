@@ -248,6 +248,7 @@ header.dau{flex-wrap:wrap}.dd-hang{flex-basis:100%;display:flex;gap:6px;align-it
 .nq-muc b{flex:none;border-radius:999px;padding:1px 9px;color:#fff;font-size:15px}.nq-muc.cong b{background:#16a34a}.nq-muc.tru b{background:#dc2626}
 .nq-ly.cong{border-color:#86efac}.nq-ly.tru{border-color:#fca5a5}
 .nq-chon{margin-top:8px;border-radius:10px;padding:6px 10px;font-weight:700}.nq-chon.cong{background:#ecfdf5;color:#047857}.nq-chon.tru{background:#fef2f2;color:#b91c1c}
+.the.nq-chinh{border:3px solid #0d9488;box-shadow:0 0 0 4px #ccfbf1,0 8px 22px rgba(13,148,136,.18);background:linear-gradient(#f0fdfa,#fff 140px)}
 .nq-chonhs summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .nq-hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px;max-height:46vh;overflow:auto;padding:2px}
 .nq-hs button{display:flex;align-items:center;gap:6px;text-align:left;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:5px 8px;min-height:40px;font-size:14px;font-weight:600;color:inherit;cursor:pointer;line-height:1.2}
@@ -2588,7 +2589,7 @@ const nqNhan = r => `${r.icon} ${r.nd}${r.diem ? ` ${r.cong ? "+" : "−"}${r.di
 let nqTT = { dang: false, thieu: false, loi: "", bao: "" }, nqChon = new Set(), nqMoChon = true, nqChonLop = "";
 function theNoiQuy(){
   if (!laCo || laQL()) return "";
-  return `<div class="the khong-in" id="nqThe" style="border:2px solid #0d9488"></div>`;
+  return `<div class="the khong-in nq-chinh" id="nqThe"></div>`;
 }
 function veNoiQuy(){
   const v = $("#nqThe"); if (!v) return;
@@ -3933,11 +3934,23 @@ function theDiemDanh(){
   if (!DD()) return "";
   const ls = [...new Set([...ddTrangCache(), ...Object.keys(kho.lop).sort()])], chon = localStorage.getItem(LS_DD_CHON) || "";
   const hn = DD().homNay().split("-").reverse().join("/");
-  return `<div class="the" id="ddThe" style="border:2px solid #7c3aed"><b style="font-size:17px">📋 Điểm danh buổi học · hôm nay ${hn}</b>
+  return `<div class="the" id="ddThe" style="border:2px solid #7c3aed"><div class="hang" style="gap:8px"><b style="font-size:17px">📋 Điểm danh buổi học · hôm nay ${hn}</b><span id="ddTom" class="chip" style="background:#dcfce7;color:#166534"${ddTomTat(chon) ? "" : " hidden"}>${esc(ddTomTat(chon))}</span></div>
   <p class="mo nho-chu" style="margin:4px 0 8px">Chọn lớp → tick em <b>vắng có phép (P)</b>, <b>cúp tiết</b>, <b>đi trễ</b> → <b>Lưu</b>. Không tick là có mặt. Trong hôm nay, em vắng P và cúp <b>không</b> tham gia trò chơi, quay chọn học sinh, chia đội / nhóm, cộng điểm; em đi trễ vẫn tính có mặt. <b>Giao việc vẫn gửi cả lớp.</b></p>
   <div class="hang" style="gap:6px;flex-wrap:wrap"><select id="ddLop" style="width:auto;min-width:120px"><option value="">— Chọn lớp —</option>${ls.map(l => `<option${l === chon ? " selected" : ""}>${esc(l)}</option>`).join("")}</select><button class="nut phu nho" id="ddLamMoi">🔄 Lấy lại danh sách từ Sổ điểm</button></div>
   <div id="ddTB" class="nho-chu" style="margin-top:6px"></div><div id="ddKQ"></div></div>`;
 }
+// tóm tắt điểm danh hôm nay của một lớp (hiện ở đầu thẻ khi thu gọn)
+function ddTomTat(lop){
+  const e = lop && DD() && DD().lay(lop); if (!e) return "";
+  const d = DD().dem(e), n = e.n || (DD().dsLop(lop) || []).length;
+  return `✅ ${lop} · có mặt ${n ? n - d.P - d.C + "/" + n : ""} · lưu lúc ${new Date(e.luc).toTimeString().slice(0, 5)}`;
+}
+// lớp đang dạy đã điểm danh hôm nay chưa (khi đó thẻ Lớp đưa khu Nội quy lớp lên đầu, thu gọn bảng điểm danh)
+function ddXongLopDay(){
+  if (!DD()) return false; const chon = localStorage.getItem(LS_DD_CHON) || "";
+  return !!(chon && DD().lay(chon) && ddLopKho(chon) === lopBaiDay().lop);
+}
+function ddThuGon(gon){ setTimeout(() => { const t = $("#ddThe"); if (t && t.classList.contains("tg-co")) tgDat(t, gon); }, 90); }
 function ddVe(){
   const v = $("#ddKQ"); if (!v) return;
   const lop = $("#ddLop").value;
@@ -3974,6 +3987,9 @@ function ddLuu(){
   ddVe();
   // điểm danh xong: thẻ Nội quy lớp chuyển sang lớp này, bỏ chọn tất cả, cô chọn em để cộng / trừ
   nqChon = new Set(); nqMoChon = true; veNoiQuy(); capNhatDH();
+  const tm = $("#ddTom"); if (tm) { tm.textContent = ddTomTat(lop); tm.hidden = false; }
+  ddThuGon(true);
+  { const nq = $("#nqThe"), dd = $("#ddThe"); if (nq && dd && dd.compareDocumentPosition(nq) & Node.DOCUMENT_POSITION_FOLLOWING) dd.parentNode.insertBefore(nq, dd); }
   setTimeout(() => { const t = $("#nqThe"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
   const d = DD().dem(e), tom = `lớp ${lop}: có mặt ${ddDs.length - d.P - d.C}/${ddDs.length}`;
   if (!DD().coNoi()) return bao("📋 Đã lưu điểm danh trên máy này, " + tom);
@@ -3983,6 +3999,7 @@ function ddLuu(){
 }
 function ddChonLop(taiMoi){
   const lop = $("#ddLop").value, tb = $("#ddTB"); localStorage.setItem(LS_DD_CHON, lop);
+  const tm = $("#ddTom"); if (tm) { tm.textContent = ddTomTat(lop); tm.hidden = !tm.textContent; }
   ddTT = {}; ddLuuRoi = true; ddDs = lop ? DD().dsLop(lop) : null;
   const e = lop && DD().lay(lop);
   const napTT = () => {
@@ -4025,7 +4042,7 @@ function ganDiemDanh(){
 MAN.gvLop = () => {
   if (laQL()) { app.innerHTML = lopCuaQL(); return ganLopQL(); }
   const ls = Object.keys(kho.lop).sort();
-  app.innerHTML = dau("🏫 Lớp của tôi", "Điểm danh · nội quy cộng / trừ điểm · chọn lớp đang dạy · sĩ số · quân bài của từng em") + theDiemDanh() + theNoiQuy() + theTaiLieu() + (!gvThu && hanChung ? `<div class="the nho-chu">📅 Học sinh mọi lớp dùng app đến hết ngày <b>${ngayHan(hanChung)}</b> (hạn chung, sửa trong <b>nguon/lien_ket.json</b>). Gia hạn hoặc khoá riêng một lớp: Google Sheet → menu <b>Cổng sẵn sàng</b> → <b>➕ Cấp / gia hạn quyền cho lớp học sinh</b>.</div>` : "") + (gvThu ? `<div class="the" style="border:2px solid #7c3aed;background:#f5f3ff"><b>🧪 Hướng dẫn nhanh cho thầy cô dùng thử</b><ol class="nho-chu" style="margin:6px 0 0 18px;padding:0"><li>Nhập <b>sĩ số</b> lớp ${gvThu.lop.map(esc).join(", ")} bên dưới → bấm <b>🔑 Mật khẩu học sinh</b> → in phiếu, phát cho người học (mỗi người một mã HS01, HS02…).</li><li>Người học mở app → <b>Em là học sinh</b> → nhập lớp, mã, mật khẩu trên phiếu.</li><li>Vào <b>📣 Giao việc</b> chọn bài, hạn → tin giao việc có sẵn mã PIN của bài.</li><li>Vào <b>👀 Theo dõi</b>, <b>📊 Phân tích</b> xem kết quả tự về; bấm quân bài để nhắc riêng.</li></ol></div>` : "") + `
+  app.innerHTML = dau("🏫 Lớp của tôi", "Điểm danh · nội quy cộng / trừ điểm · chọn lớp đang dạy · sĩ số · quân bài của từng em") + (ddXongLopDay() ? theNoiQuy() + theDiemDanh() : theDiemDanh() + theNoiQuy()) + theTaiLieu() + (!gvThu && hanChung ? `<div class="the nho-chu">📅 Học sinh mọi lớp dùng app đến hết ngày <b>${ngayHan(hanChung)}</b> (hạn chung, sửa trong <b>nguon/lien_ket.json</b>). Gia hạn hoặc khoá riêng một lớp: Google Sheet → menu <b>Cổng sẵn sàng</b> → <b>➕ Cấp / gia hạn quyền cho lớp học sinh</b>.</div>` : "") + (gvThu ? `<div class="the" style="border:2px solid #7c3aed;background:#f5f3ff"><b>🧪 Hướng dẫn nhanh cho thầy cô dùng thử</b><ol class="nho-chu" style="margin:6px 0 0 18px;padding:0"><li>Nhập <b>sĩ số</b> lớp ${gvThu.lop.map(esc).join(", ")} bên dưới → bấm <b>🔑 Mật khẩu học sinh</b> → in phiếu, phát cho người học (mỗi người một mã HS01, HS02…).</li><li>Người học mở app → <b>Em là học sinh</b> → nhập lớp, mã, mật khẩu trên phiếu.</li><li>Vào <b>📣 Giao việc</b> chọn bài, hạn → tin giao việc có sẵn mã PIN của bài.</li><li>Vào <b>👀 Theo dõi</b>, <b>📊 Phân tích</b> xem kết quả tự về; bấm quân bài để nhắc riêng.</li></ol></div>` : "") + `
   <div class="the td"><b>🎒 Trải nghiệm như học sinh (chế độ thử)</b><p class="mo nho-chu">Cô làm đủ 4 bước, cổng, thách đấu, sổ câu sai, Hỏi AI, phản tư như một em. Mọi bài mở sẵn; kết quả chỉ lưu trên máy cô, <b>không</b> gửi về Google Sheet, không lên bảng xếp hạng.</p><div class="hang"><select id="thuLop" style="width:auto">${(ls.length ? ls : ["10A1"]).map(l => `<option ${l === lopBaiDay().lop ? "selected" : ""}>${esc(l)}</option>`).join("")}</select><button class="nut cam" id="vaoThu">🎒 Vào thử</button></div></div>
   ${theCongTac()}<div class="the"><b>Thêm lớp</b><div class="hang" style="margin-top:8px"><input type="text" id="tLop" placeholder="VD 10A3" style="width:110px" maxlength="8"><input type="number" id="tSiSo" placeholder="Sĩ số" style="width:100px" min="1" max="60"><button class="nut nho" id="themLop">Thêm</button></div>
   <p class="mo nho-chu">Mã học sinh = HS + số thứ tự trong danh sách lớp của cô (em số 7 → HS07). App tự gán mỗi em một quân bài tây: HS01 = A♠ … HS13 = K♠, HS14 = A♥ … HS52 = K♣. Không cần đưa họ tên lên app.</p></div>
@@ -4051,6 +4068,7 @@ MAN.gvLop = () => {
   if ($("#batFID")) $("#batFID").onclick = batFaceID;
   ganDiemDanh();
   veNoiQuy(); if (nqCoNoi() && !nqTT.dang) nqDoc();
+  if (ddXongLopDay()) ddThuGon(true);
   if ($("#tatFID")) $("#tatFID").onclick = tatFaceID;
   if ($("#guiMKHet")) $("#guiMKHet").onclick = () => {
     const ds = Object.keys(kho.lop).filter(l => !gvThu || gvThu.lop.includes(l)).flatMap(l => rosterLop(l).map(m => [l, m, mkCua(l, m)]));
