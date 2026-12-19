@@ -399,6 +399,10 @@ const coBat = k => !!CT[k];
 function apCongTac(){ Object.keys(CT_TEN).forEach(k => document.body.classList.toggle("tat-" + k, !coBat(k))); }
 function luuCT(ct){ CT = Object.assign({}, CT_GOC, ct); try { localStorage.setItem(KHOA_CT, JSON.stringify({ ct: CT, t: Date.now() })); } catch (e) {} apCongTac(); }
 let ctHoi = 0, manNay = "";
+// Tải lại trang (F5, kéo xuống làm mới): mở lại đúng thẻ đang xem trong thẻ trình duyệt này (sessionStorage: đóng thẻ là quên)
+const MAN_NHO = /^(nha|socau|hochieu|xephang|baocao|thongbao|gvLop|gvViec|gvThu|gvTheoDoi|gvXepHang|gv|gvTA|gvTroChoi)$/, KHOA_MAN = "congsansang_man";
+function nhoMan(v, a){ try { if (a === undefined && MAN_NHO.test(v)) sessionStorage.setItem(KHOA_MAN, v); } catch (e) {} }
+const manCu = gv => { try { const v = sessionStorage.getItem(KHOA_MAN) || ""; return MAN_NHO.test(v) && /^gv/.test(v) === gv ? v : ""; } catch (e) { return ""; } };
 function layCongTac(xong){   // hỏi Apps Script tối đa 1 lần/phút; đổi thì vẽ lại trang chủ hoặc trang cô (không vẽ lại khi em đang làm bài)
   if (!D.guiVe || !navigator.onLine || Date.now() - ctHoi < 60000) return;
   ctHoi = Date.now();
@@ -518,7 +522,7 @@ function di(v, a){
   document.body.classList.toggle("gv-man", !!laCo && /^gv/.test(v));   // trang của cô: rộng hơn trên máy tính
   if (!coBat("xh") && /^(xephang|gvXepHang)$/.test(v)) v = /^gv/.test(v) ? "gvTheoDoi" : "nha";
   if ((!coBat("td") && v === "san") || (!coBat("lt") && v === "lapTrinh") || (!coBat("th") && v === "nopTH")) v = "nha";
-  manNay = v; if (laCo && /^gv/.test(v)) setTimeout(dongBoSoDiemGV, 0); layCongTac(() => { if (/^(nha|gvLop|gvViec|gvThu|gvTheoDoi|gv|hochieu)$/.test(manNay)) di(manNay); });
+  manNay = v; nhoMan(v, a); if (laCo && /^gv/.test(v)) setTimeout(dongBoSoDiemGV, 0); layCongTac(() => { if (/^(nha|gvLop|gvViec|gvThu|gvTheoDoi|gv|hochieu)$/.test(manNay)) di(manNay); });
   if (/^gv/.test(v) && laCo && thuHetHan()) return hetThu();
   if (laQL() && /^(gvViec|gvThu|gvMatKhau)$/.test(v)) v = "gvTheoDoi";
   document.querySelectorAll('#navGv [data-v="gvViec"], #navGv [data-v="gvThu"]').forEach(x => x.classList.toggle("an", laQL()));
@@ -552,6 +556,8 @@ const dau = (t, phu, lui) => `<header class="dau">${lui ? `<button class="lui" i
 function thoatHS(){ const l = hs().lop; dongPhienHS(); try { sessionStorage.removeItem(KHOA + "_xn"); } catch (e) {} tatCa._lopCu = l; ma = null; ghi(); di("vao"); }
 // Mở app mà máy còn nhớ tài khoản HS: hỏi lại nếu là thẻ trình duyệt mới hoặc đã quá 30 phút không dùng.
 const canXacNhan = () => { try { return sessionStorage.getItem(KHOA + "_xn") !== ma || Date.now() - (+localStorage.getItem(KHOA + "_tl") || 0) > 30 * 6e4; } catch (e) { return false; } };
+// em đang làm bài (bấm, gõ) thì vẫn tính là đang dùng: tải lại trang không bị hỏi lại "Đúng là em?"
+let tlCuoi = 0; ["pointerdown", "keydown"].forEach(t => document.addEventListener(t, () => { if (!ma || Date.now() - tlCuoi < 6e4) return; tlCuoi = Date.now(); try { if (sessionStorage.getItem(KHOA + "_xn") === ma) localStorage.setItem(KHOA + "_tl", tlCuoi); } catch (e) {} }, true));
 const ganLui = f => { const b = $("#lui"); if (b) b.onclick = f; };
 
 const MAN = {};
@@ -3816,6 +3822,8 @@ function layMKLop(lop, veLai){
 // Ảnh khuôn mặt, vân tay không rời điện thoại; app chỉ nhận “đúng chủ máy”. Bật trên máy nào thì máy đó mở trang cô
 // phải quét mặt / vân tay (khoá luôn cả khi người khác cầm máy); máy khác vẫn vào bằng mã giáo viên.
 const KHOA_FID = KHOA_GV + "_fid";
+// Phiên của cô trong thẻ trình duyệt đang mở: đã bật Face ID thì mở app mới phải quét mặt, nhưng tải lại trang thì vẫn giữ đăng nhập
+const PHIEN_GV = KHOA_GV + "_phien", phienGVMo = m => { try { return sessionStorage.getItem(PHIEN_GV) === m; } catch (e) { return false; } };
 const fidCo = () => { try { return JSON.parse(localStorage.getItem(KHOA_FID) || "null"); } catch (e) { return null; } };
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), tuB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const ngauNhien = n => crypto.getRandomValues(new Uint8Array(n));
@@ -3900,13 +3908,13 @@ function themLopCo(){
 }
 function dangNhapGV(m, thu){
   laCo = m.trim().toUpperCase(); gvThu = thu || null;
-  try { localStorage.setItem(KHOA_GV + "_vao", laCo); if (gvThu) localStorage.setItem(KHOA_GV + "_thu", JSON.stringify(gvThu)); else localStorage.removeItem(KHOA_GV + "_thu"); } catch (e) {}
+  try { sessionStorage.setItem(PHIEN_GV, laCo); localStorage.setItem(KHOA_GV + "_vao", laCo); if (gvThu) localStorage.setItem(KHOA_GV + "_thu", JSON.stringify(gvThu)); else localStorage.removeItem(KHOA_GV + "_thu"); } catch (e) {}
   napKho(gvThu ? KHOA_GV + "_" + laCo : KHOA_GV);
   // sĩ số có sẵn: lớp dùng thử (lien_ket.json → lopThu); tài khoản quản lý lấy sĩ số lớp thật (lopCo)
   if (gvThu) { gvThu.lop.forEach(l => { if (!kho.lop[l]) kho.lop[l] = { siso: 0, day: true }; if (!kho.lop[l].siso) kho.lop[l].siso = (D.lopThu || {})[l] || (gvThu.ql ? (D.lopCo || {})[l] : 0) || 0; }); ghiKho(); }
   else themLopCo();
 }
-function dangXuatGV(){ laCo = false; gvThu = null; try { localStorage.removeItem(KHOA_GV + "_vao"); localStorage.removeItem(KHOA_GV + "_thu"); } catch (e) {} napKho(KHOA_GV); di("vao"); }
+function dangXuatGV(){ laCo = false; gvThu = null; try { sessionStorage.removeItem(PHIEN_GV); localStorage.removeItem(KHOA_GV + "_vao"); localStorage.removeItem(KHOA_GV + "_thu"); } catch (e) {} napKho(KHOA_GV); di("vao"); }
 const ngayHan = t => new Date(t).toLocaleDateString("vi-VN");
 function hetThu(loi){ dangXuatGV(); alert("⛔ " + (loi || "Đã hết thời gian dùng thử.") + "\nTài khoản giáo viên dùng thử không truy cập được nữa. Cảm ơn thầy cô đã trải nghiệm Cổng sẵn sàng!"); }
 const thuHetHan = () => !!gvThu && Date.now() > gvThu.han;
@@ -4015,7 +4023,7 @@ setInterval(() => { if (hsHetHan()) hetHanHS(); }, 60000);
 
 try {
   const v = localStorage.getItem(KHOA_GV + "_vao"), t = JSON.parse(localStorage.getItem(KHOA_GV + "_thu") || "null");
-  if (v && bam(v) === D.maGV && !fidCo()) { laCo = v; themLopCo(); }
+  if (v && bam(v) === D.maGV && (!fidCo() || phienGVMo(v))) { laCo = v; themLopCo(); }
   else if (v && t && t.ma === v) { laCo = v; gvThu = t; napKho(KHOA_GV + "_" + v); }
 } catch (e) {}
 
@@ -5068,7 +5076,7 @@ if (ma && D.matKhau && !laThu() && !hs().mkOk) { tatCa._lopCu = hs().lop; ma = n
 if (ma && !laThu() && fidHS(ma) && !phienHSMo(ma)) { tatCa._lopCu = hs().lop; ma = null; ghi(); }   // đã bật mở khoá nhanh: mở app lại phải mở khoá
 // quay về từ trang trò chơi (nút ‹ Trò chơi): mở thẳng thẻ 🎲 Trò chơi
 if (laCo && !ma && location.hash === "#tro-choi") { history.replaceState(null, "", location.pathname + location.search); di("gvTroChoi"); }
-else di(ma ? (!laThu() && canXacNhan() ? "xacNhan" : "nha") : laCo ? (kho.viec.length ? "gvTheoDoi" : "gvLop") : "vao");
+else di(ma ? (!laThu() && canXacNhan() ? "xacNhan" : manCu(false) || "nha") : laCo ? manCu(true) || (kho.viec.length ? "gvTheoDoi" : "gvLop") : "vao");
 kiemThu(); kiemHanHS(); kiemMkHS(); layTienDoSheet(false); window.addEventListener("online", () => { kiemThu(); kiemHanHS(); kiemMkHS(); });
 })();
 </script>
