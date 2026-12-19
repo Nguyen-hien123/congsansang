@@ -16,6 +16,8 @@
 <script>window.PWA = 1;</script>
 <script src="tro-choi/so-diem-web.js"></script>
 <script src="tro-choi/diem-danh.js"></script>
+<script src="tro-choi/quay-hs.js"></script>
+<script src="tro-choi/quay-hs-anh.js" defer></script>
 <style>
 :root{--n:#0f766e;--n2:#14b8a6;--cam:#f59e0b;--do:#dc2626;--xanh:#16a34a;--chu:#0f172a;--mo:#64748b;--nen:#f1f7f6;--the:#fff;--vien:#dbe7e5;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -2602,6 +2604,7 @@ function veNoiQuy(){
   const li = ([r, i]) => `<button type="button" class="nq-muc ${r.cong ? "cong" : "tru"}" data-nq="${i}" title="Cộng / trừ điểm theo mục này"><span class="ic">${esc(r.icon)}</span><span class="nd">${esc(r.nd)}</span>${r.diem ? `<b>${r.cong ? "+" : "−"}${r.diem}</b>` : ""}</button>`;
   v.innerHTML = `<div class="hang" style="justify-content:space-between"><b style="font-size:17px">📜 Nội quy lớp${lop ? " · " + esc(lop) : ""}</b><span class="hang" style="gap:6px"><button type="button" class="nut phu nho" id="nqLai">🔄 Đọc lại từ Sổ điểm</button></span></div>
   <p class="mo nho-chu" style="margin:4px 0 8px">Lớp đang dạy (lớp vừa điểm danh). Chọn một hoặc vài em → bấm mục nội quy → <b>Ghi điểm</b> vào ⭐ điểm tích luỹ. Nội quy soạn ở trang <b>“Nội quy”</b> của Sổ điểm Google (Loại, Nội dung, Điểm; Icon bỏ trống thì app tự chọn).</p>
+  ${ro.length && window.QuayHS ? '<div class="hang" style="gap:6px;margin:0 0 8px"><button type="button" class="nut cam" id="nqQuay">🎡 Quay chọn học sinh</button><span class="mo nho-chu">Vòng quay / Đường đua như bên trò chơi, bỏ qua em vắng; quay trúng em nào thì bấm mục nội quy ngay trong hộp quay.</span></div>' : ""}
   ${chonHS}
   ${ro.length ? `<p class="nh" style="margin:10px 0 6px"><span id="nqGoi">${nqGoi(n)}</span> <button type="button" class="nut phu nho" id="nqKhac" style="margin-left:6px">⭐± Điểm khác</button></p>` : ""}
   ${ds.length ? `<div class="nq-cot">${cg.length ? `<div class="nq-nhom cong"><h4>➕ Cộng điểm</h4>${cg.map(li).join("")}</div>` : ""}${tr.length ? `<div class="nq-nhom tru"><h4>➖ Trừ điểm</h4>${tr.map(li).join("")}</div>` : ""}</div>` : ""}
@@ -2630,6 +2633,26 @@ function veNoiQuy(){
   if ($("#nqBo")) $("#nqBo").onclick = () => { nqChon.clear(); v.querySelectorAll("[data-nqhs]").forEach(b => b.setAttribute("aria-pressed", "false")); dem(); };
   if ($("#nqHet")) $("#nqHet").onclick = () => { ro.forEach(m => { if (!vg.has(m)) nqChon.add(m); }); v.querySelectorAll("[data-nqhs]").forEach(b => b.setAttribute("aria-pressed", nqChon.has(b.dataset.nqhs))); dem(); };
   const dt = v.querySelector(".nq-chonhs"); if (dt) dt.ontoggle = () => { nqMoChon = dt.open; };
+  if ($("#nqQuay")) $("#nqQuay").onclick = () => moQuayHS(lop);
+}
+// 🎡 Quay chọn học sinh ở thẻ Lớp: cùng hộp quay với 9 trò chơi (tro-choi/quay-hs.js, sửa một chỗ là cả hai cập nhật).
+// Danh sách là lớp đang dạy, bỏ em vắng hôm nay; mục nội quy bấm trong hộp quay ghi ⭐ điểm tích luỹ (thông báo "Điểm cô ghi").
+function moQuayHS(lop){
+  if (!window.QuayHS) return bao("Chưa tải được hộp quay, cô tải lại trang nhé");
+  const ro = rosterLop(lop), ten = tenLopDD(lop), vg = vangHom(lop), coMat = ro.filter(m => !vg.has(m));
+  const nhan = m => ten[m] ? `${parseInt(m.slice(2))}. ${ten[m]}` : m, maCua = {};
+  coMat.forEach(m => { maCua[nhan(m)] = m; });
+  QuayHS.open({
+    title: "Quay chọn học sinh · " + lop, names: coMat.map(nhan), key: "css-lop:" + lop, sound: true,
+    emptyMsg: "Lớp " + lop + " chưa có danh sách. Cô điểm danh hoặc nhập sĩ số ở thẻ Lớp nhé.",
+    onPick: ds => { nqChon = new Set(ds.map(n => maCua[n]).filter(Boolean)); nqChonLop = lop; },
+    onClose: () => { if ($("#nqThe")) veNoiQuy(); },
+    noiQuy: {
+      rules: () => nqLop(lop),
+      tai: () => nqCoNoi() ? nqTai().then(() => ({})) : {},
+      ghi: (ds, d, ly, huy) => { const ms = ds.map(n => maCua[n]).filter(Boolean); return ms.length ? congTruDiem(lop, ms, d, huy ? "Huỷ lần ghi: " + ly : ly) : false; }
+    }
+  });
 }
 const nqGoi = k => k ? `Bấm mục để cộng / trừ cho <b>${k} em</b> đã chọn` : "Bấm mục, rồi chọn em trong bảng hiện ra";
 function nqDoc(xong){
