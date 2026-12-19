@@ -135,6 +135,7 @@
     '.qhs-rn.lose{opacity:.45}.qhs-rn.duoi .qhs-bub{bottom:auto;top:92%}' +
     '.qhs-rank{display:inline-grid;vertical-align:middle;margin:0 6px 0 -8px;width:1.5em;height:1.5em;border-radius:50%;background:#ffc83d;border:2px solid #1d1a14;place-items:center;font:800 .85em "Baloo 2",sans-serif;animation:qhsPop .4s both}' +
     '.qhs-boom{position:absolute;left:50%;top:8px;z-index:9000;transform:translateX(-50%);font:800 2rem/1.25 "Baloo 2",system-ui,sans-serif;background:rgba(255,255,255,.96);border:4px solid #ffc83d;border-radius:18px;padding:2px 22px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;display:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}' +
+    '.qhs-av{height:64px;width:auto;margin:-2px 0;animation:qhsPop .5s ease-out both}.qhs-avb{height:58px;width:auto;vertical-align:middle;margin:-4px 8px -4px -10px}' +
     '.qhs-boom.on{display:block;animation:qhsBoom .6s both}.qhs-boom small{display:block;font:600 .95rem "Be Vietnam Pro",system-ui,sans-serif;color:#5c5240}' +
     '.qhs-cap{position:absolute;left:8px;top:8px;z-index:9000;background:rgba(255,255,255,.9);border-radius:999px;padding:2px 12px;font-weight:700;font-size:.95rem}' +
     '@keyframes qhsBoom{0%{transform:translateX(-50%) scale(.3);opacity:0}60%{transform:translateX(-50%) scale(1.15);opacity:1}100%{transform:translateX(-50%) scale(1);opacity:1}}' +
@@ -316,6 +317,8 @@
       '<div class="qhs-ft"><details class="qhs-his" id="qhsHis"></details><span class="qhs-sp"></span>' + (gm ? '<button id="qhsL">📋 Danh sách lớp</button>' : '') + '<button id="qhsR">Làm mới danh sách</button><button class="qhs-go" id="qhsGo">Quay</button></div></div>';
     (document.fullscreenElement || document.body).appendChild(veil);
     var $ = function (id) { return veil.querySelector("#" + id); };
+    /* avatar (tuỳ chọn): o.avatar(tên) → link ảnh nhân vật của bạn đó, hiện cạnh tên khi quay trúng (thẻ Lớp dùng nhân vật chibi) */
+    var avOf = function (n, c) { var u = ""; if (o.avatar) try { u = o.avatar(n) || ""; } catch (e) {} return u ? '<img class="' + c + '" src="' + esc(u) + '" alt="">' : ""; };
     var nIn = $("qhsN");
     function remaining() { var c = called(key); return all.filter(function (n) { return c.indexOf(n) < 0; }); }
     function clampN() { var r = remaining().length, v = Math.round(+nIn.value || 1); v = Math.max(1, Math.min(v, Math.max(1, r), 30)); nIn.value = v; nIn.max = Math.max(1, Math.min(r, 30)); C.n = v; setCfg(C); return v; }
@@ -339,7 +342,7 @@
       var hint = o.onChoose ? (o.chooseHint || "Bấm vào tên để chọn bạn trả lời") : "";
       R.innerHTML = (hint && last.length > 1 ? "<p>" + esc(hint) + "</p>" : "") + last.map(function (n, i) {
         var t = o.onChoose ? "button" : "span";
-        return "<" + t + ' class="qhs-chip' + (n === chosen ? " on" : "") + '" data-n="' + esc(n) + '"><i>' + (i + 1) + "</i>" + esc(n) + "</" + t + ">";
+        return "<" + t + ' class="qhs-chip' + (n === chosen ? " on" : "") + '" data-n="' + esc(n) + '"><i>' + (i + 1) + "</i>" + avOf(n, "qhs-av") + esc(n) + "</" + t + ">";
       }).join("");
       if (gm === "app" || gm === "ledger") R.insertAdjacentHTML("beforeend", "<p>Thảo luận nhóm? Bấm “📋 Danh sách lớp” để tích thêm các bạn cùng nhóm" + (gm === "ledger" ? " và cộng điểm cho cả nhóm." : ".") + "</p>");
       if (o.onChoose) R.querySelectorAll("button[data-n]").forEach(function (b) { b.onclick = function () { chosen = b.dataset.n; try { o.onChoose(chosen); } catch (e) {} close(); }; });
@@ -450,7 +453,7 @@
         var i = field.indexOf(win[j]);
         R[i].classList.add("lo"); setBub(i, (k > 1 ? '<span class="qhs-rank">' + (j + 1) + "</span>" : "") + esc(win[j]));
         boom.classList.remove("on"); void boom.offsetWidth;
-        boom.innerHTML = "🎉 " + esc(win[j]) + (k > 1 ? "<small>bạn thứ " + (j + 1) + " / " + k + "</small>" : "");
+        boom.innerHTML = (avOf(win[j], "qhs-avb") || "🎉 ") + esc(win[j]) + (k > 1 ? "<small>bạn thứ " + (j + 1) + " / " + k + "</small>" : "");
         boom.classList.add("on");
         if (snd()) { beep(784, 0, 0.12, 0.13); beep(988, 0.1, 0.12, 0.13); beep(1319, 0.2, 0.3, 0.14); }
       }

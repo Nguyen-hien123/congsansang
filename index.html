@@ -261,6 +261,53 @@ header.dau{flex-wrap:wrap}.dd-hang{flex-basis:100%;display:flex;gap:6px;align-it
 .nq-hs button i{font-style:normal;min-width:22px;height:22px;border-radius:50%;background:#e2e8f0;display:grid;place-items:center;font-size:12px;flex:none}
 .nq-hs button[aria-pressed="true"]{background:#0d9488;border-color:#0d9488;color:#fff}.nq-hs button[aria-pressed="true"] i{background:#fff;color:#0f766e}
 .nq-hs button.vang{opacity:.55;text-decoration:line-through}
+/* thẻ nhân vật chibi (thẻ Lớp · Nội quy lớp) */
+.nv-tab{display:inline-flex;border:1px solid #99f6e4;border-radius:999px;overflow:hidden;background:#fff}
+.nv-tab button{border:0;background:transparent;padding:6px 12px;font-weight:700;font-size:14px;color:#0f766e;cursor:pointer;min-height:36px}
+.nv-tab button[aria-pressed="true"]{background:#0d9488;color:#fff}
+.nv-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-gap:12px 10px;gap:12px 10px;max-height:64vh;overflow:auto;padding:6px 4px 10px;-webkit-overflow-scrolling:touch}
+.nv-the{position:relative;display:flex;flex-direction:column;align-items:center;border:0;margin:0;padding:8px 6px 9px;border-radius:22px;cursor:pointer;color:#1e293b;font:inherit;
+  background:var(--nv);background:linear-gradient(180deg,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 66%,#fff 66%),var(--nv);
+  box-shadow:0 2px 0 rgba(15,23,42,.06),0 6px 14px -4px rgba(15,23,42,.18);-webkit-tap-highlight-color:transparent;transition:transform .15s,box-shadow .15s}
+.nv-the:active{transform:scale(.97)}
+@media (hover:hover){.nv-the:hover{transform:translateY(-2px)}}
+.nv-hinh{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:122px}
+.nv-hinh:before{content:"";position:absolute;bottom:2px;left:22%;right:22%;height:10px;border-radius:50%;background:rgba(15,23,42,.13)}
+.nv-hinh img{position:relative;height:118px;width:auto;max-width:100%;-webkit-user-select:none;user-select:none;pointer-events:none}
+.nv-so,.nv-tick{position:absolute;top:7px;left:7px;z-index:2;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:rgba(255,255,255,.92);color:#475569;font-size:12.5px;font-weight:800;line-height:24px;text-align:center}
+.nv-tick{display:none;background:#0d9488;color:#fff;font-size:15px}
+.nv-diem{position:absolute;top:7px;right:6px;z-index:2;display:flex;flex-direction:column;align-items:flex-end}
+.nv-diem b{display:block;min-width:30px;height:22px;margin-bottom:3px;padding:0 6px;border-radius:11px;color:#fff;font-size:13px;line-height:22px;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.nv-diem .c{background:#16a34a}.nv-diem .t{background:#e11d48}
+.nv-diem .khong{background:rgba(255,255,255,.85);color:#94a3b8;box-shadow:none}
+.nv-ten{margin-top:6px;font-size:14.5px;font-weight:800;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.nv-the[aria-pressed="true"]{box-shadow:0 0 0 3px #0d9488,0 8px 18px -4px rgba(13,148,136,.45);transform:translateY(-3px)}
+.nv-the[aria-pressed="true"] .nv-tick{display:block}.nv-the[aria-pressed="true"] .nv-so{display:none}
+.nv-the[aria-pressed="true"] .nv-hinh img{animation:nvNhun .45s ease-out}
+.nv-the[aria-pressed="true"] .nv-ten{color:#0f766e}
+.nv-the.vang .nv-hinh img{-webkit-filter:grayscale(1);filter:grayscale(1);opacity:.5}
+.nv-the.vang .nv-ten{color:#94a3b8;text-decoration:line-through}
+.nv-vang{position:absolute;left:50%;top:92px;z-index:2;transform:translateX(-50%) rotate(-6deg);background:#6d28d9;color:#fff;font-size:12px;font-weight:800;padding:2px 9px;border-radius:8px;white-space:nowrap}
+.nv-luoi.doi .nv-the{outline:2px dashed #a855f7;outline-offset:2px}
+.nv-luoi.doi .nv-hinh:after{content:"🎭";position:absolute;bottom:0;right:4px;font-size:20px}
+.nv-diem .nay{animation:nvNay .7s ease-out}
+.nv-bay{position:absolute;left:50%;top:44px;z-index:3;transform:translateX(-50%);font-weight:900;font-size:20px;color:#15803d;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 6px #fff;pointer-events:none;opacity:0;animation:nvBay 1.8s ease-out}
+.nv-bay.tru{color:#be123c}
+.nv-chu{display:inline-block;width:18px;height:18px;border-radius:9px;color:#fff;text-align:center;line-height:18px;font-size:13px}.nv-chu.c{background:#16a34a}.nv-chu.t{background:#e11d48}
+@keyframes nvNhun{0%{transform:translateY(0)}35%{transform:translateY(-10px) scale(1.04)}70%{transform:translateY(0) scale(.98)}100%{transform:none}}
+@keyframes nvNay{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+@keyframes nvBay{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
+@media (max-width:520px){.nv-luoi{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-gap:10px 7px;gap:10px 7px;padding:6px 2px 10px}.nv-the{border-radius:18px;padding:6px 3px 7px}.nv-hinh{height:104px}.nv-hinh img{height:100px}.nv-ten{font-size:13.5px}.nv-diem b{min-width:26px;height:20px;line-height:20px;font-size:12px;padding:0 5px}.nv-so,.nv-tick{top:5px;left:5px;min-width:21px;height:21px;line-height:21px;font-size:11.5px;padding:0 5px}.nv-diem{top:5px;right:4px}.nv-vang{top:76px}}
+@media (min-width:900px){.nv-luoi{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.nv-hinh{height:140px}.nv-hinh img{height:136px}.nv-vang{top:108px}}
+@media (prefers-reduced-motion:reduce){.nv-the[aria-pressed="true"] .nv-hinh img,.nv-diem .nay{animation:none}.nv-bay{animation:none;opacity:1;top:auto;bottom:34px}}
+#nvChon{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10002;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){#nvChon{align-items:center}}
+.nv-bang{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));grid-gap:8px;gap:8px;max-height:60vh;overflow:auto;padding:2px}
+.nv-bang button{position:relative;border:2px solid transparent;border-radius:14px;background:var(--nv);padding:4px 2px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-height:96px}
+.nv-bang img{height:84px;width:auto;max-width:100%}
+.nv-bang button.co img{opacity:.55}.nv-bang button.dang{border-color:#0d9488;box-shadow:0 0 0 2px #99f6e4}
+.nv-bang small{font-size:11px;font-weight:700;line-height:1.1;color:#475569;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctd-av{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:50% 6%;vertical-align:middle;margin-right:4px}
 .dd-ctd{border:1px solid #cbd5e1;background:#fff;border-radius:8px;min-width:36px;min-height:32px;cursor:pointer;font-size:13px}
 .ctd-dau[aria-pressed="false"]{background:#e2e8f0;color:#334155}
 .ctd-dau[data-dau="-1"][aria-pressed="true"]{background:#dc2626}
@@ -2604,11 +2651,14 @@ function veNoiQuy(){
   if (nqChonLop !== lop) { nqChon = new Set(); nqChonLop = lop; }
   const ro = lop ? rosterLop(lop) : [], ten = lop ? tenLopDD(lop) : {}, vg = lop ? vangHom(lop) : new Set();
   [...nqChon].forEach(m => { if (!ro.includes(m)) nqChon.delete(m); });
-  const n = nqChon.size;
+  const n = nqChon.size, xemThe = nqXemThe();
   const chonHS = !ro.length ? `<p class="mo nho-chu">${lop ? "Lớp " + esc(lop) + " chưa có sĩ số. Cô điểm danh hoặc nhập sĩ số ở dưới nhé." : "Cô điểm danh một lớp để bắt đầu."}</p>`
     : `<details class="nq-chonhs"${nqMoChon ? " open" : ""}><summary><b>👆 Chọn học sinh</b> <span class="chip${n ? " xanh" : ""}" id="nqDem">${n ? "Đã chọn " + n + " em" : "Chưa chọn em nào"}</span></summary>
     <div class="hang" style="gap:6px;margin:6px 0"><button type="button" class="nut phu nho" id="nqBo">☐ Bỏ chọn tất cả</button><button type="button" class="nut phu nho" id="nqHet">☑ Chọn cả lớp có mặt</button>${vg.size ? `<span class="mo nho-chu">🏠 ${vg.size} em vắng (gạch ngang)</span>` : ""}</div>
-    <div class="nq-hs">${ro.map(m => `<button type="button" data-nqhs="${esc(m)}" aria-pressed="${nqChon.has(m)}" class="${vg.has(m) ? "vang" : ""}"><i>${parseInt(m.slice(2)) || m}</i>${esc(ten[m] || m)}</button>`).join("")}</div></details>`;
+    <div class="hang nv-xem" style="gap:6px;margin:0 0 6px"><span class="nv-tab" role="group" aria-label="Kiểu hiện"><button type="button" data-nqxem="the" aria-pressed="${xemThe}">🧸 Thẻ nhân vật</button><button type="button" data-nqxem="gon" aria-pressed="${!xemThe}">≡ Danh sách gọn</button></span>${xemThe ? `<button type="button" class="nut phu nho" id="nvDoi" aria-pressed="${nvDoiMo}">${nvDoiMo ? "✔ Xong đổi nhân vật" : "🎭 Đổi nhân vật"}</button>` : ""}</div>
+    ${xemThe && nvDoiMo ? '<p class="ok-hop nho-chu" style="margin:0 0 6px">Chạm vào thẻ của em để chọn nhân vật khác. Xong bấm ✔ Xong đổi nhân vật.</p>' : ""}
+    ${xemThe ? veTheNV(lop, ro, ten, vg, nqChon) + '<p class="mo nho-chu" style="margin:4px 0 0"><b class="nv-chu c">+</b> ⭐ cô cộng hôm nay · <b class="nv-chu t">−</b> ⭐ cô trừ hôm nay (ghi trên máy này)</p>'
+    : `<div class="nq-hs">${ro.map(m => `<button type="button" data-nqhs="${esc(m)}" aria-pressed="${nqChon.has(m)}" class="${vg.has(m) ? "vang" : ""}"><i>${parseInt(m.slice(2)) || m}</i>${esc(ten[m] || m)}</button>`).join("")}</div>`}</details>`;
   const li = ([r, i]) => `<button type="button" class="nq-muc ${r.cong ? "cong" : "tru"}" data-nq="${i}" title="Cộng / trừ điểm theo mục này"><span class="ic">${esc(r.icon)}</span><span class="nd">${esc(r.nd)}</span>${r.diem ? `<b>${r.cong ? "+" : "−"}${r.diem}</b>` : ""}</button>`;
   v.innerHTML = `<div class="hang" style="justify-content:space-between"><b style="font-size:17px">📜 Nội quy lớp${lop ? " · " + esc(lop) : ""}</b><span class="hang" style="gap:6px"><button type="button" class="nut phu nho" id="nqLai">🔄 Đọc lại từ Sổ điểm</button></span></div>
   <p class="mo nho-chu" style="margin:4px 0 8px">Lớp đang dạy (lớp vừa điểm danh). Chọn một hoặc vài em → bấm mục nội quy → <b>Ghi điểm</b> vào ⭐ điểm tích luỹ. Nội quy soạn ở trang <b>“Nội quy”</b> của Sổ điểm Google (Loại, Nội dung, Điểm; Icon bỏ trống thì app tự chọn).</p>
@@ -2637,7 +2687,9 @@ function veNoiQuy(){
   v.querySelectorAll("[data-nq]").forEach(b => b.onclick = () => moi(ds[+b.dataset.nq]));
   if ($("#nqKhac")) $("#nqKhac").onclick = () => moi(null);
   const dem = () => { const k = nqChon.size, d = $("#nqDem"); if (d) { d.textContent = k ? "Đã chọn " + k + " em" : "Chưa chọn em nào"; d.classList.toggle("xanh", !!k); } if ($("#nqGoi")) $("#nqGoi").innerHTML = nqGoi(k); };
-  v.querySelectorAll("[data-nqhs]").forEach(b => b.onclick = () => { const m = b.dataset.nqhs; nqChon.has(m) ? nqChon.delete(m) : nqChon.add(m); b.setAttribute("aria-pressed", nqChon.has(m)); dem(); });
+  v.querySelectorAll("[data-nqxem]").forEach(b => b.onclick = () => { try { localStorage.setItem(LS_NQ_XEM, b.dataset.nqxem); } catch (e) {} nvDoiMo = false; veNoiQuy(); });
+  if ($("#nvDoi")) $("#nvDoi").onclick = () => { nvDoiMo = !nvDoiMo; veNoiQuy(); };
+  v.querySelectorAll("[data-nqhs]").forEach(b => b.onclick = () => { const m = b.dataset.nqhs; if (nvDoiMo && b.classList.contains("nv-the")) return moChonNV(lop, m, ten, veNoiQuy); nqChon.has(m) ? nqChon.delete(m) : nqChon.add(m); b.setAttribute("aria-pressed", nqChon.has(m)); dem(); });
   if ($("#nqBo")) $("#nqBo").onclick = () => { nqChon.clear(); v.querySelectorAll("[data-nqhs]").forEach(b => b.setAttribute("aria-pressed", "false")); dem(); };
   if ($("#nqHet")) $("#nqHet").onclick = () => { ro.forEach(m => { if (!vg.has(m)) nqChon.add(m); }); v.querySelectorAll("[data-nqhs]").forEach(b => b.setAttribute("aria-pressed", nqChon.has(b.dataset.nqhs))); dem(); };
   const dt = v.querySelector(".nq-chonhs"); if (dt) dt.ontoggle = () => { nqMoChon = dt.open; };
@@ -2650,9 +2702,11 @@ function moQuayHS(lop){
   const ro = rosterLop(lop), ten = tenLopDD(lop), vg = vangHom(lop), coMat = ro.filter(m => !vg.has(m));
   const nhan = m => ten[m] ? `${parseInt(m.slice(2))}. ${ten[m]}` : m, maCua = {};
   coMat.forEach(m => { maCua[nhan(m)] = m; });
+  const nv = nvLop(lop, ro, ten);
   QuayHS.open({
     title: "Quay chọn học sinh · " + lop, names: coMat.map(nhan), key: "css-lop:" + lop, sound: true,
     emptyMsg: "Lớp " + lop + " chưa có danh sách. Cô điểm danh hoặc nhập sĩ số ở thẻ Lớp nhé.",
+    avatar: n => maCua[n] && nv[maCua[n]] ? nvAnh(nv[maCua[n]]) : "",
     onPick: ds => { nqChon = new Set(ds.map(n => maCua[n]).filter(Boolean)); nqChonLop = lop; },
     onClose: () => { if ($("#nqThe")) veNoiQuy(); },
     noiQuy: {
@@ -2674,6 +2728,90 @@ function tenLopDD(lop){
   let ds = null; try { const t = [...ddTrangCache(), lop].find(x => ddLopKho(x) === lop || x === lop); ds = t ? DD().dsLop(t) : null; } catch (e) {}
   (ds || []).forEach((t, i) => { out[maSo(i + 1)] = t; });
   return out;
+}
+// ───── NHÂN VẬT CHIBI CỦA TỪNG EM (thẻ Lớp): 50 nhân vật trong anh/chibi/c01…c50.png (số lẻ: bạn nam, số chẵn: bạn nữ).
+// Gán cố định theo lớp + mã HS, lưu trong kho.nv trên máy cô; có họ tên thì chọn nhân vật nam/nữ theo tên đệm (Văn/Thị). Cô đổi được (🎭).
+const NV_SO = 50, NV_MAU = ["#ffe4ec", "#e0f2fe", "#fef3c7", "#dcfce7", "#ede9fe", "#ffedd5", "#ccfbf1", "#fce7f3"];
+const nvAnh = i => "anh/chibi/c" + String(i).padStart(2, "0") + ".png";
+const nvMau = i => NV_MAU[(i - 1) % NV_MAU.length];
+// tên gọi trên thẻ: hai chữ cuối ("Mỹ Duyên"), trùng thì ba chữ cuối
+function nvTenGon(ten){
+  const goi = {}, n = {}, cat = (t, k) => { const w = String(t).trim().split(/\s+/), r = w.slice(-k); if (k === 2 && w.length > 2 && /^(thị|văn)$/i.test(r[0])) r.shift(); return r.join(" "); };
+  Object.keys(ten).forEach(m => { goi[m] = cat(ten[m], 2); n[goi[m]] = (n[goi[m]] || 0) + 1; });
+  Object.keys(goi).forEach(m => { if (n[goi[m]] > 1) goi[m] = cat(ten[m], 3); });
+  return goi;
+}
+// đoán nam / nữ để chọn nhân vật: tên đệm Thị → nữ, Văn/Đức/Quốc/Hữu/Mạnh/Công/Bá → nam, không có thì xem tên gọi phổ biến (đoán sai thì cô 🎭 đổi)
+const NV_TEN_NU = " linh lan hoa mai hương huyền trang thảo ngọc hằng nga nhung duyên yến vy vi hà thu hiền hạnh phương quỳnh trâm my mỹ nhi như uyên thư diệp giang hân chi loan liên oanh tuyết ly ngân nguyệt hồng thủy thuỷ trinh cúc đào kiều lệ ánh diễm dung nhàn thơ tiên vân thoa hường thùy thuỳ trà hoài diệu ngà ", NV_TEN_NAM = " dũng hùng cường tuấn đức long hải nam huy hoàng khoa bảo đạt phúc thắng tùng sơn quân kiên vinh tài trung thành hiếu hiệp khang lâm lộc nghĩa phong quang quý thịnh toàn trí việt vũ hưng bắc duy đông hào hậu lực mạnh nhân phát sang thái thiện tiến tín hòa hoà định độ hoan luân lương nhật phi tú tuệ vĩ hiển khôi ";
+function nvGioi(t){   // 1 nam, 2 nữ, 0 chưa biết
+  const w = String(t || "").toLowerCase().normalize("NFC").trim().split(/\s+/), d = w.slice(0, -1), g = " " + w[w.length - 1] + " ";
+  if (d.indexOf("thị") >= 0) return 2;
+  if (d.some(x => /^(văn|đức|quốc|hữu|mạnh|công|bá)$/.test(x))) return 1;
+  return NV_TEN_NU.indexOf(g) >= 0 ? 2 : NV_TEN_NAM.indexOf(g) >= 0 ? 1 : 0;
+}
+// { mã: số nhân vật } cho cả lớp; em mới được nhân vật chưa ai dùng
+function nvLop(lop, ro, ten){
+  ten = ten || {};
+  const luu = (kho.nv = kho.nv || {})[lop] = kho.nv[lop] || {}, out = {}, dung = new Set();
+  let doi = false;
+  ro.forEach(m => { const i = luu[m]; if (i >= 1 && i <= NV_SO && !dung.has(i)) { out[m] = i; dung.add(i); } });
+  ro.forEach(m => {
+    if (out[m]) return;
+    const g = nvGioi(ten[m]), stt = (parseInt(String(m).slice(2), 10) || 1) - 1;
+    const ds = []; for (let i = 1; i <= NV_SO; i++) if (!g || i % 2 === (g === 1 ? 1 : 0)) ds.push(i);
+    let k = 0, i = ds[stt % ds.length];
+    while (dung.has(i) && k < ds.length) { k++; i = ds[(stt + k) % ds.length]; }
+    if (dung.has(i)) i = (stt % NV_SO) + 1;   // lớp đông hơn số nhân vật: dùng lại
+    out[m] = i; dung.add(i);
+    if (ten[m]) { luu[m] = i; doi = true; }   // chỉ ghi cố định khi đã biết họ tên (để chọn đúng nam / nữ)
+  });
+  if (doi) ghiKho();
+  return out;
+}
+// ⭐ cô đã cộng / trừ hôm nay cho từng em của lớp (từ nhật ký trên máy cô, bỏ các lần đã huỷ)
+function nvDiemHom(lop){
+  const out = {}, d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  (kho.congTru || []).forEach(e => {
+    if (e.lop !== lop || e.hoan || e.t < d0.getTime()) return;
+    (e.ds || []).forEach(m => { const o = out[m] = out[m] || { c: 0, t: 0 }; if (e.d > 0) o.c += e.d; else o.t -= e.d; });
+  });
+  return out;
+}
+let nvTruoc = {}, nvDoiMo = false;
+const LS_NQ_XEM = "css-nq-xem", nqXemThe = () => { try { return localStorage.getItem(LS_NQ_XEM) !== "gon"; } catch (e) { return true; } };
+// lưới thẻ nhân vật (thay cho lưới tên khi cô chọn 🧸 Thẻ nhân vật)
+function veTheNV(lop, ro, ten, vg, chon){
+  const nv = nvLop(lop, ro, ten), goi = nvTenGon(ten), dh = nvDiemHom(lop), coCu = !!nvTruoc[lop], cu = nvTruoc[lop] || {};
+  nvTruoc[lop] = dh;
+  return `<div class="nv-luoi${nvDoiMo ? " doi" : ""}">${ro.map(m => {
+    const i = nv[m], d = dh[m] || { c: 0, t: 0 }, o = cu[m] || { c: 0, t: 0 }, v = vg.has(m), so = parseInt(m.slice(2), 10) || m;
+    const nayC = coCu && d.c > o.c ? d.c - o.c : 0, nayT = coCu && d.t > o.t ? d.t - o.t : 0;
+    return `<button type="button" class="nv-the${v ? " vang" : ""}" data-nqhs="${esc(m)}" aria-pressed="${chon.has(m)}" style="--nv:${nvMau(i)}" title="${esc((ten[m] || m) + (v ? " · vắng hôm nay" : ""))}">
+      <span class="nv-so">${so}</span><span class="nv-tick" aria-hidden="true">✓</span>
+      <span class="nv-hinh"><img src="${nvAnh(i)}" alt="" loading="lazy" width="80" height="120" draggable="false"></span>
+      <span class="nv-diem"><b class="c${d.c ? "" : " khong"}${nayC ? " nay" : ""}">+${d.c}</b><b class="t${d.t ? "" : " khong"}${nayT ? " nay" : ""}">−${d.t}</b></span>
+      ${nayC || nayT ? `<span class="nv-bay${nayT && !nayC ? " tru" : ""}">${nayC ? "+" + nayC : "−" + nayT} ⭐</span>` : ""}
+      <span class="nv-ten">${esc(goi[m] || m)}</span>${v ? '<span class="nv-vang">🏠 Vắng</span>' : ""}</button>`;
+  }).join("")}</div>`;
+}
+// bảng chọn nhân vật cho một em; chọn nhân vật đang của em khác thì hai em đổi cho nhau
+function moChonNV(lop, m, ten, xong){
+  const ro = rosterLop(lop), nv = nvLop(lop, ro, ten), ai = {}, goi = nvTenGon(ten);
+  ro.forEach(x => { ai[nv[x]] = x; });
+  let w = $("#nvChon"); if (w) w.remove();
+  w = document.createElement("div"); w.id = "nvChon"; w.className = "khong-in"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Chọn nhân vật");
+  const nut = []; for (let i = 1; i <= NV_SO; i++) nut.push(`<button type="button" data-nv="${i}" class="${i === nv[m] ? "dang" : ai[i] ? "co" : ""}" style="--nv:${nvMau(i)}"><img src="${nvAnh(i)}" alt="Nhân vật ${i}" loading="lazy">${ai[i] && ai[i] !== m ? `<small>${esc(goi[ai[i]] || ai[i])}</small>` : ""}</button>`);
+  w.innerHTML = `<div class="ctd-hop"><div class="hang" style="justify-content:space-between"><b>🎭 Nhân vật của ${esc(ten[m] || m)}</b><button type="button" class="nut nho phu" id="nvDong" aria-label="Đóng">✕</button></div>
+    <p class="mo nho-chu" style="margin:4px 0 8px">Chọn nhân vật đã có bạn khác dùng thì hai em đổi nhân vật cho nhau.</p><div class="nv-bang">${nut.join("")}</div></div>`;
+  document.body.appendChild(w);
+  const dong = () => w.remove();
+  $("#nvDong").onclick = dong; w.onclick = e => { if (e.target === w) dong(); };
+  w.querySelectorAll("[data-nv]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.nv, cu = nv[m], khac = ai[i], luu = kho.nv[lop];
+    ro.forEach(x => { luu[x] = nv[x]; });   // khoá cả lớp như đang thấy
+    luu[m] = i; if (khac && khac !== m) luu[khac] = cu;
+    ghiKho(); dong(); if (xong) xong();
+  });
 }
 
 // ───── CỘNG / TRỪ ĐIỂM KÈM LÍ DO (thẻ Phân tích): cô chọn em, gõ số ⭐, chọn hoặc gõ lí do.
@@ -2711,12 +2849,13 @@ document.addEventListener("click", e => {
 function moCongDiem(lop, ds, loai, op){
   op = op || {};
   const g = CTD_NHOM[loai] || ["", 1], vg = vangHom(lop), chon = new Set(op.boChon ? [] : ds), ten = op.ten || {}, nq = nqLop(lop);
+  const roL = rosterLop(lop), nvM = roL.length ? nvLop(lop, roL, ten) : {};
   const lyCu = LY_CTD.filter(x => !nq.some(r => nqFold(r.nd).startsWith(nqFold(x[1]))));
   let dau = op.quy ? (op.quy.cong ? 1 : -1) : g[1], w = $("#ctdNoi"); if (w) w.remove();
   w = document.createElement("div"); w.id = "ctdNoi"; w.className = "khong-in"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Cộng / trừ điểm");
   w.innerHTML = `<div class="ctd-hop"><div class="hang" style="justify-content:space-between"><b>⭐ Cộng / trừ điểm · lớp ${esc(lop)}</b><button type="button" class="nut nho phu" id="ctdDong" aria-label="Đóng">✕</button></div>
   ${op.quy ? `<div class="nq-chon ${op.quy.cong ? "cong" : "tru"}">${esc(nqNhan(op.quy))}</div>` : ""}
-  <div class="ctd-hs${Object.keys(ten).length ? " co-ten" : ""}" id="ctdHS">${ds.map(m => `<button type="button" data-ctdhs="${esc(m)}" aria-pressed="${chon.has(m)}" class="${vg.has(m) ? "vang" : ""}" title="${vg.has(m) ? "Vắng hôm nay" : chon.has(m) ? "Bấm để bỏ chọn" : "Bấm để chọn"}">${esc(m)}${ten[m] ? `<small>${esc(ten[m])}</small>` : ""}</button>`).join("")}</div>
+  <div class="ctd-hs${Object.keys(ten).length ? " co-ten" : ""}" id="ctdHS">${ds.map(m => `<button type="button" data-ctdhs="${esc(m)}" aria-pressed="${chon.has(m)}" class="${vg.has(m) ? "vang" : ""}" title="${vg.has(m) ? "Vắng hôm nay" : chon.has(m) ? "Bấm để bỏ chọn" : "Bấm để chọn"}">${nvM[m] ? `<img class="ctd-av" src="${nvAnh(nvM[m])}" alt="" style="background:${nvMau(nvM[m])}">` : ""}${esc(m)}${ten[m] ? `<small>${esc(ten[m])}</small>` : ""}</button>`).join("")}</div>
   ${ds.length > 1 ? (op.boChon ? '<p class="mo nho-chu" style="margin:2px 0 0">Bấm vào các em được cộng / trừ. <button type="button" class="ctd-nho" id="ctdHet">Chọn cả lớp</button> <button type="button" class="ctd-nho" id="ctdKhong">Bỏ chọn</button></p>' : '<p class="mo nho-chu" style="margin:2px 0 0">Bấm vào mã để bỏ bớt em không tính.</p>') : ""}
   <div class="hang" style="gap:6px;margin-top:10px"><button type="button" class="nut nho ctd-dau" data-dau="1">➕ Cộng</button><button type="button" class="nut nho ctd-dau" data-dau="-1">➖ Trừ</button>
   <input type="number" id="ctdSo" min="1" max="${CTD_TOI_DA}" inputmode="numeric" placeholder="số ⭐" aria-label="Số điểm" style="width:76px;font-size:16px">
