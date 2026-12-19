@@ -648,7 +648,7 @@ MAN.vao = (vai) => {
     };
   } else {
     if ($("#vaoFID")) $("#vaoFID").onclick = vaoFaceID;
-    $("#vaoGV").onclick = () => { const v = $("#mgv0").value; if (bam(v) !== D.maGV) return /^\s*(THU|QL)-/i.test(v) ? vaoThuGV(v) : bao("Mã giáo viên chưa đúng"); dangNhapGV(v); di(Object.keys(kho.lop).length ? "gvTheoDoi" : "gvLop"); };
+    $("#vaoGV").onclick = () => { const v = $("#mgv0").value; if (bam(v) !== D.maGV) return /^\s*(THU|QL)-/i.test(v) ? vaoThuGV(v) : bao("Mã giáo viên chưa đúng"); dangNhapGV(v); di("gvLop"); };
   }
 };
 
@@ -3944,7 +3944,7 @@ async function vaoFaceID(){
   try {
     await navigator.credentials.get({ publicKey: { challenge: ngauNhien(32), allowCredentials: [{ type: "public-key", id: tuB64(f.id) }], userVerification: "required", timeout: 60000 } });
     if (bam(f.ma) !== D.maGV) { localStorage.removeItem(KHOA_FID); return bao("Mã giáo viên đã đổi — cô vào bằng mã mới rồi bật lại Face ID"); }
-    dangNhapGV(f.ma); di(kho.viec.length ? "gvTheoDoi" : "gvLop");
+    dangNhapGV(f.ma); di("gvLop");
   } catch (e) { bao("Chưa nhận diện được: " + loiFID(e) + ". Cô có thể nhập mã giáo viên."); }
 }
 function tatFaceID(){ try { localStorage.removeItem(KHOA_FID); } catch (e) {} bao("Đã tắt đăng nhập bằng Face ID / vân tay trên máy này"); MAN.gvLop(); }
@@ -5196,7 +5196,7 @@ if (ma && D.matKhau && !laThu() && !hs().mkOk) { tatCa._lopCu = hs().lop; ma = n
 if (ma && !laThu() && fidHS(ma) && !phienHSMo(ma)) { tatCa._lopCu = hs().lop; ma = null; ghi(); }   // đã bật mở khoá nhanh: mở app lại phải mở khoá
 // quay về từ trang trò chơi (nút ‹ Trò chơi): mở thẳng thẻ 🎲 Trò chơi
 if (laCo && !ma && location.hash === "#tro-choi") { history.replaceState(null, "", location.pathname + location.search); di("gvTroChoi"); }
-else di(ma ? (!laThu() && canXacNhan() ? "xacNhan" : manCu(false) || "nha") : laCo ? manCu(true) || (kho.viec.length ? "gvTheoDoi" : "gvLop") : "vao");
+else di(ma ? (!laThu() && canXacNhan() ? "xacNhan" : manCu(false) || "nha") : laCo ? manCu(true) || "gvLop" : "vao");   // vào app: thẻ Lớp; tải lại trang: thẻ đang xem
 kiemThu(); kiemHanHS(); kiemMkHS(); layTienDoSheet(false); window.addEventListener("online", () => { kiemThu(); kiemHanHS(); kiemMkHS(); });
 })();
 </script>
