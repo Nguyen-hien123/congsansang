@@ -92,7 +92,9 @@
       if (!L) throw { message: "Trang “" + trang + "” không có cột “Họ và tên”" };
       for (var i = L.h + 1; i < rows.length; i++) {
         var x = rows[i] || [], t = L.iName >= 0 ? norm(x[L.iName]) : norm((L.iHo >= 0 ? norm(x[L.iHo]) + " " : "") + norm(x[L.iTen]));
-        if (t && ten.indexOf(t) < 0) ten.push(t);
+        if (!t) continue;
+        if (ten.indexOf(t) >= 0) { var so = 2; while (ten.indexOf(t + " (" + so + ")") >= 0) so++; t = t + " (" + so + ")"; }   // trùng họ tên: vẫn giữ đủ các em
+        ten.push(t);
       }
       var c = dsCache(); c[foldLop(trang)] = { lop: trang, ten: ten, luc: Date.now() }; lsGhi(LS_DS, c);
       return ten;

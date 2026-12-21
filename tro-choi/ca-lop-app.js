@@ -233,12 +233,18 @@
     if (chua && !confirm(chua + " em chưa chơi xong. Kết thúc bây giờ thì các em đó không nộp được điểm nữa. Kết thúc?")) return;
     ketThuc();
   }
+  var dangChot = false;
   async function ketThuc() {
-    var ss = st.ss; if (!ss) return;
-    bao("Đang chốt kết quả…");
-    await doc(false);
-    if (ss.loi) return ve();
-    ss.xong = Date.now(); tin = ""; luu(); ve();
+    var ss = st.ss; if (!ss || ss.xong || dangChot) return;
+    dangChot = true; bao("Đang chốt kết quả… (chờ Sổ điểm tối đa 20 giây)");
+    var cham = false;
+    await Promise.race([doc(false), new Promise(function (ok) { setTimeout(function () { cham = true; ok(); }, 20000); })]);
+    dangChot = false;
+    if (st.ss !== ss || ss.xong) return;
+    var thieu = cham || !!ss.loi; ss.loi = "";
+    ss.xong = Date.now();
+    tin = thieu ? "Chưa đọc được Sổ điểm lần cuối (mạng chậm) nên bảng xếp hạng chốt theo lần đọc gần nhất" + (ss.luc ? " (" + new Date(ss.luc).toLocaleTimeString("vi-VN") + ")" : "") + ". Điểm của từng em vẫn được cộng đủ trong Sổ điểm." : "";
+    luu(); ve();
     try { await goi("xoa_giao", { id: ss.id }); } catch (e) {}   // học sinh không thấy lượt này nữa; điểm đã cộng vẫn giữ
   }
 
