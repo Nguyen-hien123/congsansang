@@ -903,15 +903,17 @@ function layTCNha(ve){
 function ganTCNha(){ const v = $("#tcNha"); if (!v) return; v.innerHTML = theTCNha(); v.querySelectorAll("[data-tcchoi]").forEach(b => b.onclick = () => choiTC(b.dataset.tcchoi, b)); }
 async function choiTC(id, b){
   if (!navigator.onLine) return bao("Máy cần có mạng để mở trò chơi cô giao");
-  b.disabled = true; const h = hs();
+  const chu = b.textContent; b.disabled = true; b.textContent = "⏳ Đang mở…"; bao("⏳ Đang mở trò chơi, em chờ chút…"); const h = hs();
   try {
-    const r = await SDW().goiHS("mo", { id, lop: h.lop, ma }), g = TRO_CHOI.find(x => x.ma === r.game);
+    const r = await Promise.race([SDW().goiHS("mo", { id, lop: h.lop, ma }),
+      new Promise((_, loi) => setTimeout(() => loi(new Error("mạng chậm, Sổ điểm chưa trả lời. Em bấm Chơi lại nhé")), 20000))]),
+      g = TRO_CHOI.find(x => x.ma === r.game);
     if (!g || !g.kieu) throw new Error("trò chơi này chưa mở được trên app");
     localStorage.setItem("css-trochoi-nap", JSON.stringify({ game: r.game, text: r.text, so: r.so, don: g.kieu === "cap" ? "cặp" : "câu hỏi", nguon: "Cô giao" + (r.nguon ? " · " + r.nguon : ""), ts: Date.now() }));
     localStorage.setItem("css-trochoi-hs", JSON.stringify({ id: r.id, game: r.game, ten: r.ten, lop: r.lop, ma, toiDa: r.toiDa, daChoi: r.daChoi, diem: r.diem, ts: Date.now() }));
-    moTroChoi("tro-choi/" + r.game + "/#lop-" + foldTC(r.lop).replace(/[^a-z0-9]/g, ""));
+    moTroChoi("tro-choi/" + r.game + "/#lop-" + foldTC(r.lop).replace(/[^a-z0-9]/g, ""), true);
   } catch (e) { bao("Chưa mở được trò chơi: " + (e.message || e)); }
-  b.disabled = false;
+  b.disabled = false; b.textContent = chu;
 }
 MAN.nha = () => {
   const h = hs();
@@ -1270,8 +1272,8 @@ function ganSoDiem(){
 // Điện thoại, máy tính bảng: trò chơi mở trong khung phủ kín ngay trong app (app không tải lại, không phải đăng nhập / Face ID lại);
 // nút ‹ Về thẻ Trò chơi (tro-choi/ve-cong.js) và nút Quay lại của máy đều đóng khung. Máy tính: mở thẻ mới như cũ.
 const laDienThoai = () => matchMedia("(pointer: coarse)").matches;
-function moTroChoi(url){
-  if (!laDienThoai()) { window.open(url, "_blank"); return; }
+function moTroChoi(url, trongApp){
+  if (!trongApp && !laDienThoai()) { window.open(url, "_blank"); return; }
   dongTroChoi(true);
   const k = document.createElement("div"); k.id = "tcKhung";
   k.style.cssText = "position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:#06282c";
