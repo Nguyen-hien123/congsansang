@@ -2693,10 +2693,11 @@ function theThongKe(){
   const o1 = (ic, ten, ds, mau, giai, loai) => `<div class="tk-o" style="--m:${mau}"><div class="tk-so">${ds.length}</div><div class="tk-ten">${ic} ${ten}</div><div class="mo nho-chu">${giai}</div>${ds.length ? `<details class="nho-chu"><summary>Xem mã</summary>${maCTD(lop, ds, loai)}</details>` : ""}</div>`;
   return `<div class="the tk-the"><div class="hang" style="justify-content:space-between"><b>📊 Lớp ${esc(lop)} · Bài ${bai}. ${esc(b ? b.ten : "")}</b><span class="mo nho-chu">${kho._layLuc ? "Google Sheet lúc " + new Date(kho._layLuc).toTimeString().slice(0, 5) + " " + new Date(kho._layLuc).toLocaleDateString("vi-VN") : "chưa lấy Google Sheet"} · sĩ số ${ro.length}</span></div>
   <div class="tk-luoi">${o1("✅", "Qua cổng", qua, "#16a34a", `đạt từ ${D.nguong}/10 + phản tư`, "qua")}${o1("⏳", "Chưa qua", chua, "#d97706", "đã vào app, chưa sẵn sàng bài này", "chua")}${o1("🚫", "Chưa đăng nhập", chuaVao, "#dc2626", "Sheet chưa có dữ liệu của em", "chuaVao")}${o1("🏠", "Vắng hôm nay", [...vg], "#7c3aed", "theo điểm danh của cô", "vang")}</div>
+  <div id="tgO"></div>
   ${laCo && !laQL() ? `<p class="mo nho-chu" style="margin:6px 0 0">⭐ Bấm “Xem mã” rồi bấm vào mã một em (hoặc nút cả nhóm) để cộng / trừ điểm kèm lí do.</p><div id="soCong"></div>` : ""}
   ${ro.length ? "" : '<p class="sai-hop nho-chu">Lớp chưa có sĩ số — cô nhập ở mục 🏫 Lớp.</p>'}</div>`;
 }
-const veTK = () => { const v = $("#tkLop"); if (v) { v.innerHTML = ptDu() && ptChon.lop !== "*" ? theThongKe() : ""; veSoCong(); } };
+const veTK = () => { const v = $("#tkLop"); if (v) { v.innerHTML = ptDu() && ptChon.lop !== "*" ? theThongKe() : ""; veSoCong(); if ($("#tgO")) veThamGia(); } };
 
 // ───── ĐỒNG HỒ BẤM GIỜ + CHUÔNG (nổi ở góc màn hình, luôn nằm trên cả màn chiếu quy trình)
 let amCtx = null;
@@ -3820,12 +3821,14 @@ function layThamGia(ep){
   return tgDang;
 }
 function veThamGia(ep){
-  const v = $("#tgBai"); if (!v) return;
-  if (!coBat("td")) { v.innerHTML = ""; return; }
-  if (!ptDu()) { v.innerHTML = ""; return; }
-  const chon = ptChon.lop === "*" ? "" : ptChon.lop, cacLop = chon ? [chon] : Object.keys(kho.lop).filter(l => kho.lop[l].day).sort();
+  if (!$("#tgBai")) return;
+  const lopVe = ptChon.lop, baiVe = ptChon.bai, chon = lopVe === "*" ? "" : lopVe;
+  if (chon || !coBat("td") || !ptDu()) $("#tgBai").innerHTML = "";
+  if (!coBat("td") || !ptDu()) { if ($("#tgO")) $("#tgO").innerHTML = ""; return; }
+  const cacLop = chon ? [chon] : Object.keys(kho.lop).filter(l => kho.lop[l].day).sort();
   const ve = dl => {
-    if (!$("#tgBai")) return;
+    // một lớp: ba ô nằm chung khung 📊 với Qua cổng, Chưa qua…; “Tất cả lớp” không có khung đó nên giữ bảng riêng
+    const v = $(chon ? "#tgO" : "#tgBai"); if (!v || ptChon.lop !== lopVe || ptChon.bai !== baiVe) return;
     const coTD = !!(dl && dl.bai), siso = cacLop.every(l => kho.lop[l] && +kho.lop[l].siso) ? cacLop.reduce((a, l) => a + +kho.lop[l].siso, 0) : 0;
     const hang = D.bai.filter(b => b.id === ptChon.bai).map(b => {
       const gom = { db: {}, san: {}, nhan: {} };
@@ -3842,7 +3845,15 @@ function veThamGia(ep){
       if (!ma.length) return `0${siso ? "/" + siso : ""}`;
       return `<b>${ma.length}</b>${siso ? "/" + siso : ""}${luot ? `<div class="mo nho-chu">${luot} lượt</div>` : ""}<details class="nho-chu" style="text-align:left"><summary>Xem mã</summary>${chon ? maCTD(chon, ma, loai) : ma.join(" · ")}</details>`;
     };
-    v.innerHTML = `<div class="the"><div class="hang" style="justify-content:space-between"><b>🎯 Tham gia · Bài ${ptChon.bai} · ${chon ? "Lớp " + esc(chon) : "Tất cả lớp"}</b>${D.guiVe ? '<button class="nut phu nho" id="tgMoi">🔄 Cập nhật</button>' : ""}</div>
+    const thieu = coTD ? "" : `<p class="sai-hop nho-chu">Dấu — là chưa có số liệu ${navigator.onLine ? "từ Google Sheet: cô dán Apps Script bản mới, chọn Phiên bản mới rồi bấm 🔄 Cập nhật." : "vì máy đang mất mạng."}</p>`;
+    if (chon) {
+      const o2 = (ten, mau, dem, co, loai) => { const ma = Object.keys(dem).sort((a, c) => a.localeCompare(c, "vi", { numeric: true })), luot = ma.reduce((a, m) => a + dem[m], 0);
+        return `<div class="tk-o" style="--m:${mau}"><div class="tk-so">${co ? ma.length : "—"}${co && siso ? `<span class="mo" style="font-size:17px;font-weight:700">/${siso}</span>` : ""}</div><div class="tk-ten">${ten}</div><div class="mo nho-chu">${!co ? "chưa có số liệu" : luot ? luot + " lượt" : ma.length ? "" : "chưa có em nào"}</div>${co && ma.length ? `<details class="nho-chu"><summary>Xem mã</summary>${maCTD(chon, ma, loai)}</details>` : ""}</div>`; };
+      const g = hang[0].gom;
+      v.innerHTML = `<div class="hang" style="justify-content:space-between;margin-top:12px"><b>🎯 Tham gia thêm ở bài này</b>${D.guiVe ? '<button class="nut phu nho khong-in" id="tgMoi">🔄 Cập nhật</button>' : ""}</div>
+      <div class="tk-luoi">${o2("🌸 Luyện gói đặc biệt", "#db2777", g.db, true, "db")}${o2("⚔️ Gửi bài lên sàn", "#2563eb", g.san, coTD, "san")}${o2("🤝 Nhận thách đấu", "#0d9488", g.nhan, coTD, "nhan")}</div>
+      <p class="mo nho-chu" style="margin:6px 0 0">Số to là số học sinh, mỗi em tính 1 lần; “lượt” là tổng số lần làm. Một em có thể ở nhiều ô nên không cộng các ô với nhau.</p>${thieu}`;
+    } else v.innerHTML = `<div class="the"><div class="hang" style="justify-content:space-between"><b>🎯 Tham gia · Bài ${ptChon.bai} · ${chon ? "Lớp " + esc(chon) : "Tất cả lớp"}</b>${D.guiVe ? '<button class="nut phu nho" id="tgMoi">🔄 Cập nhật</button>' : ""}</div>
     <div class="cuon"><table class="bang" style="margin-top:8px"><tr><th style="text-align:left">Bài</th><th>🌸 Luyện gói đặc biệt</th><th>⚔️ Gửi bài lên sàn</th><th>🤝 Nhận thách đấu</th></tr>${hang.map(h => `<tr><td style="text-align:left">Bài ${h.b.id}. ${esc(h.b.ten)}</td><td>${o(h.gom.db, true, "db")}</td><td>${o(h.gom.san, coTD, "san")}</td><td>${o(h.gom.nhan, coTD, "nhan")}</td></tr>`).join("")}</table></div>
     <p class="mo nho-chu">Số đậm là số học sinh, mỗi em chỉ tính 1 lần; “lượt” là tổng số lần làm. Một em có thể vừa lên sàn vừa nhận thách đấu nên không cộng các cột với nhau.</p>
     ${coTD ? "" : `<p class="sai-hop nho-chu">Dấu — là chưa có số liệu ${navigator.onLine ? "từ Google Sheet: cô dán Apps Script bản mới, chọn Phiên bản mới rồi bấm 🔄 Cập nhật." : "vì máy đang mất mạng."}</p>`}</div>`;
