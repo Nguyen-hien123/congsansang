@@ -3783,12 +3783,77 @@ function veThamGia(ep){
   ve(tgDL);
   layThamGia(ep).then(ve);
 }
+// ───── 📋 CHỐT DỮ LIỆU THEO HỌC KÌ (nguon/chot.js): đọc thẳng Google Sheet của kì cô chọn, chỉ đọc; không đụng kết quả đang lưu trên máy
+let chot = { lop: "", ky: 0, dl: {}, dang: 0, loi: "" };
+const CHOT_COT = ["Bài đã đạt tem", "Bài đã làm gói đặc biệt", "Đã tham gia thách đấu", "Đã nhận lời thách đấu", "Điểm thưởng", "Điểm phạt", "Điểm tích luỹ"];
+const CHOT_GHI = ["Các cột bài ghi số bài, cách nhau dấu phẩy.", "Đã tham gia thách đấu: bài em gửi lên sàn. Đã nhận lời thách đấu: bài em nhận lời thách của bạn.", "Điểm thưởng: ⭐ cô cộng. Điểm phạt: ⭐ bị trừ (cô trừ, quá hạn gói đặc biệt, không nộp bài lập trình, không nộp ảnh thực hành), đã bớt phần cô hoàn lại.", "Điểm tích luỹ: tổng ⭐ của học kì đã chọn. Chọn “Đến thời điểm hiện tại” thì các cột bài gộp cả hai kì, các cột điểm cộng cả hai kì.", "Điểm cô vừa ghi được tính vào bảng sau khi em mở app có mạng.", "Dấu — là em chưa có kết quả nào trên Google Sheet trong thời gian đã chọn."];
+// k: 1, 2 = từng học kì; 3 = từ đầu năm đến lúc bấm chốt (kì 1 gộp kì 2; chưa có kì 2 thì là kì 1)
+const tenChot = k => k === 3 ? "Đến thời điểm hiện tại" : "Học kì " + k, gomChot = dl => !dl.phan ? "" : dl.phan.length > 1 ? "gồm Học kì 1 và Học kì 2" : "gồm Học kì 1, chưa có Học kì 2";
+const theChot = () => '<div class="the" id="theChot" style="border:2px solid #0f766e"></div>';
+function layChot(k){
+  if (k === 3) return !D.guiVe || !navigator.onLine ? layChot(1) : hoiKy().then(d => { if (!d || !d.ok) throw new Error("Chưa đọc được Google Sheet."); return Promise.all((d.ky === 2 || d.tu ? [1, 2] : [1]).map(layChot)); }).then(phan => ({ luc: Date.now(), phan, hong: phan.reduce((a, x) => a + x.hong, 0) }));
+  if (!D.guiVe || !navigator.onLine) return Promise.reject(new Error("Máy cần có mạng để chốt dữ liệu."));
+  const u = linkKy(k) + (linkKy(k).includes("?") ? "&" : "?"), gv = "gv=" + encodeURIComponent(laCo), lay = q => fetch(u + q).then(r => r.json()).then(d => { if (d.het) { hetThu(d.loi); throw new Error(d.loi); } if (!d.ok) throw new Error(d.loi || "Chưa đọc được Google Sheet."); return d; });
+  // kì 2 chỉ đọc khi máy chủ xác nhận đã có Sheet kì 2 (Apps Script cũ sẽ trả nhầm số liệu kì 1)
+  const san = k === 2 ? hoiKy().then(d => { if (!d || !(d.ky === 2 || d.tu)) throw new Error("Chưa có dữ liệu Học kì 2: cô chưa chuyển app sang Học kì 2."); }) : Promise.resolve();
+  return san.then(() => Promise.all([lay(gv), lay("tkbai=1&" + gv)])).then(([a, b]) => {
+    const em = {}; let hong = 0;
+    a.ma.forEach(s => { try { const o = docMa(s), z = o.lop + "|" + o.ma; if (!em[z] || (o.t || 0) >= (em[z].t || 0)) em[z] = o; } catch (e) { hong++; } });
+    return { luc: Date.now(), em, bai: b.bai || {}, hong };
+  });
+}
+// mỗi em một hàng: [mã, 4 cột bài, thưởng, phạt, tích luỹ]; em chưa có gì thì các ô điểm là ""
+function hangChot(lop, dl){
+  if (dl.phan) {   // gộp hai kì: số bài lấy hợp, điểm cộng lại
+    const g = {}; dl.phan.forEach(p => hangChot(lop, p).forEach(h => { const c = g[h[0]]; g[h[0]] = !c ? h : h.map((x, i) => i === 0 ? x : i < 5 ? [...new Set((c[i] + "," + x).split(",").map(Number))].filter(z => z > 0).sort((a, b) => a - b).join(", ") : x === "" ? c[i] : (+c[i] || 0) + x); }));
+    return Object.values(g).sort((a, b) => a[0].localeCompare(b[0], "vi", { numeric: true }));
+  }
+  const so = a => [...new Set(a.map(Number))].filter(x => x > 0).sort((x, y) => x - y).join(", "), sv = dl.bai[lop] || {};
+  const ma = new Set(rosterLop(lop)); Object.values(dl.em).forEach(o => { if (o.lop === lop) ma.add(o.ma); }); Object.values(sv).forEach(b => ["db", "san", "nhan"].forEach(k => Object.keys(b[k] || {}).forEach(m => ma.add(m))));
+  return [...ma].filter(m => /^HS\d+$/.test(m)).sort((a, b) => a.localeCompare(b, "vi", { numeric: true })).map(m => {
+    const o = dl.em[lop + "|" + m], b = (o && o.b) || {}, tu = k => Object.keys(sv).filter(id => sv[id][k] && sv[id][k][m]), x = o && o.xp, d = (x && x.d) || {}, n = k => +d[k] || 0;
+    const phat = Math.max(0, Math.abs(n("tru")) + Math.abs(n("coTru")) + Math.abs(n("thTru")) + Math.abs(n("dbTru")) + Math.abs(n("ltTru")) - n("hoan"));
+    return [m, so(Object.keys(b).filter(id => b[id].r)), so(Object.keys(b).filter(id => b[id].dbL).concat(tu("db"))), so(tu("san")), so(tu("nhan")), x ? n("co") : "", x ? phat : "", x ? +x.t || 0 : ""];
+  });
+}
+const lopChot = () => Object.keys(kho.lop).filter(l => kho.lop[l].day).sort();
+const gioChot = t => new Date(t).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
+function veChot(){
+  const v = $("#theChot"); if (!v) return; const k = chot.ky, dl = chot.dl[k], l = chot.lop;
+  let s = `<b>📋 Chốt dữ liệu theo học kì</b><div class="hang" style="margin-top:8px;gap:8px;flex-wrap:wrap"><select id="chLop" style="width:auto" aria-label="Lớp cần chốt"><option value="">— Chọn lớp —</option>${lopChot().map(x => `<option ${x === l ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
+  <select id="chKy" style="width:auto" aria-label="Thời gian cần chốt"><option value="1" ${k === 1 ? "selected" : ""}>Học kì 1</option><option value="2" ${k === 2 ? "selected" : ""}>Học kì 2</option><option value="3" ${k === 3 ? "selected" : ""}>Đến thời điểm hiện tại</option></select><button type="button" class="nut nho" id="chLam" ${chot.dang ? "disabled" : ""}>${chot.dang ? "⏳ Đang lấy…" : dl ? "🔄 Chốt lại" : "📋 Chốt dữ liệu"}</button></div>`;
+  if (chot.loi) s += `<p class="sai-hop nho-chu">${esc(chot.loi)}</p>`;
+  if (dl && l) {
+    const h = hangChot(l, dl);
+    s += `<p style="margin:10px 0 4px"><b>Lớp ${esc(l)} · ${tenChot(k)}</b>${dl.phan ? ` (${gomChot(dl)})` : ""} · ${h.length} em · chốt lúc ${gioChot(dl.luc)}</p>${dl.hong ? `<p class="sai-hop nho-chu">Có ${dl.hong} dòng trên Google Sheet không đọc được, cô xem trang “Mã báo cáo”.</p>` : ""}
+    <div class="cuon" style="max-height:70vh;overflow:auto"><table class="bang" id="bangChot"><tr><th style="position:sticky;left:0;z-index:1">Mã HS</th>${CHOT_COT.map(c => `<th>${c}</th>`).join("")}</tr>${h.map(r => `<tr>${r.map((x, i) => `<td${i === 0 ? ' style="position:sticky;left:0;background:#fff"' : i < 5 ? ' style="text-align:left;min-width:92px"' : ""}>${x === "" ? "—" : i === 0 ? `<b>${esc(x)}</b>` : typeof x === "number" ? x.toLocaleString("vi-VN") : esc(x)}</td>`).join("")}</tr>`).join("")}</table></div>
+    <div class="hang khong-in" style="margin-top:8px;gap:8px;flex-wrap:wrap"><button type="button" class="nut nho" id="chXls">⬇️ Lưu Excel lớp ${esc(l)}</button><button type="button" class="nut phu nho" id="chXlsHet">⬇️ Lưu Excel tất cả lớp</button></div>
+    <details class="nho-chu" style="margin-top:8px"><summary><b>Cách đọc bảng</b></summary><ul style="margin:6px 0;padding-left:20px">${CHOT_GHI.map(x => `<li>${x}</li>`).join("")}</ul></details>`;
+  } else if (!chot.loi) s += '<p class="mo nho-chu" style="margin:6px 0 0">Chọn lớp, chọn học kì hoặc đến thời điểm hiện tại, rồi bấm Chốt dữ liệu. Mỗi em một hàng, lưu được về Excel.</p>';
+  v.innerHTML = s;
+  $("#chLop").onchange = e => { chot.lop = e.target.value; chot.loi = ""; veChot(); };
+  $("#chKy").onchange = e => { chot.ky = +e.target.value; chot.loi = ""; veChot(); };
+  $("#chLam").onclick = lamChot;
+  if ($("#chXls")) { $("#chXls").onclick = () => xuatChot([chot.lop]); $("#chXlsHet").onclick = () => xuatChot(lopChot()); }
+}
+function lamChot(){
+  if (!chot.lop) { chot.loi = "Cô chọn lớp trước nhé."; return veChot(); }
+  const k = chot.ky; chot.dang = 1; chot.loi = ""; veChot();
+  layChot(k).then(d => { chot.dl[k] = d; }).catch(e => { const m = /[À-ỹ]/.test(e.message) ? e.message : "Chưa lấy được dữ liệu, cô thử lại sau ít phút."; chot.loi = m + (chot.dl[k] ? " Bảng dưới đây là lần chốt trước." : ""); }).finally(() => { chot.dang = 0; veChot(); });
+}
+function xuatChot(cacLop){
+  const k = chot.ky, dl = chot.dl[k]; if (!dl) return;
+  const trangs = cacLop.map(l => ({ ten: `${l} - ${k === 3 ? "đến nay" : "HK" + k}`, dong: [["STT", "Lớp", "Mã HS", ...CHOT_COT], ...hangChot(l, dl).map((r, i) => [i + 1, l, ...r])] }));
+  trangs.push({ ten: "Cách đọc", dong: [["Ghi chú"], [`${tenChot(k)}${dl.phan ? ` (${gomChot(dl)})` : ""}, chốt lúc ${gioChot(dl.luc)}`], ...CHOT_GHI.map(x => [x.replace("Dấu — là", "Ô trống là")])] });
+  const n = new Date(dl.luc), z = x => String(x).padStart(2, "0");
+  taiTep(`Chot-${k === 3 ? "den-hien-tai" : "HK" + k}-${cacLop.length === 1 ? cacLop[0] : "tat-ca-lop"}-${n.getFullYear()}-${z(n.getMonth() + 1)}-${z(n.getDate())}.xlsx`, taoXlsx(trangs)); bao("Đã lưu Excel");
+}
 MAN.gv = (giu) => {
   if (!laCo) {
     return MAN.vao("gv");
   }
   if (giu !== true) { ptChon = { lop: lopBaiDay().lop, bai: 0, tuChon: false }; ptThang = thangVN(); ptTheoLop(); }
-  app.innerHTML = dau("📊 Phân tích", "Câu sai nhiều nhất · tác động · ghép đội · AI cho cô") + `<div id="tkLop"></div>
+  app.innerHTML = dau("📊 Phân tích", "Câu sai nhiều nhất · tác động · ghép đội · AI cho cô") + `<div id="tkLop"></div>${theChot()}
   <div class="the"><b>Lớp phân tích</b> <select id="locLop" style="width:auto"><option value="">— Chọn lớp —</option>${Object.keys(kho.lop).filter(l => kho.lop[l].day).sort().map(l => `<option ${l === ptChon.lop ? "selected" : ""}>${esc(l)}</option>`).join("")}<option value="*" ${ptChon.lop === "*" ? "selected" : ""}>Tất cả lớp</option></select>
   <b style="margin-left:8px">Bài</b> <select id="locBai" style="width:auto;max-width:100%"><option value="">— Chọn bài —</option>${D.bai.map(b => `<option value="${b.id}" ${b.id === ptChon.bai ? "selected" : ""}>Bài ${b.id}. ${esc(b.ten)}</option>`).join("")}</select>
   <div class="hang" style="margin-top:6px"><b>Tháng thống kê</b> <select id="locThang" style="width:auto">${Array.from({ length: 10 }, (_, i) => { const [y, m] = thangVN().split("-").map(Number), d = new Date(Date.UTC(y, m - 1 - i, 1)), v = d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"); return `<option value="${v}" ${v === ptThang ? "selected" : ""}>${tenThang(v)}</option>`; }).join("")}</select></div>
@@ -3806,6 +3871,7 @@ MAN.gv = (giu) => {
     $("#bangPin").innerHTML = `<div class="cuon"><table class="bang" style="margin-top:8px"><tr><th>Bài</th><th>Tên bài</th><th>Mã PIN</th></tr>${D.bai.map(b => `<tr><td>${b.id}</td><td style="text-align:left">${esc(b.ten)}</td><td><b class="mono" style="font-size:17px">${esc(pin[b.id] || "")}</b></td></tr>`).join("")}</table></div>`;
     $("#hienPin").textContent = "Đang hiện — bấm để ẩn"; $("#hienPin").onclick = () => MAN.gv(true);
   };
+  if (!chot.ky) chot.ky = KY; if (ptChon.lop && ptChon.lop !== "*") chot.lop = ptChon.lop; veChot();
   let ds = [];
   ganMGBC(); ganKTDH(); const ddCu = Object.assign({}, lopBaiDay());
   ganDangDay(() => { const d = lopBaiDay(); if (d.bai !== ddCu.bai) { ptChon.bai = d.bai; ptChon.tuChon = true; } if (d.lop !== ddCu.lop) { ptChon.lop = d.lop; ptTheoLop(); } MAN.gv(true); }); ganTruDiem(); hienDongHo();
