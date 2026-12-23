@@ -507,7 +507,7 @@ const hs = () => {
 const bh = id => hs().bai[id];
 // ───── 🎚️ CÔNG TẮC TÍNH NĂNG: luôn bật Cổng 4 bước, Hỏi AI, Phản tư, Theo dõi; 4 phần dưới cô bật/tắt ở 🏫 Lớp (áp mọi lớp)
 // mặc định lấy từ lien_ket.json → congTac (bản cô: bật hết; bản GV khác: tắt hết); cô lưu thì gửi Apps Script, máy HS hỏi ?congtac=1
-const CT_TEN = { td: ["⚔️ Thách đấu", "thách đấu, sàn thách đấu, gói 5 phút đặc biệt (và điểm trừ khi quá hạn gói đặc biệt)"], xh: ["🏆 Xếp hạng", "bảng xếp hạng, ⭐ điểm tích luỹ, cấp bậc"], lt: ["💻 Lập trình", "viết và chạy bài lập trình Bài 16–32, Thử thách (và điểm trừ khi không nộp)"], th: ["🖼️ Ảnh thực hành", "học sinh nộp ảnh thực hành, cô thu ảnh, trừ điểm khi chưa nộp"] };
+const CT_TEN = { td: ["⚔️ Thách đấu", "thách đấu, sàn thách đấu, gói 5 phút đặc biệt" + (KY === 2 ? "" : " (và điểm trừ khi quá hạn gói đặc biệt)")], xh: ["🏆 Xếp hạng", "bảng xếp hạng, ⭐ điểm tích luỹ, cấp bậc"], lt: ["💻 Lập trình", "viết và chạy bài lập trình Bài 16–32, Thử thách" + (KY === 2 ? "" : " (và điểm trừ khi không nộp)")], th: ["🖼️ Ảnh thực hành", "học sinh nộp ảnh thực hành, cô thu ảnh, trừ điểm khi chưa nộp"] };
 const KHOA_CT = KHOA + "_ct", CT_GOC = Object.assign({ td: 1, xh: 1, lt: 1, th: 1 }, D.congTac || {});
 let CT = CT_GOC; try { CT = Object.assign({}, CT_GOC, (JSON.parse(localStorage.getItem(KHOA_CT) || "{}").ct) || {}); } catch (e) {}
 const coBat = k => !!CT[k];
@@ -673,8 +673,8 @@ const cachTinhXP = () => `<details class="cach-xp"><summary><b>📖 Cách kiếm
   <tr><td>📕 Ôn câu sai làm đúng</td><td>+${XP.on} mỗi câu (tối đa ${XP.onToiDa} câu/bài)</td><td>Vào Sổ câu sai → Ôn lại</td></tr>
   <tr><td>🤖 Hỏi AI đúng cách rồi tự đánh giá</td><td>+${XP.ai} mỗi câu (tối đa ${XP.aiToiDa} câu/bài)</td><td>Bấm 🤖 ở màn Xem lại bài làm</td></tr>
   <tr><td>⚔️ Thách đấu</td><td>điểm thách đấu ÷ ${XP.tdChia} (tối đa ${XP.tdTuan}/tuần)</td><td>Đúng nhanh, đúng liên tiếp = nhiều điểm</td></tr>
-  <tr><td>🎨 Gói 5 phút đặc biệt (mỗi bài)</td><td>đúng 12/12: <b>+${XP.dbDu}</b> · đúng 7–11: +${XP.dbKha} · <b>không làm trong ${XP.dbNgay} ngày: −${XP.dbTru}</b></td><td>Chỉ lần làm đầu tiên tính điểm — mỗi bài có một bức tranh bất ngờ!</td></tr>
-  <tr><td>💻 Viết và chạy bài lập trình (mỗi nhiệm vụ)</td><td>kiểm thử đạt hết: <b>+${XP.ltDat}</b> · nộp khi chưa kiểm thử: +${XP.ltNop} · <b>không nộp trong ${XP.ltNgay} ngày kể từ khi mở bài: −${XP.ltTru}</b></td><td>Chạy thử trong Python trên máy trước, rồi bấm 🧪 Kiểm thử, mỗi nhiệm vụ tính điểm một lần</td></tr>
+  <tr><td>🎨 Gói 5 phút đặc biệt (mỗi bài)</td><td>đúng 12/12: <b>+${XP.dbDu}</b> · đúng 7–11: +${XP.dbKha} · ${KY === 2 ? "<b>không làm: không trừ</b>" : `<b>không làm trong ${XP.dbNgay} ngày: −${XP.dbTru}</b>`}</td><td>Chỉ lần làm đầu tiên tính điểm — mỗi bài có một bức tranh bất ngờ!</td></tr>
+  <tr><td>💻 Viết và chạy bài lập trình (mỗi nhiệm vụ)</td><td>kiểm thử đạt hết: <b>+${XP.ltDat}</b> · nộp khi chưa kiểm thử: +${XP.ltNop} · ${KY === 2 ? "<b>chưa nộp: không trừ</b>" : `<b>không nộp trong ${XP.ltNgay} ngày kể từ khi mở bài: −${XP.ltTru}</b>`}</td><td>Chạy thử trong Python trên máy trước, rồi bấm 🧪 Kiểm thử, mỗi nhiệm vụ tính điểm một lần</td></tr>
   <tr><td>🖼️ Nộp ảnh thực hành (khi cô yêu cầu)</td><td><b>hết giờ cô thu mà chưa nộp: −${XP.thTru}</b> mỗi bài (em vắng không bị trừ)</td><td>Nộp ngay trong giờ học ở 🖼️ Nộp thực hành, cô sẽ báo giờ thu của lớp</td></tr>
   <tr><td>⚔️ Thử thách lập trình (Đại sứ Code, Chiến binh Bug)</td><td>kiểm thử đạt hết: <b>+${XP.ttDat}</b> mỗi bài</td><td>Không bắt buộc, không bị trừ điểm</td></tr>
   ${KS_BAT ? `<tr><td>📋 Khảo sát đầu, cuối</td><td>+${XP.ks} mỗi lần</td><td>Trả lời thật lòng</td></tr>` : ""}</table>
@@ -2162,7 +2162,7 @@ const DB_MAU_PHU = ["#475569", "#1e293b", "#ea580c", "#9333ea"];
 const DB_MOC = Date.UTC(2026, 10, 1) - 7 * 36e5, DB_TRU_CU = 5;
 const dbHan = x => Math.max(x.moT || Date.now(), DB_MOC) + XP.dbNgay * 864e5;
 function kiemTruDB(){   // tự trừ điểm khi quá hạn mà chưa làm gói đặc biệt (một lần mỗi bài)
-  if (!ma || laThu() || !D.db || !coBat("td")) return;
+  if (KY === 2 || XEM || !ma || laThu() || !D.db || !coBat("td")) return;   // kì 2 không trừ; đang xem lại kì 1 thì không tính thêm gì
   const h = hs(); let doi = false;
   // một lần: bài trước đây đã bị trừ mà chưa làm thì hoàn 5 ⭐ và mở lại hạn mới, để cả lớp cùng tính từ ngày cập nhật
   if (!h.dbMoc) { h.dbMoc = 1; ghi(); const xp = xpCua(h); D.bai.forEach(b => { const x = h.bai[b.id]; if (!x || !x.dbTru || x.dbL) return; doi = true; x.dbTru = 0; xp.tong += DB_TRU_CU; xp.n.dbTru = Math.max(0, (xp.n.dbTru || 0) - 1); xp.d.dbTru = Math.min(0, (xp.d.dbTru || 0) + DB_TRU_CU); }); }
@@ -2191,9 +2191,10 @@ function theDB(b){
   return `<div class="the td" style="border-color:#a855f7"><b>🎨 Gói 5 phút đặc biệt · Ma trận sắc màu</b>
   <p class="mo nho-chu">12 câu luyện tập – vận dụng – trọng tâm của bài${(D.cauMoi || {})[b.id] ? ", có câu truyện tranh, kéo thả, ghép cặp, chọn trên hình…" : ""}, trong 5 phút. Mỗi câu trả lời tô một mảng màu… trả lời xong, <b>một bức tranh bí mật</b> hiện ra cùng một câu nói truyền cảm hứng. Mỗi bài một bất ngờ!</p>
   ${da ? `<p class="nho-chu">✅ Em đã khám phá: đúng <b>${da.k}/12</b>${x.dbMax > da.k ? ` · cao nhất ${x.dbMax}/12` : ""}${x.dbMax === 12 ? " · 🖼️ tranh hoàn chỉnh" : ""}</p>`
+       : KY === 2 ? `<p class="nho-chu">💚 <b>Không bắt buộc, không có hạn.</b> Em làm lúc nào cũng được cộng điểm, chưa làm cũng không bị trừ.</p>`
        : x.dbTru ? `<p class="nho-chu" style="color:#b91c1c">⏳ Đã quá hạn tính điểm (trừ ${XP.dbTru} ⭐) — em vẫn làm được để khám phá bức tranh.</p>`
        : `<p class="nho-chu">⏰ Hạn tính điểm: <b>${new Date(dbHan(x)).toLocaleDateString("vi-VN")}</b> (${(x.moT || 0) < DB_MOC ? "tính lại từ 01/11/2026" : XP.dbNgay + " ngày kể từ khi mở bài"})</p>`}
-  <details class="nho-chu"><summary><b>📖 Quy tắc điểm gói đặc biệt</b></summary><p style="margin:6px 0">Tính ở <b>lần làm đầu tiên</b>: đúng cả <b>12/12</b> → <b>thưởng nóng +${XP.dbDu} ⭐</b> · đúng <b>7–11 câu</b> → <b>+${XP.dbKha} ⭐</b> · dưới 7 câu → không cộng. <b>Không làm</b> trong ${XP.dbNgay} ngày kể từ khi mở bài → <b>trừ ${XP.dbTru} ⭐</b>. Làm lại bao nhiêu lần cũng được để hoàn thiện bức tranh, nhưng chỉ lần đầu được tính điểm.</p></details>
+  <details class="nho-chu"><summary><b>📖 Quy tắc điểm gói đặc biệt</b></summary><p style="margin:6px 0">Tính ở <b>lần làm đầu tiên</b>: đúng cả <b>12/12</b> → <b>thưởng nóng +${XP.dbDu} ⭐</b> · đúng <b>7–11 câu</b> → <b>+${XP.dbKha} ⭐</b> · dưới 7 câu → không cộng. ${KY === 2 ? "Chưa làm thì <b>không bị trừ</b>." : `<b>Không làm</b> trong ${XP.dbNgay} ngày kể từ khi mở bài → <b>trừ ${XP.dbTru} ⭐</b>.`} Làm lại bao nhiêu lần cũng được để hoàn thiện bức tranh, nhưng chỉ lần đầu được tính điểm.</p></details>
   <button class="nut" style="background:#7c3aed" id="dbBatDau">🎨 ${da ? "Làm lại để hoàn thiện tranh" : "Bắt đầu (5 phút)"}</button></div>`;
 }
 function ganDB(b, nd){ const y = $("#dbBatDau"); if (y) y.onclick = () => choiDB(b, nd); }
@@ -2411,7 +2412,7 @@ MAN.hochieu = () => {
   let s = dau("🛂 Hộ chiếu Tin học", "Mỗi bài “sẵn sàng” được đóng một con tem") + `<div class="hc-bia"><div class="vien"></div><div class="mo nho-chu">CỘNG ĐỒNG CÔNG DÂN SỐ · TIN HỌC 10</div><h2>HỘ CHIẾU TIN HỌC</h2>
     <div style="margin-top:8px">Mã: <b>${esc(ma)}</b> · Lớp: <b>${esc(h.lop)}</b></div><div>Đã có <b>${n}/${D.bai.length}</b> tem · <b>${D.bai.reduce((t, b) => t + (bh(b.id).luot || 0), 0)}</b> lượt vượt cổng</div>
     <div class="danh">🏅 ${danh}</div>${ke ? `<div class="mo nho-chu" style="margin-top:6px">Còn ${ke[0] - n} tem nữa để thành “${ke[1]}”</div>` : ""}</div>
-    ${(() => { const x = xpCua(h); return theXP() + `<div class="the"><b>⭐ Điểm tích luỹ của em đến từ đâu</b><table class="bang" style="margin-top:6px"><tr><th>Hoạt động</th><th>Cách tính</th><th>Số lần</th><th>Điểm</th></tr>${Object.keys(XP_LOAI).map(k => `<tr><td>${XP_LOAI[k][0]}</td><td>${XP_LOAI[k][1]}</td><td>${x.n[k] || 0}</td><td>${(x.d[k] || 0).toLocaleString("vi-VN")}</td></tr>`).join("")}<tr><th colspan="3">Tổng</th><th>${x.tong.toLocaleString("vi-VN")}</th></tr></table></div>`; })()}
+    ${(() => { const x = xpCua(h); return theXP() + `<div class="the"><b>⭐ Điểm tích luỹ của em đến từ đâu</b><table class="bang" style="margin-top:6px"><tr><th>Hoạt động</th><th>Cách tính</th><th>Số lần</th><th>Điểm</th></tr>${Object.keys(XP_LOAI).filter(k => KY !== 2 || (k !== "dbTru" && k !== "ltTru")).map(k => `<tr><td>${XP_LOAI[k][0]}</td><td>${XP_LOAI[k][1]}</td><td>${x.n[k] || 0}</td><td>${(x.d[k] || 0).toLocaleString("vi-VN")}</td></tr>`).join("")}<tr><th colspan="3">Tổng</th><th>${x.tong.toLocaleString("vi-VN")}</th></tr></table></div>`; })()}
     ${KS_BAT && h.ks.dau && !h.ks.cuoi && n >= 1 ? `<div class="the khong-in" style="border-color:#f59e0b"><b>📋 Em đã có ${n} tem!</b> Làm khảo sát cuối (1 phút) để cô biết app giúp em thế nào. <p></p><button class="nut cam nho" id="ksCuoi">Làm khảo sát cuối</button></div>` : ""}`;
   let cd = 0;
   D.bai.forEach(b => {
@@ -3695,7 +3696,7 @@ function veThangHS(){
       if (chuaSS.length) che.push([9, `Còn ${chuaSS.length} bài chưa đạt tem (Bài ${chuaSS.slice(0, 4).join(", ")}${chuaSS.length > 4 ? "…" : ""}): em làm lại Cổng cho đạt từ ${D.nguong} điểm và viết phản tư.`]);
       if (loi) che.push([8, `Bị trừ điểm ${loi} lần trong tháng: em chú ý nộp đúng hạn, giữ nề nếp.`]);
       if (yc.size && nop < yc.size) che.push([7, `Còn ${yc.size - nop} bài chưa nộp ảnh thực hành.`]);
-      if (!db) che.push([5, "Chưa làm gói đặc biệt nào: em thử sức để nhận thêm ⭐ nhé."]);
+      if (!db && KY !== 2) che.push([5, "Chưa làm gói đặc biệt nào: em thử sức để nhận thêm ⭐ nhé."]);
       if (!san && !nhan) che.push([4, "Chưa lên sàn thách đấu: em mạnh dạn thử một lượt với bạn."]);
       if (!che.length) che.push([1, "Tháng tới em thử thách bản thân ở bài khó hơn và giúp bạn cùng tiến bộ."]);
       const k2 = khen.sort((a, b) => b[0] - a[0]).slice(0, 2).map(z => z[1]), c1 = che.sort((a, b) => b[0] - a[0])[0][1];
@@ -3791,7 +3792,7 @@ function veThamGia(ep){
 // ───── 📋 CHỐT DỮ LIỆU THEO HỌC KÌ (nguon/chot.js): đọc thẳng Google Sheet của kì cô chọn, chỉ đọc; không đụng kết quả đang lưu trên máy
 let chot = { lop: "", ky: 0, dl: {}, dang: 0, loi: "" };
 const CHOT_COT = ["Bài đã đạt tem", "Bài đã làm gói đặc biệt", "Đã tham gia thách đấu", "Đã nhận lời thách đấu", "Điểm thưởng", "Điểm phạt", "Điểm tích luỹ", "Đã nộp bài lập trình"];
-const CHOT_GHI = ["Các cột bài ghi số bài, cách nhau dấu phẩy.", "Đã tham gia thách đấu: bài em gửi lên sàn. Đã nhận lời thách đấu: bài em nhận lời thách của bạn.", "Điểm thưởng: ⭐ cô cộng. Điểm phạt: ⭐ bị trừ (cô trừ, quá hạn gói đặc biệt, không nộp bài lập trình, không nộp ảnh thực hành), đã bớt phần cô hoàn lại.", "Điểm tích luỹ: tổng ⭐ của học kì đã chọn. Chọn “Đến thời điểm hiện tại” thì các cột bài gộp cả hai kì, các cột điểm cộng cả hai kì.", "Đã nộp bài lập trình: chỉ ghi số bài là đã nộp đủ nhiệm vụ bắt buộc. “18 (nộp 3/4)”: mới nộp 3 trong 4 nhiệm vụ. “22 (nâng cao 1/2)”: có nộp 1 trong 2 thử thách nâng cao (Đại sứ Code, Chiến binh Bug). Em làm trên app mà chưa bấm nộp thì chưa tính.", "Điểm cô vừa ghi được tính vào bảng sau khi em mở app có mạng.", "Dấu — là em chưa có kết quả nào trên Google Sheet trong thời gian đã chọn."];
+const CHOT_GHI = ["Các cột bài ghi số bài, cách nhau dấu phẩy.", "Đã tham gia thách đấu: bài em gửi lên sàn. Đã nhận lời thách đấu: bài em nhận lời thách của bạn.", "Điểm thưởng: ⭐ cô cộng. Điểm phạt: ⭐ bị trừ (cô trừ, không nộp ảnh thực hành; riêng Học kì 1 có thêm quá hạn gói đặc biệt, không nộp bài lập trình), đã bớt phần cô hoàn lại.", "Điểm tích luỹ: tổng ⭐ của học kì đã chọn. Chọn “Đến thời điểm hiện tại” thì các cột bài gộp cả hai kì, các cột điểm cộng cả hai kì.", "Đã nộp bài lập trình: chỉ ghi số bài là đã nộp đủ nhiệm vụ bắt buộc. “18 (nộp 3/4)”: mới nộp 3 trong 4 nhiệm vụ. “22 (nâng cao 1/2)”: có nộp 1 trong 2 thử thách nâng cao (Đại sứ Code, Chiến binh Bug). Em làm trên app mà chưa bấm nộp thì chưa tính.", "Điểm cô vừa ghi được tính vào bảng sau khi em mở app có mạng.", "Dấu — là em chưa có kết quả nào trên Google Sheet trong thời gian đã chọn."];
 // k: 1, 2 = từng học kì; 3 = từ đầu năm đến lúc bấm chốt (kì 1 gộp kì 2; chưa có kì 2 thì là kì 1)
 const tenChot = k => k === 3 ? "Đến thời điểm hiện tại" : "Học kì " + k, gomChot = dl => !dl.phan ? "" : dl.phan.length > 1 ? "gồm Học kì 1 và Học kì 2" : "gồm Học kì 1, chưa có Học kì 2";
 const theChot = () => '<div id="theChot" style="margin-top:14px;padding-top:12px;border-top:1px solid #dbe7e5"></div>'   // nằm trong khung “Lớp phân tích”, dùng chung ô chọn lớp #locLop;
@@ -3889,6 +3890,7 @@ MAN.gv = (giu) => {
   if (!laCo) {
     return MAN.vao("gv");
   }
+  tgMo.clear();
   if (giu !== true) { ptChon = { lop: lopBaiDay().lop, bai: 0, tuChon: false }; ptThang = thangVN(); ptTheoLop(); }
   app.innerHTML = dau("📊 Phân tích", "Câu sai nhiều nhất · tác động · ghép đội · AI cho cô") + `<div id="tkLop"></div>
   <div class="the"><b>Lớp phân tích</b> <select id="locLop" style="width:auto"><option value="">— Chọn lớp —</option>${Object.keys(kho.lop).filter(l => kho.lop[l].day).sort().map(l => `<option ${l === ptChon.lop ? "selected" : ""}>${esc(l)}</option>`).join("")}<option value="*" ${ptChon.lop === "*" ? "selected" : ""}>Tất cả lớp</option></select>
@@ -5115,7 +5117,7 @@ function robotSanSang(id, cv, x){
 // Trước khi trừ, hỏi Google Sheet các bài em đã nộp (đổi máy không bị trừ oan); không có mạng, chưa có mật khẩu thì chưa trừ. Bài mở trước 08/11/2026 tính hạn từ ngày đó.
 const LT_MOC = Date.UTC(2026, 10, 8) - 7 * 36e5, ltDaHoi = {};
 function kiemTruLT(){
-  if (!ma || laThu() || !D.lapTrinh || !coBat("lt") || !D.guiVe || !navigator.onLine || !hs().mkBam) return;
+  if (KY === 2 || XEM || !ma || laThu() || !D.lapTrinh || !coBat("lt") || !D.guiVe || !navigator.onLine || !hs().mkBam) return;
   Object.keys(D.lapTrinh).forEach(k => {
     const id = +k, x = bh(id), can = D.lapTrinh[k].filter(z => !z.tt); if (!x || !x.mo || ltDaHoi[id]) return;
     if (Date.now() < Math.max(x.moT || Date.now(), LT_MOC) + XP.ltNgay * 864e5) return;
@@ -5262,7 +5264,7 @@ function theThuKQ(x){
   const o = (ten, so, mau, giai, ds) => `<div class="tk-o" style="--m:${mau}"><div class="tk-so">${so}</div><div class="tk-ten">${ten}</div><div class="mo nho-chu">${giai}</div>${xem(ds)}</div>`;
   const sau = x.sau || {}, soSau = (sau.luot || 0) + (sau.ai || 0) + (sau.db || 0) + (sau.san || 0) + (sau.nhan || 0), vaoMuon = chuaVao.filter(m => co(m).sauVao);
   return `<div class="the tk-the">${dau}<div class="mo nho-chu">Thu lúc <b>${gioNgay(x.den)}</b> · cập nhật lúc ${gioNgay(x.luc)} · sĩ số ${ro.length}</div>
-  <div class="tk-luoi">${o("🚫 Chưa đăng nhập", chuaVao.length, "#dc2626", "không tính em vắng", chuaVao)}${o("🏠 Vắng", vang.length, "#7c3aed", "theo điểm danh của cô", vang)}${o("✅ Qua cổng", qua.length, "#16a34a", `đạt từ ${x.nguong}/10 + phản tư`, qua)}${o("🔁 Lượt làm cổng", tong("luot"), "#0891b2", `${lam.length} em đã làm`, lam)}${o("🤖 Lượt hỏi AI", tong("ai"), "#4f46e5", `${ai.length} em đã hỏi`, ai)}${o("🌸 Chưa làm gói đặc biệt", chuaDB.length, "#db2777", "tính cả em vắng", chuaDB)}${o("⚔️ Đã lên sàn", san.length, "#2563eb", `${tong("san")} lời thách`, san)}${o("🤝 Đã nhận thách đấu", nhan.length, "#0d9488", `${tong("nhan")} lần nhận`, nhan)}${o("🚪 Rời tab khi làm Cổng", loc(m => co(m).roi).length, "#64748b", `${tong("roi")} lần · ${tong("roiG")} giây · chỉ để hỏi lại`, loc(m => co(m).roi))}</div>
+  <div class="tk-luoi">${o("🚫 Chưa đăng nhập", chuaVao.length, "#dc2626", "không tính em vắng", chuaVao)}${o("🏠 Vắng", vang.length, "#7c3aed", "theo điểm danh của cô", vang)}${o("✅ Qua cổng", qua.length, "#16a34a", `đạt từ ${x.nguong}/10 + phản tư`, qua)}${o("🔁 Lượt làm cổng", tong("luot"), "#0891b2", `${lam.length} em đã làm`, lam)}${o("🤖 Lượt hỏi AI", tong("ai"), "#4f46e5", `${ai.length} em đã hỏi`, ai)}${o("🌸 Chưa làm gói đặc biệt", chuaDB.length, "#db2777", KY === 2 ? "không bắt buộc" : "tính cả em vắng", chuaDB)}${o("⚔️ Đã lên sàn", san.length, "#2563eb", `${tong("san")} lời thách`, san)}${o("🤝 Đã nhận thách đấu", nhan.length, "#0d9488", `${tong("nhan")} lần nhận`, nhan)}${o("🚪 Rời tab khi làm Cổng", loc(m => co(m).roi).length, "#64748b", `${tong("roi")} lần · ${tong("roiG")} giây · chỉ để hỏi lại`, loc(m => co(m).roi))}</div>
   ${soSau || vaoMuon.length ? `<p class="mo nho-chu" style="margin:8px 0 0">Sau giờ thu, không tính: ${soSau} hoạt động của bài này${vaoMuon.length ? ` · ${vaoMuon.length} em chỉ thấy hoạt động sau giờ thu: ${vaoMuon.map(esc).join(", ")}` : ""}.</p>` : ""}${theThuTH(x)}${nut}</div>`;
 }
 function veThuDS(){
@@ -5505,11 +5507,13 @@ function hienNopQR(idBai, hop){
 }
 
 // ───── XEM GỌN: mỗi khu vực ở trang cô có nút thu gọn (đầu và cuối khu vực); cuối mỗi thẻ có nút về đầu trang. Tự gắn cả khi dữ liệu vẽ lại
-const tgDaGon = new Set();
+const tgDaGon = new Set(), tgMo = new Set();
+const tgLuon = the => the.parentElement && the.parentElement.id === "kqgv" ? /^📊 Tác động/.test(the.dataset.tg) ? "tacdong" : /^\d+ học sinh/.test(the.dataset.tg) ? "hocsinh" : "" : "";
 const tgKhoa = h => h.textContent.replace(/\s+/g, " ").trim().slice(0, 60);
 function tgDat(the, gon){
   the.classList.toggle("tg-gon", gon);
   const n = the.querySelector(":scope > .tg-dau .tg-nut"); if (n) { n.textContent = gon ? "▾ Mở ra" : "▴ Thu gọn"; n.setAttribute("aria-expanded", gon ? "false" : "true"); }
+  const l = tgLuon(the); if (l) return void (gon ? tgMo.delete(l) : tgMo.add(l));
   gon ? tgDaGon.add(the.dataset.tg) : tgDaGon.delete(the.dataset.tg);
 }
 function ganXemGon(){
@@ -5525,7 +5529,7 @@ function ganXemGon(){
     the.appendChild(hd); hd.appendChild(dau); hd.appendChild(nut); the.appendChild(than); duoi.appendChild(nut2); than.appendChild(duoi);
     nut.onclick = e => { e.stopPropagation(); tgDat(the, !the.classList.contains("tg-gon")); };
     nut2.onclick = e => { e.stopPropagation(); tgDat(the, true); the.scrollIntoView({ block: "start" }); };
-    tgDat(the, tgDaGon.has(the.dataset.tg));
+    const luon = tgLuon(the); tgDat(the, luon ? !tgMo.has(luon) : tgDaGon.has(the.dataset.tg));
   });
   // nút thu gọn ở cuối chỉ hiện với khu vực dài
   if (trangCo) app.querySelectorAll(".the > .tg-than > .tg-duoi").forEach(d => { d.style.display = d.parentElement.offsetHeight > 320 ? "" : "none"; });
