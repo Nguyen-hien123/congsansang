@@ -222,7 +222,7 @@ select{max-width:100%}
 .quy-trinh ol{margin:6px 0;padding-left:22px}.quy-trinh li{margin:6px 0}
 .chieu-to{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9998;background:#fff;overflow:auto;padding:24px 28px;font-size:22px;line-height:1.5}.chieu-to h2{margin:0 0 8px;color:var(--n)}.chieu-to .nho-chu{font-size:inherit}
 @media print{.vq-khung{display:none}}
-header.dau{flex-wrap:wrap}.dd-hang{flex-basis:100%;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}.dd-hang select{width:auto;max-width:62%;background:#fff;color:#0f172a;border:2px solid #fde047;font-weight:800;padding:4px 8px;border-radius:10px;font-size:14px}.dd-nhan{background:#fde047;color:#7c2d12;font-weight:900;border-radius:8px;padding:3px 8px;font-size:13px}
+header.dau{flex-wrap:wrap}.dd-hang{flex-basis:100%;min-width:0;max-width:100%;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}.dd-hang select{width:auto;max-width:62%;background:#fff;color:#0f172a;border:2px solid #fde047;font-weight:800;padding:4px 8px;border-radius:10px;font-size:14px}.dd-nhan{background:#fde047;color:#7c2d12;font-weight:900;border-radius:8px;padding:3px 8px;font-size:13px}
 .lop-dang{border:2px solid #f59e0b!important;box-shadow:0 0 0 3px #fde68a66}
 .tg-nut{margin-left:auto;border:1px solid var(--vien);background:#f8fafc;border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:inherit}.tg-dau{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tg-duoi{display:flex;justify-content:flex-end;margin-top:8px}.the.tg-gon>.tg-than{display:none}.the.tg-co{scroll-margin-top:130px}.cuoi-the{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 8px}
 .cm-the{border:1px solid var(--vien);border-radius:12px;padding:10px;margin-top:10px;background:#fff}.cm-ten{font-size:13px;font-weight:800;color:var(--n)}.cm-nut{font:inherit;text-align:left;padding:8px 10px;border:2px solid var(--vien);border-radius:10px;background:#fff;color:inherit;cursor:pointer;min-height:44px}.cm-nut.chon{border-color:var(--n);background:#e6f4f2}.cm-nut.dung{border-color:#16a34a;background:#dcfce7}.cm-nut.sai{border-color:#dc2626;background:#fee2e2}.cm-cot{display:flex;flex-direction:column;gap:6px;margin-top:8px}.cm-gio{border:2px dashed var(--vien);border-radius:10px;padding:8px;min-height:64px;display:flex;flex-direction:column;gap:6px}.cm-mono{font-family:Consolas,Menlo,monospace;white-space:pre}.cm-khung{display:flex;gap:10px;align-items:flex-start;margin-top:8px}.cm-mat{font-size:30px;line-height:1}.cm-bong{background:#f1f5f9;border-radius:12px;padding:8px 10px;flex:1}
@@ -1629,12 +1629,20 @@ const mpTam = () => { const d = mpDo; if (!d || (d.g < 5 && !mpHet(d))) return; 
 document.addEventListener("visibilitychange", () => { if (document.hidden) mpTam(); else mpCham = Date.now(); });
 addEventListener("pagehide", mpTam);
 // thẻ của cô: Phân tích → bài đang chọn
-function theMoPhong(ds, bai){
+// Cô xem một lớp: nút bấm trong khung thống kê đầu trang (nutMoPhong). “Tất cả lớp” không có khung đó nên vẫn là một thẻ riêng
+let mpXem = false;   // đang mở hay đóng, giữ nguyên khi khung vẽ lại
+const nutMoPhong = (ds, bai) => { const co = ds.filter(o => o.b[bai]), het = co.filter(o => o.b[bai].mp && o.b[bai].mp.x).length, n = co.some(o => o.b[bai].mp);
+  return `<div class="khong-in" style="margin-top:12px"><button type="button" class="nut phu nho" id="mpNut" aria-expanded="${mpXem}">👀 Xem mô phỏng${n ? ` · ${het}/${co.length} em xem hết` : ""} <span>${mpXem ? "▴" : "▾"}</span></button></div><div id="mpO" ${mpXem ? "" : "hidden"} style="margin-top:8px;padding:10px 12px;border:1px solid var(--vien);border-radius:12px">${theMoPhong(ds, bai, 1)}</div>`; };
+function bamMoPhong(e){
+  if (e.target.closest("#mpNut")) { mpXem = !mpXem; $("#mpO").hidden = !mpXem; $("#mpNut").setAttribute("aria-expanded", mpXem); $("#mpNut span").textContent = mpXem ? "▴" : "▾"; return; }
+  const c = e.target.closest("#mpO .chip"), m = c && (c.textContent.match(/HS\d{1,4}/) || [])[0]; if (m) hienTen(lopBaiDay().lop, m);
+}
+function theMoPhong(ds, bai, trong){
   const b = D.bai.find(z => z.id === bai); if (!b) return "";
   const co = ds.filter(o => o.b[bai]), do_ = co.filter(o => o.b[bai].mp), mp = o => o.b[bai].mp, tg = g => g < 60 ? g + " giây" : Math.floor(g / 60) + " phút" + (g % 60 ? " " + g % 60 + " giây" : "");
   const het = do_.filter(o => mp(o).x), nhanh = het.filter(o => mp(o).g < MP_NHANH), do2 = do_.filter(o => !mp(o).x), chua = co.filter(o => !mp(o)), gs = do_.map(o => mp(o).g).sort((a, c) => a - c);
   const nh = (ten, d, mau, gt) => d.length ? `<div class="dk nho-chu"><b style="color:${mau}">${ten} (${d.length})</b>${gt ? ` <span class="mo">${gt}</span>` : ""}<br>${d.map(o => `<span class="chip">${esc(ptChon.lop === "*" ? o.lop + " · " + o.ma : o.ma)}${mp(o) ? " · " + tg(mp(o).g) : ""}</span>`).join(" ")}</div>` : "";
-  return `<div class="the" id="theMoPhong"><b>👀 Xem mô phỏng · Bài ${bai} (T1)</b>
+  return `<div${trong ? "" : ' class="the"'} id="theMoPhong"><b>👀 Xem mô phỏng · Bài ${bai} (T1)</b>
     ${do_.length ? `<p>Xem hết: <b>${het.length}/${co.length}</b> em đã mở bài · một nửa số em xem từ <b>${tg(gs[Math.floor(gs.length / 2)])}</b> trở lên</p>` : '<p class="mo">Chưa có số liệu xem mô phỏng của bài này.</p>'}
     ${nh("🌱 Xem hết, từ " + MP_NHANH + " giây", het.filter(o => mp(o).g >= MP_NHANH), "#15803d")}${nh("⚡ Lướt nhanh", nhanh, "#b45309", "xem hết nhưng dưới " + MP_NHANH + " giây")}${nh("⏳ Mở xem, chưa hết", do2, "#1d4ed8")}${do_.length ? nh("○ Chưa có số liệu", chua, "#64748b", "chưa xem, hoặc xem trước khi app có phần đo này") : ""}
     <p class="mo nho-chu">Chỉ tính lúc phần mô phỏng đang mở và em còn chạm, cuộn trong 90 giây gần nhất. Từng lượt xem ghi ở trang “Mô phỏng” trên Google Sheet. Số này cho biết em có xem hay không, không cho biết em đã hiểu.</p></div>`;
@@ -2694,6 +2702,7 @@ function theThongKe(){
   return `<div class="the tk-the"><div class="hang" style="justify-content:space-between"><b>📊 Lớp ${esc(lop)} · Bài ${bai}. ${esc(b ? b.ten : "")}</b><span class="mo nho-chu">${kho._layLuc ? "Google Sheet lúc " + new Date(kho._layLuc).toTimeString().slice(0, 5) + " " + new Date(kho._layLuc).toLocaleDateString("vi-VN") : "chưa lấy Google Sheet"} · sĩ số ${ro.length}</span></div>
   <div class="tk-luoi">${o1("✅", "Qua cổng", qua, "#16a34a", `đạt từ ${D.nguong}/10 + phản tư`, "qua")}${o1("⏳", "Chưa qua", chua, "#d97706", "đã vào app, chưa sẵn sàng bài này", "chua")}${o1("🚫", "Chưa đăng nhập", chuaVao, "#dc2626", "Sheet chưa có dữ liệu của em", "chuaVao")}${o1("🏠", "Vắng hôm nay", [...vg], "#7c3aed", "theo điểm danh của cô", "vang")}</div>
   <div id="tgO"></div>
+  ${nutMoPhong(dsKho(lop), bai)}
   ${laCo && !laQL() ? `<p class="mo nho-chu" style="margin:6px 0 0">⭐ Bấm “Xem mã” rồi bấm vào mã một em (hoặc nút cả nhóm) để cộng / trừ điểm kèm lí do.</p><div id="soCong"></div>` : ""}
   ${ro.length ? "" : '<p class="sai-hop nho-chu">Lớp chưa có sĩ số — cô nhập ở mục 🏫 Lớp.</p>'}</div>`;
 }
@@ -3965,12 +3974,12 @@ MAN.gv = (giu) => {
   }
   tgMo.clear();
   if (giu !== true) { ptChon = { lop: lopBaiDay().lop, bai: 0, tuChon: false }; ptThang = thangVN(); ptTheoLop(); }
-  app.innerHTML = dau("📊 Phân tích", "Câu sai nhiều nhất · tác động · ghép đội · AI cho cô") + `<div id="tkLop"></div>
+  app.innerHTML = dau("📊 Phân tích", "Câu sai nhiều nhất · tác động · ghép đội · AI cho cô") + `<div id="tkLop"></div><div id="tgBai"></div><div id="kqgv"></div>
   <div class="the"><b>Lớp phân tích</b> <select id="locLop" style="width:auto"><option value="">— Chọn lớp —</option>${Object.keys(kho.lop).filter(l => kho.lop[l].day).sort().map(l => `<option ${l === ptChon.lop ? "selected" : ""}>${esc(l)}</option>`).join("")}<option value="*" ${ptChon.lop === "*" ? "selected" : ""}>Tất cả lớp</option></select>
   <b style="margin-left:8px">Bài</b> <select id="locBai" style="width:auto;max-width:100%"><option value="">— Chọn bài —</option>${D.bai.map(b => `<option value="${b.id}" ${b.id === ptChon.bai ? "selected" : ""}>Bài ${b.id}. ${esc(b.ten)}</option>`).join("")}</select>
   <div class="hang" style="margin-top:6px"><b>Tháng thống kê</b> <select id="locThang" style="width:auto">${Array.from({ length: 10 }, (_, i) => { const [y, m] = thangVN().split("-").map(Number), d = new Date(Date.UTC(y, m - 1 - i, 1)), v = d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"); return `<option value="${v}" ${v === ptThang ? "selected" : ""}>${tenThang(v)}</option>`; }).join("")}</select></div>
   <p class="mo nho-chu" style="margin:6px 0 0">${ptChon.bai && !ptChon.tuChon ? "App hiện sẵn bài giao gần nhất. " : ""}Chỉ hiện dữ liệu của bài này. Muốn xem bài khác, cô chọn lại bài.</p>
-  <details style="margin-top:8px"><summary class="nho-chu">Dán thêm mã báo cáo (nếu có)</summary><textarea id="dan" style="min-height:90px" placeholder="CSS1:... hoặc CSS2:..."></textarea></details><p></p><p></p><div class="hang">${D.guiVe ? '<button class="nut cam" id="layGS">📥 Lấy kết quả từ Google Sheet</button>' : ""}<button class="nut" id="th">Tổng hợp</button><button class="nut phu" id="csv">Tải bảng CSV</button></div>${theChot()}</div><div id="tgBai"></div><div id="thangHS"></div><div id="kqgv"></div>
+  <details style="margin-top:8px"><summary class="nho-chu">Dán thêm mã báo cáo (nếu có)</summary><textarea id="dan" style="min-height:90px" placeholder="CSS1:... hoặc CSS2:..."></textarea></details><p></p><p></p><div class="hang">${D.guiVe ? '<button class="nut cam" id="layGS">📥 Lấy kết quả từ Google Sheet</button>' : ""}<button class="nut" id="th">Tổng hợp</button><button class="nut phu" id="csv">Tải bảng CSV</button></div>${theChot()}</div><div id="thangHS"></div>
   ${theMGBC()}
   ${theTruDiem()}
   <div class="the khong-in ${laQL() ? "an" : ""}"><b>🎫 Kiểm tra vé chuyên gia</b><div class="hang" style="margin-top:8px"><input type="text" id="vMa" placeholder="Mã HS" style="width:90px"><input type="number" id="vBai" placeholder="Bài" style="width:70px"><input type="number" id="vDiem" placeholder="Điểm" style="width:80px"><input type="text" id="vMaVe" placeholder="Mã vé" style="width:100px"><button class="nut nho" id="vKT">Kiểm tra</button></div><div id="vKQ"></div></div>
@@ -4001,7 +4010,7 @@ MAN.gv = (giu) => {
   };
   const tong = () => {
     const loi = $("#dan").value.trim() ? nhapVanBan($("#dan").value).loi : 0; $("#dan").value = "";
-    if (!ptDu()) { ds = []; return $("#kqgv").innerHTML = '<div class="sai-hop">Cô chọn lớp và bài cần phân tích ở trên nhé.</div>'; }
+    if (!ptDu()) { ds = []; return $("#kqgv").innerHTML = '<div class="sai-hop">Cô chọn lớp và bài ở khung “Lớp phân tích” bên dưới nhé.</div>'; }
     ds = dsKho(ptChon.lop === "*" ? "" : ptChon.lop); veTK(); veThamGia();
     if (!ds.length) return $("#kqgv").innerHTML = '<div class="sai-hop">Chưa có kết quả của lớp này. Cô vào 📥 Thu bài để nhận ảnh QR / mã của học sinh.</div>';
     const coBai = D.bai.filter(b => b.id === ptChon.bai);
@@ -4020,7 +4029,7 @@ MAN.gv = (giu) => {
       ${top.length ? `<details class="khong-in" style="margin-top:8px"><summary><b>🤖 Nhờ AI soạn 5 phút chốt kiến thức đầu tiết sau</b></summary>${oLoiNhac(nhacChot(b, co, top, hoi))}</details>` : ""}
       ${(() => { const ra = co.filter(o => o.b[b.id].pt && o.b[b.id].pt.ra).map(o => ({ ma: o.ma, r: o.b[b.id].pt.ra })); return ra.length ? `<details style="margin-top:8px" open><summary><b>✍️ Câu hỏi học sinh tự ra (${ra.length})</b></summary>${ra.map(o => `<div class="dk"><span class="chip">${esc(o.ma)}</span> ${esc(o.r.q)}<div class="nho-chu">✔️ ${esc(o.r.d)} · ✖ ${o.r.s.map(esc).join(" · ")}</div></div>`).join("")}<div class="khong-in"><b class="nho-chu">🤖 Nhờ AI phản biện các câu này:</b>${oLoiNhac(nhacPhanBien(b, ra))}</div></details>` : ""; })()}</div>`;
     });
-    s = phanTacDong(ds, ptChon.bai) + theMoPhong(ds, ptChon.bai) + s;
+    s = phanTacDong(ds, ptChon.bai) + (ptChon.lop === "*" ? theMoPhong(ds, ptChon.bai) : "") + s;
     $("#kqgv").innerHTML = s;
     const coCTD = laCo && !laQL() && ptChon.lop !== "*", kCTD = "n" + (++ctdDem); if (coCTD) ctdDS[kCTD] = { lop: ptChon.lop, ds: ds.map(o => o.ma), loai: "kq" };
     document.querySelectorAll("#kqgv td:first-child").forEach(td => { const m = td.textContent; if (/^HS\d+$/.test(m)) td.innerHTML = veBai(m) + " " + m + (coCTD ? ` <button type="button" class="ctd-nho khong-in" data-ctdk="${kCTD}" data-ctdm="${m}" title="Cộng / trừ điểm ${m}" aria-label="Cộng / trừ điểm ${m}">⭐±</button>` : ""); });
@@ -4032,10 +4041,11 @@ MAN.gv = (giu) => {
     const hang = o.closest("tr"), l = hang && hang.cells[1] && /^1[0-2][A-Z]/.test(hang.cells[1].textContent.trim()) ? hang.cells[1].textContent.trim() : ptChon.lop !== "*" ? ptChon.lop : "";
     if (l) hienTen(l, m);
   });
+  $("#tkLop").addEventListener("click", bamMoPhong);
   $("#th").onclick = () => { tong(); veThangHS(); };
   $("#locThang").onchange = e => { ptThang = e.target.value; };
-  $("#locLop").onchange = e => { ptChon.lop = e.target.value; if (ptChon.lop && ptChon.lop !== "*") { kho.dangDay.lop = ptChon.lop; ghiKho(); } ptTheoLop(); MAN.gv(true); };   // đổi lớp = đổi lớp đang dạy
-  $("#locBai").onchange = e => { ptChon.bai = +e.target.value || 0; ptChon.tuChon = !!ptChon.bai; if (ptChon.bai) { kho.dangDay.bai = ptChon.bai; ghiKho(); } MAN.gv(true); };   // đổi bài = đổi bài đang dạy
+  $("#locLop").onchange = e => { ptChon.lop = e.target.value; if (ptChon.lop && ptChon.lop !== "*") { kho.dangDay.lop = ptChon.lop; ghiKho(); } ptTheoLop(); MAN.gv(true); scrollTo(0, 0); };   // đổi lớp = đổi lớp đang dạy
+  $("#locBai").onchange = e => { ptChon.bai = +e.target.value || 0; ptChon.tuChon = !!ptChon.bai; if (ptChon.bai) { kho.dangDay.bai = ptChon.bai; ghiKho(); } MAN.gv(true); scrollTo(0, 0); };   // đổi bài = đổi bài đang dạy
   setTimeout(() => { if ($("#th")) tong(); }, 0);
   $("#csv").onclick = () => {
     if (!ds.length) return bao("Cô chọn lớp, bài rồi bấm Tổng hợp trước");
